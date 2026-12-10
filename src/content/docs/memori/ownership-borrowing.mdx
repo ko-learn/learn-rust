@@ -1,0 +1,225 @@
+---
+title: Ownership & Borrowing
+description: Aturan kepemilikan data di Rust, beserta cara meminjamnya dengan aman.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Ownership adalah cara Rust mengelola memori tanpa garbage collector dan tanpa `free` manual. Semua aturannya dicek saat compile, jadi kesalahan seperti double free atau memakai data yang sudah dibuang tertangkap sebelum program jalan.
+
+## Tiga aturan ownership
+
+1. Setiap nilai punya satu **owner** (variabel pemiliknya).
+2. Dalam satu waktu, hanya ada satu owner.
+3. Saat owner keluar dari scope, nilainya di-**drop** (memorinya dibebaskan).
+
+## Move
+
+Untuk tipe yang datanya di heap seperti `String` dan `Vec`, assignment `let b = a;` tidak menyalin isi heap. Yang terjadi adalah **move**: ownership pindah ke `b`, dan `a` tidak boleh dipakai lagi.
+
+```rust title="error"
+fn main() {
+    let pemain = String::from("Raka");
+    let juara = pemain; // ownership pindah ke juara
+    println!("{pemain} menang!");
+}
+```
+
+```text
+error[E0382]: borrow of moved value: `pemain`
+ --> src/main.rs:4:16
+  |
+2 |     let pemain = String::from("Raka");
+  |         ------ move occurs because `pemain` has type `String`, which does not implement the `Copy` trait
+3 |     let juara = pemain; // ownership pindah ke juara
+  |                 ------ value moved here
+4 |     println!("{pemain} menang!");
+  |                ^^^^^^ value borrowed here after move
+```
+
+Memanggil fungsi dengan argumen `String` juga memindahkan ownership ke parameter fungsi itu. Fungsi bisa mengembalikan ownership lewat nilai return.
+
+```rust
+fn beri_gelar(nama: String) -> String {
+    format!("{nama} sang Juara")
+}
+
+fn main() {
+    let pemain = String::from("Raka");
+    let pemain = beri_gelar(pemain); // pindah masuk, lalu pindah keluar lagi
+    println!("{pemain}");
+}
+```
+
+```text
+Raka sang Juara
+```
+
+## Copy dan clone
+
+Tipe sederhana yang seluruhnya di stack (`i32`, `f64`, `bool`, `char`, tuple berisi tipe-tipe itu) mengimplementasikan trait `Copy`. Assignment menyalin nilainya, jadi variabel lama tetap bisa dipakai. Kalau kamu memang butuh salinan data heap, panggil `.clone()` secara eksplisit.
+
+```rust
+fn main() {
+    let skor = 80;
+    let skor_cadangan = skor; // Copy: dua-duanya tetap valid
+    println!("skor {skor}, cadangan {skor_cadangan}");
+
+    let inventori = vec!["pedang", "perisai"];
+    let mut salinan = inventori.clone(); // salinan isi heap yang baru
+    salinan.push("ramuan");
+    println!("asli: {inventori:?}");
+    println!("salinan: {salinan:?}");
+}
+```
+
+```text
+skor 80, cadangan 80
+asli: ["pedang", "perisai"]
+salinan: ["pedang", "perisai", "ramuan"]
+```
+
+## Drop
+
+Saat owner keluar dari scope, Rust memanggil `drop` secara otomatis. Kamu bisa melihatnya dengan mengimplementasikan trait `Drop`, atau membuang nilai lebih awal dengan fungsi `drop()`.
+
+```rust
+struct Tiket {
+    kode: String,
+}
+
+impl Drop for Tiket {
+    fn drop(&mut self) {
+        println!("tiket {} dibuang", self.kode);
+    }
+}
+
+fn main() {
+    let _a = Tiket { kode: String::from("A1") };
+    {
+        let _b = Tiket { kode: String::from("B2") };
+        println!("akhir blok dalam");
+    }
+    let c = Tiket { kode: String::from("C3") };
+    drop(c); // buang sekarang, tidak menunggu akhir main
+    println!("akhir main");
+}
+```
+
+```text
+akhir blok dalam
+tiket B2 dibuang
+tiket C3 dibuang
+akhir main
+tiket A1 dibuang
+```
+
+## Borrowing
+
+Memindahkan ownership bolak-balik itu merepotkan. Biasanya kamu cukup **meminjam** dengan reference: `&T` untuk membaca, `&mut T` untuk mengubah. Owner tetap pemilik aslinya.
+
+```rust
+fn jumlah_huruf(nama: &String) -> usize {
+    nama.len()
+}
+
+fn tambah_bintang(nama: &mut String) {
+    nama.push_str(" *");
+}
+
+fn main() {
+    let mut pemain = String::from("Sari");
+    println!("{} huruf", jumlah_huruf(&pemain));
+    tambah_bintang(&mut pemain);
+    println!("{pemain}");
+}
+```
+
+```text
+4 huruf
+Sari *
+```
+
+## Aturan satu `&mut`
+
+Dalam satu waktu kamu boleh punya **banyak `&T`** atau **tepat satu `&mut T`**, tidak keduanya. Aturan ini mencegah data race dan perubahan data diam-diam saat sedang dibaca.
+
+```rust title="error"
+fn main() {
+    let mut nilai = vec![70, 85];
+    let a = &mut nilai;
+    let b = &mut nilai;
+    a.push(90);
+    b.push(60);
+}
+```
+
+```text
+error[E0499]: cannot borrow `nilai` as mutable more than once at a time
+ --> src/main.rs:4:13
+  |
+3 |     let a = &mut nilai;
+  |             ---------- first mutable borrow occurs here
+4 |     let b = &mut nilai;
+  |             ^^^^^^^^^^ second mutable borrow occurs here
+5 |     a.push(90);
+  |     - first borrow later used here
+```
+
+Mencampur reference baca dan tulis juga ditolak:
+
+```rust title="error"
+fn main() {
+    let mut nilai = vec![70, 85];
+    let pertama = &nilai[0];
+    nilai.push(90); // bisa memindahkan isi Vec ke alamat baru
+    println!("nilai pertama: {pertama}");
+}
+```
+
+```text
+error[E0502]: cannot borrow `nilai` as mutable because it is also borrowed as immutable
+ --> src/main.rs:4:5
+  |
+3 |     let pertama = &nilai[0];
+  |                    ----- immutable borrow occurs here
+4 |     nilai.push(90); // bisa memindahkan isi Vec ke alamat baru
+  |     ^^^^^^^^^^^^^^ mutable borrow occurs here
+5 |     println!("nilai pertama: {pertama}");
+  |                               ------- immutable borrow later used here
+```
+
+Kenapa ini bahaya? `push` bisa membuat `Vec` pindah ke lokasi heap yang lebih besar, sehingga `pertama` menunjuk ke memori yang sudah dibebaskan.
+
+Kabar baiknya, sebuah borrow dianggap selesai setelah **pemakaian terakhirnya**, bukan di akhir scope. Jadi urutan berikut sah:
+
+```rust
+fn main() {
+    let mut nilai = vec![70, 85];
+    let pertama = &nilai[0];
+    println!("nilai pertama: {pertama}"); // borrow baca selesai di sini
+
+    let ubah = &mut nilai;
+    ubah.push(90);
+    println!("semua nilai: {nilai:?}");
+}
+```
+
+```text
+nilai pertama: 70
+semua nilai: [70, 85, 90]
+```
+
+<Aside type="caution">
+Jangan refleks menambal error borrow checker dengan `.clone()` di mana-mana. Clone menyalin seluruh data heap. Sering kali solusinya cukup mengubah urutan kode atau meminjam dengan `&`.
+</Aside>
+
+## Ringkasan
+
+- Setiap nilai punya tepat satu owner; nilai di-drop saat owner keluar scope.
+- Assignment dan pemanggilan fungsi memindahkan (move) tipe heap; tipe `Copy` disalin.
+- Pakai `.clone()` hanya saat benar-benar butuh salinan data.
+- Borrowing: banyak `&T` atau satu `&mut T`, tidak bisa keduanya bersamaan.
+- Borrow berakhir setelah pemakaian terakhirnya, jadi urutan kode menentukan sah atau tidaknya.

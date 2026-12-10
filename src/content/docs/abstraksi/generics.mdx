@@ -1,0 +1,206 @@
+---
+title: Generics
+description: Menulis fungsi, struct, dan enum yang bekerja untuk banyak tipe tanpa duplikasi kode.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Generics membuat kamu bisa menulis satu fungsi atau struct untuk banyak tipe, alih-alih menyalin kode yang sama untuk `i32`, `f64`, `char`, dan seterusnya. Kamu sebenarnya sudah memakainya: `Vec<T>`, `Option<T>`, dan `Result<T, E>` semuanya generic.
+
+## Fungsi generic
+
+Parameter tipe ditulis di dalam `<...>` setelah nama fungsi. Biasanya diberi trait bound supaya compiler tahu operasi apa yang boleh dilakukan pada `T`.
+
+```rust
+fn terbesar<T: PartialOrd + Copy>(data: &[T]) -> T {
+    let mut maks = data[0];
+    for &x in data {
+        if x > maks {
+            maks = x;
+        }
+    }
+    maks
+}
+
+fn main() {
+    let suhu = [28.5, 31.2, 29.8];
+    let nilai = [78, 92, 85];
+    let huruf = ['c', 'x', 'm'];
+
+    println!("Suhu tertinggi: {}", terbesar(&suhu));
+    println!("Nilai tertinggi: {}", terbesar(&nilai));
+    println!("Huruf terbesar: {}", terbesar(&huruf));
+}
+```
+
+```text
+Suhu tertinggi: 31.2
+Nilai tertinggi: 92
+Huruf terbesar: x
+```
+
+`PartialOrd` dibutuhkan untuk `>`, sedangkan `Copy` dibutuhkan karena kita menyalin nilai keluar dari slice. Tanpa bound, compiler menolak:
+
+```rust title="error"
+fn terbesar<T>(data: &[T]) -> &T {
+    let mut maks = &data[0];
+    for x in data {
+        if x > maks {
+            maks = x;
+        }
+    }
+    maks
+}
+
+fn main() {
+    println!("{}", terbesar(&[1, 2, 3]));
+}
+```
+
+```text
+error[E0369]: binary operation `>` cannot be applied to type `&T`
+```
+
+## Struct generic
+
+Struct bisa punya satu atau lebih parameter tipe. Tiap parameter boleh diisi tipe yang berbeda.
+
+```rust
+struct Catatan<T> {
+    kota: String,
+    nilai: T,
+}
+
+struct Pasangan<K, V> {
+    kunci: K,
+    isi: V,
+}
+
+fn main() {
+    let suhu = Catatan { kota: String::from("Bandung"), nilai: 22.5 };
+    let hujan = Catatan { kota: String::from("Bogor"), nilai: true };
+    let p = Pasangan { kunci: "kelembapan", isi: 80 };
+
+    println!("{}: {}", suhu.kota, suhu.nilai);
+    println!("{}: {}", hujan.kota, hujan.nilai);
+    println!("{} = {}", p.kunci, p.isi);
+}
+```
+
+```text
+Bandung: 22.5
+Bogor: true
+kelembapan = 80
+```
+
+## Method pada tipe generic
+
+Tulis `impl<T>` untuk method yang berlaku bagi semua `T`. Kamu juga bisa menulis `impl` khusus untuk satu tipe konkret, atau `impl<T: Trait>` untuk tipe yang memenuhi bound tertentu saja.
+
+```rust
+use std::fmt::Display;
+
+struct Sensor<T> {
+    bacaan: T,
+}
+
+impl<T> Sensor<T> {
+    fn new(bacaan: T) -> Self {
+        Sensor { bacaan }
+    }
+}
+
+impl<T: Display> Sensor<T> {
+    fn laporan(&self) -> String {
+        format!("Bacaan sensor: {}", self.bacaan)
+    }
+}
+
+impl Sensor<f64> {
+    fn bulatkan(&self) -> i64 {
+        self.bacaan.round() as i64
+    }
+}
+
+fn main() {
+    let angin = Sensor::new(12.7);
+    let status = Sensor::new("normal");
+
+    println!("{}", angin.laporan());
+    println!("Dibulatkan: {}", angin.bulatkan());
+    println!("{}", status.laporan());
+}
+```
+
+```text
+Bacaan sensor: 12.7
+Dibulatkan: 13
+Bacaan sensor: normal
+```
+
+`status.bulatkan()` tidak akan compile, karena method itu hanya ada untuk `Sensor<f64>`.
+
+## Enum generic
+
+`Option<T>` dan `Result<T, E>` hanyalah enum generic biasa. Kamu bisa membuat versimu sendiri dengan cara yang sama.
+
+```rust
+enum Prakiraan<T> {
+    Pasti(T),
+    Kisaran(T, T),
+    TidakAda,
+}
+
+fn tampilkan(p: Prakiraan<i32>) {
+    match p {
+        Prakiraan::Pasti(x) => println!("Suhu besok {x}°C"),
+        Prakiraan::Kisaran(a, b) => println!("Suhu besok {a}-{b}°C"),
+        Prakiraan::TidakAda => println!("Data belum tersedia"),
+    }
+}
+
+fn main() {
+    tampilkan(Prakiraan::Pasti(30));
+    tampilkan(Prakiraan::Kisaran(24, 29));
+    tampilkan(Prakiraan::TidakAda);
+}
+```
+
+```text
+Suhu besok 30°C
+Suhu besok 24-29°C
+Data belum tersedia
+```
+
+## Menyebut tipe secara eksplisit (turbofish)
+
+Biasanya compiler bisa menebak `T` dari argumen. Kalau tidak bisa, sebutkan tipenya dengan anotasi variabel atau sintaks turbofish `::<>`.
+
+```rust
+fn main() {
+    let a: i32 = "42".parse().unwrap();
+    let b = "3.5".parse::<f64>().unwrap();
+    let mut daftar = Vec::<String>::new();
+    daftar.push(String::from("cerah"));
+
+    println!("{} {} {:?}", a, b, daftar);
+}
+```
+
+```text
+42 3.5 ["cerah"]
+```
+
+<Aside>
+Generics di Rust tidak memperlambat program. Saat compile, Rust membuat salinan kode khusus untuk setiap tipe yang benar-benar dipakai (monomorphization), jadi `terbesar::<i32>` dan `terbesar::<f64>` menjadi dua fungsi terpisah yang sama cepatnya dengan kalau kamu menulisnya manual.
+</Aside>
+
+## Ringkasan
+
+- Parameter tipe ditulis di `<T>` dan bisa dipakai di fungsi, struct, enum, dan `impl`.
+- Trait bound (`T: PartialOrd + Copy`) menentukan operasi apa yang boleh dilakukan pada `T`.
+- `impl<T>` untuk semua tipe, `impl Tipe<f64>` untuk tipe tertentu saja.
+- Pakai anotasi atau turbofish `::<T>` kalau compiler tidak bisa menebak tipenya.
+- Generics diselesaikan saat compile (monomorphization), jadi tanpa biaya runtime.

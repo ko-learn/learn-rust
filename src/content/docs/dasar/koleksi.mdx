@@ -1,0 +1,169 @@
+---
+title: Array, Slice, Tuple & Vector
+description: Empat cara dasar mengelompokkan banyak nilai di Rust dan kapan memakai masing-masing.
+sidebar:
+  order: 6
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Sering kali kamu perlu menyimpan banyak nilai sekaligus, misalnya daftar nilai siswa, data suhu seminggu, atau isi keranjang belanja. Rust menyediakan empat alat dasar untuk itu: array, slice, tuple, dan vector.
+
+## Array
+
+Array berisi elemen dengan **tipe sama** dan **jumlah tetap**. Tipenya ditulis `[T; N]`, misalnya `[i32; 4]`. Index dimulai dari 0. Kalau ingin elemennya bisa diubah, variabelnya harus `mut`.
+
+```rust
+fn main() {
+    let nilai_ujian = [80, 92, 75, 88];
+    let mut kursi_kosong = [true; 5]; // 5 elemen, semuanya true
+    kursi_kosong[2] = false;
+
+    println!("Nilai pertama: {}", nilai_ujian[0]);
+    println!("Jumlah nilai: {}", nilai_ujian.len());
+    println!("Kursi: {:?}", kursi_kosong);
+
+    let mut total = 0;
+    for n in nilai_ujian {
+        total += n;
+    }
+    println!("Rata-rata: {}", total / nilai_ujian.len() as i32);
+}
+```
+
+```text
+Nilai pertama: 80
+Jumlah nilai: 4
+Kursi: [true, true, false, true, true]
+Rata-rata: 83
+```
+
+`{:?}` adalah format Debug, cara cepat mencetak isi koleksi.
+
+Mengakses index di luar batas tidak akan pernah membaca memori sembarangan. Kalau index-nya sudah ketahuan salah saat compile, compiler menolak programnya.
+
+```rust title="error"
+fn main() {
+    let podium = ["Andi", "Sari", "Joko"];
+    println!("{}", podium[3]);
+}
+```
+
+```text
+error: this operation will panic at runtime
+```
+
+Kalau index-nya baru diketahui saat program berjalan, program akan berhenti dengan panic `index out of bounds`.
+
+## Slice
+
+Slice adalah "jendela" ke sebagian elemen yang berurutan dari array (atau vector) tanpa menyalin datanya. Tipenya `&[T]`, dan dibuat dengan range: `&data[awal..akhir]`. String literal `&str` sebenarnya juga slice, yaitu slice dari teks.
+
+```rust
+fn main() {
+    let suhu_mingguan = [27, 29, 31, 30, 28, 26, 25];
+    let hari_kerja = &suhu_mingguan[0..5];
+    let akhir_pekan = &suhu_mingguan[5..];
+    let tiga_hari = &suhu_mingguan[..3];
+
+    println!("Hari kerja: {:?} ({} hari)", hari_kerja, hari_kerja.len());
+    println!("Akhir pekan: {:?}", akhir_pekan);
+    println!("Tiga hari pertama: {:?}", tiga_hari);
+    println!("Sabtu: {}", akhir_pekan[0]);
+
+    let kota = "Yogyakarta";
+    println!("Singkatan: {}", &kota[0..4]);
+}
+```
+
+```text
+Hari kerja: [27, 29, 31, 30, 28] (5 hari)
+Akhir pekan: [26, 25]
+Tiga hari pertama: [27, 29, 31]
+Sabtu: 26
+Singkatan: Yogy
+```
+
+Simbol `&` artinya "meminjam" data tanpa memilikinya. Konsep ini dibahas tuntas di bagian ownership dan borrowing.
+
+<Aside type="caution">
+Range pada `&str` dihitung dalam **byte**, bukan huruf. Memotong di tengah karakter multi-byte (misalnya `é` atau emoji) akan membuat program panic.
+</Aside>
+
+## Tuple
+
+Tuple mengelompokkan beberapa nilai yang **tipenya boleh berbeda** dengan jumlah tetap. Elemennya diakses dengan `.0`, `.1`, dan seterusnya, atau dibongkar sekaligus lewat destructuring. Tuple kosong `()` adalah tipe unit yang sudah kamu temui di bab sebelumnya.
+
+```rust
+fn main() {
+    let produk = ("Kopi Susu", 18_000, true);
+    println!("{} seharga {} (tersedia: {})", produk.0, produk.1, produk.2);
+
+    let (nama, harga, _) = produk;
+    println!("{nama} -> {harga}");
+
+    let mut posisi = (0, 0);
+    posisi.0 += 3;
+    posisi.1 -= 2;
+    println!("Posisi pemain: {:?}", posisi);
+}
+```
+
+```text
+Kopi Susu seharga 18000 (tersedia: true)
+Kopi Susu -> 18000
+Posisi pemain: (3, -2)
+```
+
+`_` saat destructuring berarti "abaikan nilai ini".
+
+## Vector
+
+`Vec<T>` mirip array, tapi ukurannya **bisa bertambah dan berkurang** saat program berjalan. Buat dengan `Vec::new()` atau macro `vec![...]`, tambah elemen dengan `push`, dan ambil elemen terakhir dengan `pop`.
+
+```rust
+fn main() {
+    let mut keranjang = Vec::new();
+    keranjang.push("sabun");
+    keranjang.push("roti");
+    keranjang.push("susu");
+    println!("Isi: {:?}, total {} barang", keranjang, keranjang.len());
+
+    let keluar = keranjang.pop();
+    println!("Dikeluarkan: {:?}", keluar);
+
+    let mut harga = vec![12_000, 8_500, 21_000];
+    harga[1] = 9_000;
+    for h in &harga {
+        println!("- {h}");
+    }
+    println!("Barang ke-10: {:?}", harga.get(9));
+}
+```
+
+```text
+Isi: ["sabun", "roti", "susu"], total 3 barang
+Dikeluarkan: Some("susu")
+- 12000
+- 9000
+- 21000
+Barang ke-10: None
+```
+
+`pop()` dan `get()` mengembalikan `Option`: `Some(nilai)` kalau ada, `None` kalau kosong atau di luar batas. Dengan begitu kamu bisa mengecek tanpa risiko panic. `Option` dibahas lebih detail di bab tersendiri. Perhatikan juga `for h in &harga`: tanda `&` membuat vector hanya dipinjam, sehingga `harga` masih bisa dipakai setelah perulangan.
+
+## Kapan pakai yang mana?
+
+| Kebutuhan | Pilihan |
+| --- | --- |
+| Jumlah tetap, tipe sama | Array `[T; N]` |
+| Melihat sebagian data tanpa menyalin | Slice `&[T]` |
+| Beberapa nilai beda tipe yang terkait | Tuple `(A, B, C)` |
+| Jumlah berubah-ubah saat runtime | Vector `Vec<T>` |
+
+## Ringkasan
+
+- Array `[T; N]` punya ukuran tetap, dan akses di luar batas ditolak compiler atau menyebabkan panic.
+- Slice `&data[a..b]` adalah pandangan ke sebagian data. `&str` juga termasuk slice.
+- Tuple menampung tipe campuran, diakses dengan `.0`, `.1`, atau lewat destructuring.
+- `Vec<T>` bisa tumbuh lewat `push` dan menyusut lewat `pop`. `get` lebih aman daripada `[i]`.

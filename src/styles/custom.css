@@ -1,0 +1,16 @@
+/* Aksen oranye-karat, nuansa Rust. */
+:root {
+	--sl-color-accent-low: #3a1a10;
+	--sl-color-accent: #e5673f;
+	--sl-color-accent-high: #fcd3c3;
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: #fde3d8;
+	--sl-color-accent: #b7410e;
+	--sl-color-accent-high: #5a1d07;
+}
+
+.hero h1 {
+	letter-spacing: -0.02em;
+}

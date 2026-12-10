@@ -1,0 +1,116 @@
+---
+title: Instalasi & Editor
+description: Memasang Rust lewat rustup di Windows, macOS, dan Linux, lalu menyiapkan VS Code dengan rust-analyzer.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Cara resmi memasang Rust adalah lewat **rustup**, installer sekaligus pengelola versi (*toolchain*). Sekali pasang, kamu langsung dapat `rustc` (compiler), `cargo` (build tool), dan dokumentasi offline.
+
+## Instalasi di Windows
+
+Rust di Windows butuh linker dari **Microsoft C++ Build Tools**. Pasang dulu Visual Studio Build Tools dan centang workload *Desktop development with C++*.
+
+Setelah itu, unduh `rustup-init.exe` dari [rustup.rs](https://rustup.rs) lalu jalankan dan pilih opsi default. Kalau kamu memakai winget, bisa juga lewat terminal:
+
+```bash
+winget install Rustlang.Rustup
+```
+
+Tutup lalu buka lagi terminal supaya `PATH` yang baru terbaca.
+
+## Instalasi di macOS dan Linux
+
+Cukup satu perintah di terminal, lalu pilih opsi default saat ditanya:
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Setelah selesai, muat ulang environment shell (atau buka terminal baru):
+
+```bash
+source "$HOME/.cargo/env"
+```
+
+<Aside type="caution">
+Di macOS, pastikan Xcode Command Line Tools terpasang (`xcode-select --install`). Di Linux, pastikan ada C linker seperti `gcc` (paket `build-essential` di Debian/Ubuntu). Tanpa linker, compile akan gagal dengan error `linker not found`.
+</Aside>
+
+## Cek instalasi
+
+Jalankan perintah berikut. Kalau masing-masing menampilkan nomor versi, berarti Rust siap dipakai.
+
+```bash
+rustc --version
+cargo --version
+rustup --version
+```
+
+Contoh output (nomor versi di komputermu bisa berbeda):
+
+```text
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+```
+
+## Update dan perintah rustup lain
+
+Rust rilis versi baru tiap 6 minggu. Untuk memperbarui semua komponen:
+
+```bash
+rustup update
+```
+
+Beberapa perintah rustup yang sering berguna:
+
+```bash
+rustup show              # lihat toolchain yang aktif
+rustup doc               # buka dokumentasi resmi secara offline
+rustup component add clippy rustfmt   # pastikan linter & formatter terpasang
+rustup self uninstall    # hapus Rust beserta rustup
+```
+
+## Editor: VS Code + rust-analyzer
+
+Kamu bebas memakai editor apa pun, tapi kombinasi paling populer adalah **Visual Studio Code** dengan extension **rust-analyzer** (ID: `rust-lang.rust-analyzer`). Buka tab Extensions di VS Code, cari "rust-analyzer", lalu klik Install.
+
+rust-analyzer memberi kamu:
+
+- Autocomplete dan *go to definition*.
+- Error dan warning langsung muncul saat mengetik, tanpa perlu compile manual.
+- *Inlay hints*: tipe data yang ditebak compiler ditampilkan samar di samping variabel.
+- Tombol **Run** dan **Debug** di atas `fn main`.
+- Format otomatis memakai `rustfmt` (aktifkan *Format On Save* di pengaturan VS Code).
+
+Untuk debugging dengan breakpoint, tambahkan extension **CodeLLDB** (Linux/macOS) atau **C/C++** dari Microsoft (Windows).
+
+<Aside>
+Alternatif lain: **RustRover** dari JetBrains, **Zed**, atau Neovim/Helix yang juga bisa memakai rust-analyzer lewat LSP.
+</Aside>
+
+## Uji coba pertama
+
+Simpan kode ini sebagai `cek.rs`, lalu jalankan `rustc cek.rs` dan eksekusi file hasilnya (`./cek` di macOS/Linux, `.\cek.exe` di Windows):
+
+```rust
+fn main() {
+    let bahasa = "Rust";
+    println!("{bahasa} sudah terpasang dan siap dipakai!");
+}
+```
+
+```text
+Rust sudah terpasang dan siap dipakai!
+```
+
+Penjelasan lengkap soal `fn main`, `println!`, dan Cargo ada di bab berikutnya.
+
+## Ringkasan
+
+- Pasang Rust lewat rustup; di Windows siapkan C++ Build Tools, di macOS/Linux cukup skrip `curl`.
+- Cek dengan `rustc --version` dan `cargo --version`.
+- Perbarui dengan `rustup update`, hapus dengan `rustup self uninstall`.
+- Pakai VS Code + rust-analyzer untuk autocomplete, error real-time, dan tombol Run/Debug.

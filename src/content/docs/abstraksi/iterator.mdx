@@ -1,0 +1,219 @@
+---
+title: Iterator
+description: Memproses deretan data dengan iter, map, filter, collect, dan membuat iterator sendiri.
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Iterator adalah cara Rust berjalan di atas deretan nilai satu per satu. Dengan iterator, pengolahan data seperti menyaring, mengubah, dan menjumlahkan bisa ditulis ringkas dan tetap secepat loop manual.
+
+## Trait `Iterator` dan `next`
+
+Semua iterator mengimplementasikan trait `Iterator`, yang intinya hanya satu method: `next`. Setiap pemanggilan `next` mengembalikan `Some(nilai)` berikutnya, lalu `None` saat data habis.
+
+```rust
+fn main() {
+    let antrean = vec!["Andi", "Budi", "Cici"];
+    let mut it = antrean.iter();
+
+    println!("{:?}", it.next());
+    println!("{:?}", it.next());
+    println!("{:?}", it.next());
+    println!("{:?}", it.next());
+}
+```
+
+```text
+Some("Andi")
+Some("Budi")
+Some("Cici")
+None
+```
+
+Loop `for` sebenarnya memanggil `next` berulang kali sampai bertemu `None`.
+
+## `iter`, `iter_mut`, dan `into_iter`
+
+Ketiganya berbeda pada apa yang kamu dapat dari koleksi:
+
+- `iter()` meminjam tiap elemen (`&T`). Koleksi tetap bisa dipakai. Sama dengan `for x in &v`.
+- `iter_mut()` meminjam mutable (`&mut T`) supaya elemen bisa diubah. Sama dengan `for x in &mut v`.
+- `into_iter()` mengambil ownership tiap elemen (`T`). Koleksi tidak bisa dipakai lagi. Sama dengan `for x in v`.
+
+```rust
+fn main() {
+    let mut nilai = vec![70, 85, 60];
+
+    for n in nilai.iter() {
+        print!("{n} ");
+    }
+    println!();
+
+    for n in nilai.iter_mut() {
+        *n += 5;
+    }
+    println!("{:?}", nilai);
+
+    let nama = vec![String::from("rina"), String::from("dodi")];
+    for n in nama.into_iter() {
+        println!("{}", n.to_uppercase());
+    }
+}
+```
+
+```text
+70 85 60 
+[75, 90, 65]
+RINA
+DODI
+```
+
+## Adapter dan consumer
+
+Method iterator terbagi dua jenis. **Adapter** seperti `map`, `filter`, `enumerate`, `zip`, `take`, `skip`, dan `rev` menghasilkan iterator baru. **Consumer** seperti `collect`, `sum`, `count`, `max`, `any`, `find`, dan `fold` menjalankan iterator sampai habis dan menghasilkan nilai akhir.
+
+```rust
+fn main() {
+    let nilai = vec![78, 45, 92, 60, 88, 55];
+
+    let lulus: Vec<i32> = nilai.iter().copied().filter(|&n| n >= 60).collect();
+    let bonus: Vec<i32> = nilai.iter().map(|n| n + 5).collect();
+    let total: i32 = nilai.iter().sum();
+    let rata = total as f64 / nilai.len() as f64;
+    let ada_sempurna = nilai.iter().any(|&n| n == 100);
+
+    println!("Lulus: {:?}", lulus);
+    println!("Plus bonus: {:?}", bonus);
+    println!("Total: {total}, rata-rata: {rata:.1}");
+    println!("Ada nilai 100? {ada_sempurna}");
+    println!("Tertinggi: {:?}", nilai.iter().max());
+}
+```
+
+```text
+Lulus: [78, 92, 60, 88]
+Plus bonus: [83, 50, 97, 65, 93, 60]
+Total: 418, rata-rata: 69.7
+Ada nilai 100? false
+Tertinggi: Some(92)
+```
+
+`.copied()` mengubah `&i32` menjadi `i32` supaya pola `|&n|` di `filter` tetap sederhana. `collect` dan `sum` butuh tahu tipe hasilnya, jadi beri anotasi seperti `Vec<i32>` atau `i32`.
+
+Adapter bisa dirangkai sepanjang yang kamu perlu:
+
+```rust
+fn main() {
+    let siswa = ["Ani", "Bayu", "Citra", "Dedi"];
+    let skor = [88, 72, 95, 64];
+
+    for (i, (nama, s)) in siswa.iter().zip(skor.iter()).enumerate() {
+        println!("{}. {nama}: {s}", i + 1);
+    }
+
+    let genap_kuadrat: Vec<u32> = (1..=10).filter(|x| x % 2 == 0).map(|x| x * x).take(3).collect();
+    println!("{:?}", genap_kuadrat);
+
+    let total_huruf = siswa.iter().fold(0, |acc, nama| acc + nama.len());
+    println!("Total huruf: {total_huruf}");
+
+    let pertama_di_atas_90 = siswa.iter().zip(skor).find(|(_, s)| *s > 90);
+    println!("{:?}", pertama_di_atas_90);
+
+    let mundur: Vec<&str> = siswa.iter().rev().skip(1).copied().collect();
+    println!("{:?}", mundur);
+}
+```
+
+```text
+1. Ani: 88
+2. Bayu: 72
+3. Citra: 95
+4. Dedi: 64
+[4, 16, 36]
+Total huruf: 16
+Some(("Citra", 95))
+["Citra", "Bayu", "Ani"]
+```
+
+## Iterator itu lazy
+
+Adapter tidak mengerjakan apa pun sampai ada consumer yang menariknya. Rantai `map` tanpa `collect` (atau `for`, `sum`, dan sejenisnya) hanya "rencana" yang belum dijalankan.
+
+```rust
+fn main() {
+    let harga = [100, 200, 300];
+    let proses = harga.iter().map(|h| {
+        println!("menghitung {h}");
+        h * 2
+    });
+
+    println!("belum ada yang dihitung");
+    let hasil: Vec<i32> = proses.collect();
+    println!("{:?}", hasil);
+}
+```
+
+```text
+belum ada yang dihitung
+menghitung 100
+menghitung 200
+menghitung 300
+[200, 400, 600]
+```
+
+<Aside type="caution">
+Menulis `v.iter().map(...);` tanpa consumer tidak menjalankan closure sama sekali, dan compiler akan memberi warning "unused `Map` that must be used". Kalau tujuannya hanya efek samping (misalnya `println!`), pakai `for` atau `for_each`.
+</Aside>
+
+## Membuat iterator sendiri
+
+Cukup implementasikan trait `Iterator` untuk struct-mu: tentukan `type Item` dan tulis `next`. Setelah itu, semua adapter dan consumer (`filter`, `sum`, `for`, dan lainnya) langsung bisa dipakai gratis.
+
+```rust
+struct HitungMundur {
+    sisa: u32,
+}
+
+impl Iterator for HitungMundur {
+    type Item = u32;
+
+    fn next(&mut self) -> Option<u32> {
+        if self.sisa == 0 {
+            None
+        } else {
+            let sekarang = self.sisa;
+            self.sisa -= 1;
+            Some(sekarang)
+        }
+    }
+}
+
+fn main() {
+    for n in (HitungMundur { sisa: 3 }) {
+        println!("{n}...");
+    }
+    println!("Meluncur!");
+
+    let total_ganjil: u32 = HitungMundur { sisa: 5 }.filter(|n| n % 2 == 1).sum();
+    println!("Jumlah angka ganjil dari 5 ke 1: {total_ganjil}");
+}
+```
+
+```text
+3...
+2...
+1...
+Meluncur!
+Jumlah angka ganjil dari 5 ke 1: 9
+```
+
+## Ringkasan
+
+- Iterator mengimplementasikan trait `Iterator` dengan method `next` yang mengembalikan `Option`.
+- `iter()` meminjam, `iter_mut()` meminjam mutable, `into_iter()` mengambil ownership.
+- Adapter (`map`, `filter`, `zip`, ...) membuat iterator baru; consumer (`collect`, `sum`, `fold`, ...) menjalankannya.
+- Iterator bersifat lazy: tanpa consumer, tidak ada yang dikerjakan.
+- Implementasikan `Iterator` (cukup `type Item` dan `next`) untuk mendapat semua method iterator di tipe buatanmu.

@@ -1,0 +1,346 @@
+---
+title: Traits
+description: Mendefinisikan perilaku bersama yang bisa dimiliki banyak tipe berbeda.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Trait adalah kumpulan method yang menggambarkan sebuah kemampuan, misalnya "bisa dijual" atau "bisa dicetak". Mirip interface di bahasa lain, trait membuat satu fungsi bisa bekerja dengan banyak tipe sekaligus.
+
+## Mendefinisikan dan mengimplementasikan trait
+
+Trait cukup berisi signature method. Setiap tipe yang ingin punya kemampuan itu menulis `impl NamaTrait for NamaTipe` lalu mengisi semua method-nya.
+
+```rust
+trait Item {
+    fn nama(&self) -> String;
+    fn harga(&self) -> u32;
+}
+
+struct Pedang {
+    kekuatan: u32,
+}
+
+struct Ramuan {
+    hp: u32,
+}
+
+impl Item for Pedang {
+    fn nama(&self) -> String {
+        format!("Pedang +{}", self.kekuatan)
+    }
+    fn harga(&self) -> u32 {
+        self.kekuatan * 100
+    }
+}
+
+impl Item for Ramuan {
+    fn nama(&self) -> String {
+        format!("Ramuan {} HP", self.hp)
+    }
+    fn harga(&self) -> u32 {
+        self.hp / 2
+    }
+}
+
+fn main() {
+    let p = Pedang { kekuatan: 5 };
+    let r = Ramuan { hp: 50 };
+    println!("{} seharga {} koin", p.nama(), p.harga());
+    println!("{} seharga {} koin", r.nama(), r.harga());
+}
+```
+
+```text
+Pedang +5 seharga 500 koin
+Ramuan 50 HP seharga 25 koin
+```
+
+## Default method
+
+Method di trait boleh punya isi bawaan. Tipe yang mengimplementasikan trait otomatis mendapatkannya, tapi tetap bebas menimpanya (override). Default method juga boleh memanggil method lain di trait yang sama.
+
+```rust
+trait Item {
+    fn nama(&self) -> String;
+    fn harga(&self) -> u32;
+
+    fn label(&self) -> String {
+        format!("{} ({} koin)", self.nama(), self.harga())
+    }
+}
+
+struct Ramuan;
+struct PedangLegendaris;
+
+impl Item for Ramuan {
+    fn nama(&self) -> String {
+        String::from("Ramuan")
+    }
+    fn harga(&self) -> u32 {
+        25
+    }
+}
+
+impl Item for PedangLegendaris {
+    fn nama(&self) -> String {
+        String::from("Excalibur")
+    }
+    fn harga(&self) -> u32 {
+        9999
+    }
+    fn label(&self) -> String {
+        format!("*** {} *** (tidak dijual)", self.nama())
+    }
+}
+
+fn main() {
+    println!("{}", Ramuan.label());
+    println!("{}", PedangLegendaris.label());
+}
+```
+
+```text
+Ramuan (25 koin)
+*** Excalibur *** (tidak dijual)
+```
+
+## Trait sebagai parameter
+
+Ada beberapa cara menulis "terima tipe apa saja yang mengimplementasikan `Item`":
+
+- `impl Item`: singkat, cocok untuk parameter sederhana.
+- Trait bound `<T: Item>`: bentuk lengkapnya, berguna kalau tipe yang sama dipakai di beberapa tempat.
+- `where`: memindahkan bound ke bawah signature supaya lebih mudah dibaca, apalagi kalau bound-nya banyak (digabung dengan `+`).
+
+`impl Trait` juga bisa dipakai di posisi return.
+
+```rust
+use std::fmt::Debug;
+
+trait Item {
+    fn nama(&self) -> String;
+    fn harga(&self) -> u32;
+}
+
+#[derive(Debug)]
+struct Pedang {
+    kekuatan: u32,
+}
+
+#[derive(Debug)]
+struct Ramuan {
+    hp: u32,
+}
+
+impl Item for Pedang {
+    fn nama(&self) -> String {
+        format!("Pedang +{}", self.kekuatan)
+    }
+    fn harga(&self) -> u32 {
+        self.kekuatan * 100
+    }
+}
+
+impl Item for Ramuan {
+    fn nama(&self) -> String {
+        format!("Ramuan {} HP", self.hp)
+    }
+    fn harga(&self) -> u32 {
+        self.hp / 2
+    }
+}
+
+fn tampilkan(item: &impl Item) {
+    println!("{} - {} koin", item.nama(), item.harga());
+}
+
+fn lebih_mahal<A: Item, B: Item>(a: &A, b: &B) -> String {
+    if a.harga() >= b.harga() { a.nama() } else { b.nama() }
+}
+
+fn periksa<T>(item: &T)
+where
+    T: Item + Debug,
+{
+    println!("Debug: {:?}", item);
+}
+
+fn hadiah_harian() -> impl Item {
+    Ramuan { hp: 100 }
+}
+
+fn main() {
+    let p = Pedang { kekuatan: 2 };
+    let r = Ramuan { hp: 300 };
+
+    tampilkan(&p);
+    println!("Lebih mahal: {}", lebih_mahal(&p, &r));
+    periksa(&r);
+    tampilkan(&hadiah_harian());
+}
+```
+
+```text
+Pedang +2 - 200 koin
+Lebih mahal: Pedang +2
+Debug: Ramuan { hp: 300 }
+Ramuan 100 HP - 50 koin
+```
+
+Semua bentuk di atas diselesaikan saat compile (static dispatch). Compiler membuat versi khusus fungsi untuk tiap tipe yang dipakai, jadi tidak ada biaya tambahan saat runtime.
+
+## `dyn Trait`: banyak tipe dalam satu koleksi
+
+Kadang kamu butuh menyimpan tipe yang berbeda-beda di satu `Vec`, misalnya isi tas pemain. Untuk itu pakai trait object `dyn Item` di balik pointer seperti `Box` atau `&`. Method-nya dicari saat runtime (dynamic dispatch).
+
+```rust
+trait Item {
+    fn nama(&self) -> String;
+    fn harga(&self) -> u32;
+}
+
+struct Pedang {
+    kekuatan: u32,
+}
+
+struct Ramuan {
+    hp: u32,
+}
+
+impl Item for Pedang {
+    fn nama(&self) -> String {
+        format!("Pedang +{}", self.kekuatan)
+    }
+    fn harga(&self) -> u32 {
+        self.kekuatan * 100
+    }
+}
+
+impl Item for Ramuan {
+    fn nama(&self) -> String {
+        format!("Ramuan {} HP", self.hp)
+    }
+    fn harga(&self) -> u32 {
+        self.hp / 2
+    }
+}
+
+fn main() {
+    let tas: Vec<Box<dyn Item>> = vec![
+        Box::new(Pedang { kekuatan: 3 }),
+        Box::new(Ramuan { hp: 40 }),
+        Box::new(Ramuan { hp: 60 }),
+    ];
+
+    let mut total = 0;
+    for item in &tas {
+        println!("- {}", item.nama());
+        total += item.harga();
+    }
+    println!("Total nilai tas: {total} koin");
+}
+```
+
+```text
+- Pedang +3
+- Ramuan 40 HP
+- Ramuan 60 HP
+Total nilai tas: 350 koin
+```
+
+<Aside type="caution">
+Return `impl Trait` hanya boleh mengembalikan **satu** tipe konkret. Kalau fungsi bisa mengembalikan `Pedang` di satu cabang `if` dan `Ramuan` di cabang lain, pakai `Box<dyn Item>` sebagai tipe return.
+</Aside>
+
+## `derive` dan trait standar
+
+Banyak trait standar bisa dibuat otomatis dengan atribut `#[derive(...)]`. Yang paling sering dipakai: `Debug` (cetak dengan `{:?}`), `Clone` (duplikasi lewat `.clone()`), dan `PartialEq` (bandingkan dengan `==`). Ada juga `Copy`, `Default`, `PartialOrd`, dan `Hash`.
+
+`Display` (cetak dengan `{}`) tidak bisa di-derive karena Rust tidak tahu format yang kamu mau, jadi harus diimplementasikan manual.
+
+```rust
+use std::fmt;
+
+#[derive(Debug, Clone, PartialEq)]
+struct Skor {
+    pemain: String,
+    poin: u32,
+}
+
+impl fmt::Display for Skor {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} meraih {} poin", self.pemain, self.poin)
+    }
+}
+
+fn main() {
+    let a = Skor { pemain: String::from("Rina"), poin: 90 };
+    let b = a.clone();
+
+    println!("{:?}", a);
+    println!("{}", b);
+    println!("Sama? {}", a == b);
+}
+```
+
+```text
+Skor { pemain: "Rina", poin: 90 }
+Rina meraih 90 poin
+Sama? true
+```
+
+## Associated type
+
+Trait bisa punya tipe "placeholder" yang ditentukan oleh setiap implementasinya, ditulis `type Nama;`. Ini berbeda dari generic: satu tipe hanya bisa mengimplementasikan trait itu sekali, dengan satu pilihan tipe. Trait `Iterator` memakai pola ini lewat `type Item`.
+
+```rust
+trait Peti {
+    type Isi;
+    fn buka(&self) -> Self::Isi;
+}
+
+struct PetiKoin {
+    jumlah: u32,
+}
+
+struct PetiGulungan {
+    mantra: String,
+}
+
+impl Peti for PetiKoin {
+    type Isi = u32;
+    fn buka(&self) -> u32 {
+        self.jumlah
+    }
+}
+
+impl Peti for PetiGulungan {
+    type Isi = String;
+    fn buka(&self) -> String {
+        self.mantra.clone()
+    }
+}
+
+fn main() {
+    let koin = PetiKoin { jumlah: 250 };
+    let gulungan = PetiGulungan { mantra: String::from("Bola Api") };
+    println!("Dapat {} koin", koin.buka());
+    println!("Dapat mantra {}", gulungan.buka());
+}
+```
+
+```text
+Dapat 250 koin
+Dapat mantra Bola Api
+```
+
+## Ringkasan
+
+- Trait mendefinisikan perilaku bersama; tipe mengimplementasikannya dengan `impl Trait for Tipe`.
+- Default method memberi implementasi bawaan yang bisa di-override.
+- `impl Trait`, `<T: Trait>`, dan `where` untuk static dispatch; `dyn Trait` di balik `Box`/`&` untuk menyimpan tipe campuran.
+- `#[derive(Debug, Clone, PartialEq)]` menghemat banyak kode; `Display` ditulis manual.
+- Associated type (`type Isi;`) membiarkan tiap implementasi memilih tipe terkaitnya sendiri.

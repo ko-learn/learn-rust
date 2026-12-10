@@ -1,0 +1,172 @@
+---
+title: String vs &str
+description: Perbedaan String dan &str, konsep slice, konversi, dan method String yang sering dipakai.
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Rust punya dua tipe teks utama: `String` yang memiliki datanya, dan `&str` yang hanya meminjam. Keduanya dibangun di atas konsep **slice**, jadi kita mulai dari sana.
+
+## Slice
+
+**Slice** adalah reference ke sebagian elemen yang berurutan di memori. Bentuknya `&data[awal..akhir]` (`akhir` tidak ikut). Slice tidak menyalin data; isinya hanya pointer ke elemen pertama dan panjangnya.
+
+```rust
+fn rata_rata(nilai: &[u32]) -> f64 {
+    let total: u32 = nilai.iter().sum();
+    total as f64 / nilai.len() as f64
+}
+
+fn main() {
+    let nilai_siswa = vec![78, 92, 65, 88, 70];
+    let tiga_teratas = &nilai_siswa[1..4];
+
+    println!("slice: {tiga_teratas:?}");
+    println!("rata-rata semua: {}", rata_rata(&nilai_siswa));
+    println!("rata-rata slice: {:.2}", rata_rata(tiga_teratas));
+    println!("dua pertama: {:?}, sisanya: {:?}", &nilai_siswa[..2], &nilai_siswa[2..]);
+}
+```
+
+```text
+slice: [92, 65, 88]
+rata-rata semua: 78.6
+rata-rata slice: 81.67
+dua pertama: [78, 92], sisanya: [65, 88, 70]
+```
+
+Fungsi yang menerima `&[u32]` bisa dipanggil dengan `&Vec<u32>`, array, maupun slice lain, jadi lebih fleksibel daripada `&Vec<u32>`.
+
+## `&str` dan `String`
+
+`&str` (string slice) adalah slice ke teks UTF-8. String literal seperti `"halo"` bertipe `&'static str`: teksnya tertanam di binary dan tidak bisa diubah. `String` menyimpan teksnya di heap, punya ownership, dan bisa bertambah panjang.
+
+| | `&str` | `String` |
+|---|---|---|
+| Ownership | meminjam | memiliki |
+| Lokasi teks | di mana saja (binary, heap, stack) | heap |
+| Bisa diubah | tidak | ya (kalau `mut`) |
+| Ukuran di stack | 16 byte (pointer + len) | 24 byte (pointer + len + capacity) |
+
+```rust
+fn main() {
+    let produk: &str = "Kopi Gayo"; // literal, tidak bisa diubah
+    let mut label = String::from(produk); // salinan di heap, milik label
+    label.push_str(" 250g");
+
+    let merek: &str = &label[..4]; // slice dari String
+    println!("{produk} | {label} | {merek}");
+}
+```
+
+```text
+Kopi Gayo | Kopi Gayo 250g | Kopi
+```
+
+## Konversi
+
+Dari `&str` ke `String` perlu alokasi heap baru, sedangkan dari `String` ke `&str` cukup meminjam.
+
+```rust
+fn cetak(teks: &str) {
+    println!("> {teks}");
+}
+
+fn main() {
+    // &str -> String
+    let a = String::from("teh");
+    let b = "susu".to_string();
+    let c = "cokelat".to_owned();
+
+    // String -> &str
+    let d: &str = a.as_str();
+    let e: &str = &b;
+
+    cetak(d);
+    cetak(e);
+    cetak(&c); // &String otomatis jadi &str
+    cetak("air mineral");
+}
+```
+
+```text
+> teh
+> susu
+> cokelat
+> air mineral
+```
+
+Baris `cetak(&c)` bekerja berkat **deref coercion**: `&String` otomatis dikonversi ke `&str`. Karena itu, parameter fungsi yang hanya membaca teks sebaiknya bertipe `&str`, bukan `&String`.
+
+## Method `String` yang sering dipakai
+
+```rust
+fn main() {
+    let mut menu = String::new();
+    menu.push_str("nasi goreng");
+    menu.push(',');
+    menu += " es jeruk";
+
+    println!("isi: {menu}");
+    println!("panjang byte: {}", menu.len());
+    println!("kosong? {}", menu.is_empty());
+    println!("ada jeruk? {}", menu.contains("jeruk"));
+    println!("ganti: {}", menu.replace("es", "jus"));
+    println!("kapital: {}", menu.to_uppercase());
+
+    for item in menu.split(',') {
+        println!("- {}", item.trim());
+    }
+
+    let pesanan = format!("{} x2", "mie ayam");
+    let gabung = pesanan + " & " + "teh manis";
+    println!("{gabung}");
+}
+```
+
+```text
+isi: nasi goreng, es jeruk
+panjang byte: 21
+kosong? false
+ada jeruk? true
+ganti: nasi goreng, jus jeruk
+kapital: NASI GORENG, ES JERUK
+- nasi goreng
+- es jeruk
+mie ayam x2 & teh manis
+```
+
+Operator `+` mengambil ownership `String` di sisi kiri dan meminjam `&str` di sisi kanan, jadi `pesanan` tidak bisa dipakai lagi setelah baris itu. Untuk menggabung banyak bagian, `format!` biasanya lebih mudah dibaca.
+
+## Byte bukan karakter
+
+`len()` menghitung **byte**, bukan karakter. Huruf di luar ASCII bisa memakan 2 sampai 4 byte, jadi pakai `.chars()` untuk menghitung atau mengambil karakter.
+
+```rust
+fn main() {
+    let kota = "Café Ñusa";
+    println!("byte: {}, karakter: {}", kota.len(), kota.chars().count());
+
+    let tiga_huruf: String = kota.chars().take(3).collect();
+    println!("tiga huruf pertama: {tiga_huruf}");
+}
+```
+
+```text
+byte: 11, karakter: 9
+tiga huruf pertama: Caf
+```
+
+<Aside type="caution">
+Slicing teks seperti `&kota[0..4]` memakai indeks byte. Kalau batasnya jatuh di tengah karakter multi-byte (misalnya di tengah `é`), program akan panic saat runtime. Gunakan `.chars()` atau `char_indices()` kalau teksnya mungkin berisi karakter non-ASCII.
+</Aside>
+
+## Ringkasan
+
+- Slice (`&[T]`, `&str`) meminjam sebagian data berurutan tanpa menyalin.
+- `String` memiliki teks di heap dan bisa diubah; `&str` hanya meminjam teks.
+- `String::from`, `.to_string()`, `.to_owned()` membuat `String`; `&s` atau `.as_str()` menghasilkan `&str`.
+- Pakai `&str` untuk parameter yang hanya membaca teks.
+- `len()` dan indeks slice dihitung dalam byte, bukan karakter.

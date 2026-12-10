@@ -1,0 +1,205 @@
+---
+title: Closure & Trait Fn, FnMut, FnOnce
+description: Fungsi anonim yang bisa menangkap variabel di sekitarnya, dan tiga trait yang mengaturnya.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Closure adalah fungsi tanpa nama yang bisa disimpan di variabel, dikirim sebagai argumen, dan "menangkap" variabel di sekitarnya. Closure dipakai di mana-mana di Rust, terutama bersama iterator dan thread.
+
+## Sintaks dasar
+
+Parameter ditulis di antara `|...|`, lalu diikuti body. Tipe parameter dan return biasanya boleh tidak ditulis karena compiler menebaknya dari pemakaian. Kalau body hanya satu ekspresi, kurung kurawal juga boleh dihilangkan.
+
+```rust
+fn main() {
+    let tambah_pajak = |harga: f64| -> f64 { harga * 1.11 };
+    let diskon = |harga| harga * 0.9;
+    let sapa = || println!("Selamat datang di toko!");
+
+    sapa();
+    println!("{:.2}", tambah_pajak(100.0));
+    println!("{:.1}", diskon(50.0));
+}
+```
+
+```text
+Selamat datang di toko!
+111.00
+45.0
+```
+
+<Aside type="caution">
+Tipe yang ditebak compiler dikunci pada pemakaian pertama. Setelah `diskon(50.0)`, memanggil `diskon(50)` dengan integer akan error karena `harga` sudah dianggap `f64`.
+</Aside>
+
+## Menangkap variabel
+
+Closure bisa memakai variabel dari scope tempat ia dibuat. Compiler memilih cara paling ringan: meminjam biasa (`&`) kalau hanya dibaca, meminjam mutable (`&mut`) kalau diubah, atau mengambil ownership kalau nilainya dipindahkan. Keyword `move` memaksa closure selalu mengambil ownership.
+
+```rust
+fn main() {
+    let ongkir = 15000;
+    let total = |harga: u32| harga + ongkir;
+    println!("Total: {}", total(50000));
+
+    let mut keranjang = Vec::new();
+    let mut tambah = |barang: &str| keranjang.push(barang.to_string());
+    tambah("kopi");
+    tambah("gula");
+    println!("Keranjang: {:?}", keranjang);
+
+    let pesan = String::from("Pesanan dikirim");
+    let kirim = move || println!("{pesan}");
+    kirim();
+}
+```
+
+```text
+Total: 65000
+Keranjang: ["kopi", "gula"]
+Pesanan dikirim
+```
+
+Perhatikan `let mut tambah`: closure yang mengubah tangkapannya harus disimpan di variabel `mut`. Setelah `move`, variabel `pesan` tidak bisa dipakai lagi di `main` karena sudah dimiliki closure. `move` paling sering dibutuhkan saat closure dikirim ke thread lain atau dikembalikan dari fungsi.
+
+## Fn, FnMut, FnOnce
+
+Setiap closure otomatis mengimplementasikan satu atau lebih trait berikut, tergantung apa yang ia lakukan pada tangkapannya:
+
+| Trait | Yang dilakukan closure | Bisa dipanggil |
+| --- | --- | --- |
+| `Fn` | hanya membaca | berkali-kali, bahkan bersamaan |
+| `FnMut` | mengubah | berkali-kali, tapi butuh akses `mut` |
+| `FnOnce` | memindahkan tangkapan keluar | hanya sekali |
+
+Hubungannya bertingkat: setiap `Fn` juga `FnMut`, dan setiap `FnMut` juga `FnOnce`. Jadi sebagai penerima, pilih trait yang paling longgar yang masih kamu butuhkan.
+
+```rust
+fn umumkan_dua_kali<F: Fn()>(f: F) {
+    f();
+    f();
+}
+
+fn ulangi<F: FnMut()>(mut f: F, kali: u32) {
+    for _ in 0..kali {
+        f();
+    }
+}
+
+fn cetak_sekali<F: FnOnce() -> String>(f: F) -> String {
+    f()
+}
+
+fn main() {
+    let toko = "Toko Maju";
+    umumkan_dua_kali(|| println!("Diskon hari ini di {toko}!"));
+
+    let mut stok = 10;
+    ulangi(|| stok -= 2, 3);
+    println!("Sisa stok: {stok}");
+
+    let nota = String::from("Nota #001");
+    let hasil = cetak_sekali(|| nota);
+    println!("Dicetak: {hasil}");
+}
+```
+
+```text
+Diskon hari ini di Toko Maju!
+Diskon hari ini di Toko Maju!
+Sisa stok: 4
+Dicetak: Nota #001
+```
+
+Closure `|| nota` mengembalikan `nota` sehingga ownership-nya pindah keluar. Closure seperti itu hanya `FnOnce`, dan compiler menolak kalau kamu mengirimnya ke fungsi yang meminta `Fn`:
+
+```rust title="error"
+fn umumkan_dua_kali<F: Fn()>(f: F) {
+    f();
+    f();
+}
+
+fn main() {
+    let nota = String::from("Nota #001");
+    let buang = move || drop(nota);
+    umumkan_dua_kali(buang);
+}
+```
+
+```text
+error[E0525]: expected a closure that implements the `Fn` trait, but this closure only implements `FnOnce`
+```
+
+## Mengembalikan closure
+
+Fungsi bisa membuat dan mengembalikan closure. Pakai `impl Fn(...)` kalau hanya ada satu jenis closure, atau `Box<dyn Fn(...)>` kalau closure yang dikembalikan bisa berbeda-beda tergantung kondisi.
+
+```rust
+fn buat_diskon(persen: u32) -> impl Fn(u32) -> u32 {
+    move |harga| harga * (100 - persen) / 100
+}
+
+fn pilih_promo(member: bool) -> Box<dyn Fn(u32) -> u32> {
+    if member {
+        Box::new(|harga| harga * 80 / 100)
+    } else {
+        Box::new(|harga| harga)
+    }
+}
+
+fn main() {
+    let diskon_25 = buat_diskon(25);
+    println!("Setelah diskon: {}", diskon_25(40000));
+
+    let promo = pilih_promo(true);
+    println!("Harga member: {}", promo(10000));
+}
+```
+
+```text
+Setelah diskon: 30000
+Harga member: 8000
+```
+
+Di `buat_diskon`, `move` wajib ada: tanpa itu closure hanya meminjam `persen`, padahal `persen` hilang begitu fungsi selesai.
+
+## Fungsi biasa juga bisa dikirim
+
+Fungsi bernama juga mengimplementasikan `Fn`, `FnMut`, dan `FnOnce`, jadi bisa dikirim ke mana pun closure diterima. Ada juga tipe function pointer `fn(...)` untuk menerima fungsi biasa (atau closure yang tidak menangkap apa-apa).
+
+```rust
+fn tambah_ppn(harga: u32) -> u32 {
+    harga + harga * 11 / 100
+}
+
+fn terapkan(f: fn(u32) -> u32, harga: u32) -> u32 {
+    f(harga)
+}
+
+fn terapkan_dua_kali(f: impl Fn(u32) -> u32, harga: u32) -> u32 {
+    f(f(harga))
+}
+
+fn main() {
+    println!("{}", terapkan(tambah_ppn, 1000));
+    println!("{}", terapkan(|h| h + 500, 1000));
+    println!("{}", terapkan_dua_kali(tambah_ppn, 1000));
+}
+```
+
+```text
+1110
+1500
+1232
+```
+
+## Ringkasan
+
+- Closure ditulis `|param| ekspresi` dan tipenya umumnya ditebak compiler.
+- Closure menangkap variabel di sekitarnya dengan pinjam, pinjam mutable, atau ownership; `move` memaksa ownership.
+- `Fn` hanya membaca, `FnMut` mengubah, `FnOnce` menghabiskan tangkapannya dan hanya bisa dipanggil sekali.
+- Terima closure lewat generic bound (`F: Fn()`) atau `impl Fn()`; kembalikan dengan `impl Fn` atau `Box<dyn Fn>`.
+- Fungsi biasa bisa dipakai di mana pun closure diterima.
