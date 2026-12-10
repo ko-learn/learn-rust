@@ -1,0 +1,157 @@
+---
+title: Tipe Data Dasar
+description: Integer, float, bool, char, string literal, type alias, dan casting dengan as.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Rust adalah bahasa dengan static typing: tipe setiap nilai harus jelas saat compile. Bab ini membahas tipe scalar (satu nilai tunggal) yang paling sering kamu pakai, ditambah string literal, type alias, dan cara mengonversi tipe.
+
+## Integer
+
+Integer punya dua keluarga. Yang bertanda (`i8`, `i16`, `i32`, `i64`, `i128`) bisa negatif, sedangkan yang tak bertanda (`u8` sampai `u128`) hanya nol ke atas. Angka di belakangnya adalah jumlah bit. Ada juga `isize`/`usize` yang ukurannya mengikuti arsitektur CPU dan dipakai untuk index serta panjang koleksi. Kalau tidak ditulis, default-nya `i32`.
+
+```rust
+fn main() {
+    let skor: i32 = -150;
+    let level: u8 = 255;
+    let populasi: u64 = 8_100_000_000;
+    println!("{skor} {level} {populasi}");
+
+    let warna = 0xFF8800; // heksadesimal
+    let izin = 0o755; // oktal
+    let flag = 0b1010; // biner
+    let huruf = b'A'; // byte (u8)
+    println!("{warna} {izin} {flag} {huruf}");
+
+    println!("i8: {} s/d {}", i8::MIN, i8::MAX);
+    println!("u16: {} s/d {}", u16::MIN, u16::MAX);
+}
+```
+
+```text
+-150 255 8100000000
+16746496 493 10 65
+i8: -128 s/d 127
+u16: 0 s/d 65535
+```
+
+Underscore di `8_100_000_000` hanya pemisah agar mudah dibaca. Tipe juga bisa ditempel langsung di literal sebagai suffix, misalnya `255u8` atau `3_i64`.
+
+<Aside type="caution">
+Melebihi batas tipe (overflow), misalnya `u8` bernilai 255 lalu ditambah 1, akan membuat program **panic** di mode debug. Di mode release, nilainya diam-diam berputar kembali ke 0. Pilih tipe yang cukup besar untuk datamu.
+</Aside>
+
+## Float, bool, dan char
+
+- **Float**: `f32` dan `f64`. Default-nya `f64` karena presisinya lebih tinggi dan di CPU modern kecepatannya hampir sama.
+- **bool**: hanya `true` atau `false`.
+- **char**: satu karakter Unicode dalam tanda kutip tunggal. Ukurannya 4 byte, jadi huruf non-Latin dan emoji pun muat.
+
+```rust
+fn main() {
+    let suhu = 28.5; // f64
+    let kelembapan: f32 = 0.72;
+    let hujan = false;
+    let ikon = '☀';
+    let arah = 'U';
+
+    println!("Suhu {suhu}°C, kelembapan {kelembapan}");
+    println!("Hujan? {hujan}");
+    println!("Ikon {ikon}, angin dari arah {arah}");
+    println!("Rata-rata: {:.2}", (28.5 + 31.0 + 26.75) / 3.0);
+}
+```
+
+```text
+Suhu 28.5°C, kelembapan 0.72
+Hujan? false
+Ikon ☀, angin dari arah U
+Rata-rata: 28.75
+```
+
+`{:.2}` memformat float dengan dua angka di belakang koma.
+
+## String literal (`&str`)
+
+Teks dalam tanda kutip ganda bertipe `&str`, yaitu potongan teks yang tersimpan langsung di dalam program dan tidak bisa diubah. Escape seperti `\n` dan `\"` berlaku. Kalau teksnya banyak mengandung backslash atau kutip, pakai raw string `r"..."` atau `r#"..."#`.
+
+```rust
+fn main() {
+    let sapaan = "Halo, \"Budi\"!\nSelamat datang.";
+    let path = r"C:\data\laporan.txt";
+    let json = r#"{"kota": "Bandung"}"#;
+    println!("{sapaan}");
+    println!("{path}");
+    println!("{json}");
+
+    let kata = "kafé";
+    println!("Byte: {}, karakter: {}", kata.len(), kata.chars().count());
+}
+```
+
+```text
+Halo, "Budi"!
+Selamat datang.
+C:\data\laporan.txt
+{"kota": "Bandung"}
+Byte: 5, karakter: 4
+```
+
+String di Rust disimpan sebagai UTF-8. Karena itu `len()` menghitung **byte**, bukan jumlah huruf: `é` memakan 2 byte. String yang bisa bertambah panjang (`String`) dibahas di bab tersendiri.
+
+## Type alias
+
+`type` memberi nama lain untuk tipe yang sudah ada. Ini bukan tipe baru, cuma label agar kode lebih mudah dibaca.
+
+```rust
+type Rupiah = u64;
+type Gram = f64;
+
+fn main() {
+    let harga_per_kg: Rupiah = 120_000;
+    let berat: Gram = 250.0;
+    let total = (harga_per_kg as f64 * berat / 1000.0) as Rupiah;
+    println!("Total: Rp{total}");
+}
+```
+
+```text
+Total: Rp30000
+```
+
+## Casting dengan `as`
+
+Rust tidak pernah mengonversi tipe angka secara otomatis. Kamu harus melakukannya sendiri dengan `as`. Hati-hati, `as` tidak pernah gagal, tapi hasilnya bisa terpotong:
+
+```rust
+fn main() {
+    let nilai = 87.9_f64;
+    println!("{}", nilai as i32); // pecahan dibuang
+    println!("{}", -3.7_f64 as u8); // mentok di batas bawah u8
+    println!("{}", 300_i32 as u8); // hanya 8 bit terbawah yang tersisa
+    println!("{}", 'A' as u32); // kode Unicode
+    println!("{}", 66_u8 as char);
+    println!("{}", true as i32);
+}
+```
+
+```text
+87
+0
+44
+65
+B
+1
+```
+
+Float ke integer dibulatkan ke arah nol dan "mentok" di batas tipe tujuan. Integer ke integer yang lebih kecil membuang bit atas, jadi 300 berubah menjadi 44 (300 - 256).
+
+## Ringkasan
+
+- Integer: `i8`–`i128` (bertanda), `u8`–`u128` (tak bertanda), dan `isize`/`usize`. Default-nya `i32`.
+- Float default-nya `f64`. `char` adalah satu karakter Unicode 4 byte, dan `bool` hanya `true`/`false`.
+- String literal bertipe `&str`, disimpan sebagai UTF-8, dan `len()` menghitung byte.
+- `type` hanya membuat alias. `as` mengonversi tipe secara eksplisit dan bisa memotong nilai.

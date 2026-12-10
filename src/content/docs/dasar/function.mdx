@@ -1,0 +1,158 @@
+---
+title: Function
+description: Membuat function dengan parameter, nilai balik, return lebih awal, dan tuple sebagai hasil.
+sidebar:
+  order: 7
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Function membungkus sekumpulan langkah agar bisa dipakai berulang kali dengan nama yang jelas. Kamu sudah memakai satu sejak awal, yaitu `main`, titik masuk setiap program Rust.
+
+## Mendefinisikan dan memanggil
+
+Function dibuat dengan `fn`, namanya memakai `snake_case`. Setiap parameter **wajib** diberi tipe. Urutan definisi tidak penting: function boleh ditulis di bawah pemanggilnya.
+
+```rust
+fn main() {
+    sapa_pelanggan("Rina", 2);
+    sapa_pelanggan("Dodi", 1);
+}
+
+fn sapa_pelanggan(nama: &str, meja: u8) {
+    println!("Halo {nama}, silakan duduk di meja {meja}.");
+}
+```
+
+```text
+Halo Rina, silakan duduk di meja 2.
+Halo Dodi, silakan duduk di meja 1.
+```
+
+Rust tidak punya parameter default maupun overloading (dua function dengan nama sama). Kalau butuh variasi, buat function dengan nama berbeda.
+
+## Nilai balik
+
+Tipe nilai balik ditulis setelah `->`. Badan function adalah block expression, jadi expression terakhir **tanpa titik koma** otomatis menjadi nilai yang dikembalikan.
+
+```rust
+fn luas_kamar(panjang: f64, lebar: f64) -> f64 {
+    panjang * lebar
+}
+
+fn harga_setelah_diskon(harga: u32, persen: u32) -> u32 {
+    let potongan = harga * persen / 100;
+    harga - potongan
+}
+
+fn main() {
+    println!("Luas kamar: {} m2", luas_kamar(3.5, 4.0));
+    println!("Harga jaket: {}", harga_setelah_diskon(250_000, 20));
+}
+```
+
+```text
+Luas kamar: 14 m2
+Harga jaket: 200000
+```
+
+Function tanpa `->` sebenarnya mengembalikan `()`, persis seperti `sapa_pelanggan` di atas.
+
+### Jebakan titik koma
+
+Sama seperti blok biasa, titik koma di baris terakhir mengubah nilai balik menjadi `()`.
+
+```rust title="error"
+fn kuadrat(x: i32) -> i32 {
+    x * x;
+}
+
+fn main() {
+    println!("{}", kuadrat(4));
+}
+```
+
+```text
+error[E0308]: mismatched types
+```
+
+Compiler akan menjelaskan bahwa function ini "implicitly returns `()`" dan menyarankan menghapus titik koma tersebut.
+
+## return lebih awal
+
+Keyword `return` menghentikan function saat itu juga. Biasanya dipakai untuk menangani kasus khusus di awal (guard), sementara jalur normal tetap memakai expression di akhir.
+
+```rust
+fn huruf_mutu(nilai: u32) -> char {
+    if nilai > 100 {
+        return '?';
+    }
+    if nilai >= 85 {
+        'A'
+    } else if nilai >= 70 {
+        'B'
+    } else if nilai >= 55 {
+        'C'
+    } else {
+        'D'
+    }
+}
+
+fn main() {
+    for n in [92, 71, 40, 150] {
+        println!("{n} -> {}", huruf_mutu(n));
+    }
+}
+```
+
+```text
+92 -> A
+71 -> B
+40 -> D
+150 -> ?
+```
+
+## Mengembalikan beberapa nilai
+
+Function hanya punya satu nilai balik, tapi nilai itu boleh berupa tuple. Pemanggil tinggal membongkarnya dengan destructuring. Parameter `&[i32]` di bawah adalah slice, sehingga function ini bisa menerima array berukuran berapa pun.
+
+```rust
+fn statistik(nilai: &[i32]) -> (i32, i32, f64) {
+    let mut terendah = nilai[0];
+    let mut tertinggi = nilai[0];
+    let mut total = 0;
+    for &n in nilai {
+        if n < terendah {
+            terendah = n;
+        }
+        if n > tertinggi {
+            tertinggi = n;
+        }
+        total += n;
+    }
+    (terendah, tertinggi, total as f64 / nilai.len() as f64)
+}
+
+fn main() {
+    let nilai_kelas = [72, 95, 60, 88, 81];
+    let (min, max, rata) = statistik(&nilai_kelas);
+    println!("Terendah {min}, tertinggi {max}, rata-rata {rata:.1}");
+}
+```
+
+```text
+Terendah 60, tertinggi 95, rata-rata 79.2
+```
+
+`for &n in nilai` langsung mengambil angkanya dari setiap elemen slice, jadi `n` bertipe `i32` biasa.
+
+<Aside type="caution">
+`nilai[0]` akan panic kalau slice-nya kosong. Di kode sungguhan, cek dulu dengan `nilai.is_empty()` atau kembalikan `Option` (dibahas di bab tersendiri).
+</Aside>
+
+## Ringkasan
+
+- `fn nama(param: Tipe) -> TipeBalik { ... }`. Tipe parameter wajib ditulis.
+- Expression terakhir tanpa `;` menjadi nilai balik, dan tanpa `->` function mengembalikan `()`.
+- `return` dipakai untuk keluar lebih awal, biasanya sebagai guard di awal function.
+- Gunakan tuple untuk mengembalikan beberapa nilai, dan slice `&[T]` agar parameter fleksibel.

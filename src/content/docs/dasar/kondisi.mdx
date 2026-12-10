@@ -1,0 +1,141 @@
+---
+title: if, else & Block Expression
+description: Percabangan dengan if/else dan cara Rust memperlakukan blok kode sebagai expression.
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Percabangan membuat program bisa mengambil keputusan. Di Rust, `if` dan blok `{}` bukan sekadar statement. Keduanya adalah **expression** yang bisa menghasilkan nilai, dan inilah yang membuat banyak kode Rust terasa ringkas.
+
+## if, else if, else
+
+Kondisi ditulis tanpa kurung, dan badannya wajib memakai kurung kurawal. Cabang diperiksa dari atas ke bawah, lalu cabang pertama yang bernilai `true` yang dijalankan.
+
+```rust
+fn main() {
+    let nilai = 78;
+    if nilai >= 85 {
+        println!("Grade A");
+    } else if nilai >= 70 {
+        println!("Grade B");
+    } else if nilai >= 55 {
+        println!("Grade C");
+    } else {
+        println!("Tidak lulus");
+    }
+}
+```
+
+```text
+Grade B
+```
+
+### Kondisi harus `bool`
+
+Rust tidak mengenal nilai "truthy". Angka, string kosong, atau nilai lain tidak otomatis dianggap `true`/`false`.
+
+```rust title="error"
+fn main() {
+    let antrean = 3;
+    if antrean {
+        println!("Ada antrean");
+    }
+}
+```
+
+```text
+error[E0308]: mismatched types
+```
+
+Tulis kondisinya secara eksplisit: `if antrean > 0 { ... }`.
+
+## if sebagai expression
+
+Karena `if` menghasilkan nilai, kamu bisa langsung memakainya di sisi kanan `let`. Ini menggantikan operator ternary (`? :`) yang tidak ada di Rust.
+
+```rust
+fn main() {
+    let belanja = 180_000;
+    let ongkir = if belanja >= 150_000 { 0 } else { 12_000 };
+    println!("Ongkir: {ongkir}");
+
+    let suhu = 33;
+    let saran = if suhu > 30 { "bawa air minum" } else { "santai saja" };
+    println!("Saran: {saran}");
+}
+```
+
+```text
+Ongkir: 0
+Saran: bawa air minum
+```
+
+Syaratnya, semua cabang harus menghasilkan tipe yang sama, dan `else` wajib ada (kalau tidak, cabang yang hilang dianggap menghasilkan `()`).
+
+```rust title="error"
+fn main() {
+    let belanja = 180_000;
+    let ongkir = if belanja >= 150_000 { "gratis" } else { 12_000 };
+    println!("{ongkir}");
+}
+```
+
+```text
+error[E0308]: `if` and `else` have incompatible types
+```
+
+## Block expression
+
+Setiap blok `{ ... }` adalah expression. Nilainya diambil dari **baris terakhir yang tidak diakhiri titik koma**. Variabel yang dibuat di dalam blok hanya hidup di blok itu, sehingga cocok untuk perhitungan sementara yang tidak perlu "bocor" ke luar.
+
+```rust
+fn main() {
+    let harga = 50_000;
+    let total = {
+        let diskon = harga * 10 / 100;
+        let pajak = (harga - diskon) * 11 / 100;
+        harga - diskon + pajak
+    };
+    println!("Total bayar: {total}");
+}
+```
+
+```text
+Total bayar: 49950
+```
+
+Di luar blok, `diskon` dan `pajak` sudah tidak bisa diakses, yang tersisa hanya `total`.
+
+### Statement vs expression
+
+Titik koma mengubah expression menjadi statement, dan nilainya dibuang. Blok yang diakhiri statement menghasilkan `()` (dibaca "unit"), yaitu tipe kosong yang artinya "tidak ada nilai".
+
+```rust title="error"
+fn main() {
+    let harga = 50_000;
+    let total: i32 = {
+        let diskon = harga * 10 / 100;
+        harga - diskon;
+    };
+    println!("{total}");
+}
+```
+
+```text
+error[E0308]: mismatched types
+```
+
+Compiler biasanya langsung menyarankan "remove this semicolon". Hapus `;` di baris terakhir blok, dan nilainya kembali jadi hasil blok.
+
+<Aside type="caution">
+Satu titik koma yang "nyasar" di akhir blok adalah penyebab error `mismatched types ... found ()` yang paling sering dialami pemula. Kalau melihat `()` di pesan error, cek dulu titik koma terakhir.
+</Aside>
+
+## Ringkasan
+
+- `if` / `else if` / `else` tanpa kurung pada kondisi, dan kondisinya wajib bertipe `bool`.
+- `if` adalah expression: `let x = if c { a } else { b };`, dan semua cabang harus setipe.
+- Blok `{}` menghasilkan nilai dari expression terakhir tanpa titik koma.
+- Variabel di dalam blok hanya hidup di blok itu. Blok yang berakhir dengan `;` menghasilkan `()`.

@@ -1,0 +1,158 @@
+---
+title: Hello World, Cargo & Komentar
+description: Menulis program Rust pertama, mengenal perintah Cargo dan rustc, struktur proyek, serta cara menulis komentar.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Di bab ini kamu membuat proyek Rust pertama dengan Cargo, menjalankannya, dan belajar menulis komentar. Alur kerja ini akan kamu pakai terus di semua bab berikutnya.
+
+## Membuat proyek dengan Cargo
+
+Buka terminal di folder kerjamu, lalu jalankan:
+
+```bash
+cargo new kedai_kopi
+cd kedai_kopi
+```
+
+Cargo membuat folder baru berisi kerangka proyek, sekaligus repository git:
+
+```text
+kedai_kopi/
+├── .git/
+├── .gitignore
+├── Cargo.toml
+└── src/
+    └── main.rs
+```
+
+`Cargo.toml` adalah file konfigurasi proyek: nama, versi, edition Rust, dan daftar dependency.
+
+```toml
+[package]
+name = "kedai_kopi"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+```
+
+Kode program ada di `src/main.rs`. Ganti isinya dengan ini:
+
+```rust
+fn main() {
+    println!("Selamat datang di Kedai Kopi!");
+    println!("Menu hari ini: kopi susu, teh tarik, cokelat panas");
+}
+```
+
+```text
+Selamat datang di Kedai Kopi!
+Menu hari ini: kopi susu, teh tarik, cokelat panas
+```
+
+Beberapa hal yang perlu diperhatikan:
+
+- `fn main()` adalah titik awal program. Setiap program executable wajib punya fungsi ini.
+- `println!` mencetak teks lalu pindah baris. Tanda `!` berarti ini **macro**, bukan fungsi biasa.
+- Setiap statement diakhiri titik koma `;`, dan indentasi standarnya 4 spasi.
+
+## Menjalankan dan mem-build
+
+### `cargo run`
+
+Perintah ini meng-compile lalu langsung menjalankan program. Ini yang paling sering kamu pakai saat belajar.
+
+```bash
+cargo run
+```
+
+```text
+   Compiling kedai_kopi v0.1.0 (/home/kamu/kedai_kopi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.96s
+     Running `target/debug/kedai_kopi`
+Selamat datang di Kedai Kopi!
+Menu hari ini: kopi susu, teh tarik, cokelat panas
+```
+
+Tiga baris pertama adalah log dari Cargo; sisanya output programmu. Kalau kode tidak berubah, Cargo melewati tahap compile dan langsung menjalankan hasil sebelumnya.
+
+### `cargo build` dan `cargo check`
+
+- `cargo build` hanya meng-compile. Hasilnya ada di `target/debug/kedai_kopi` (di Windows: `kedai_kopi.exe`) dan bisa dijalankan langsung.
+- `cargo check` hanya memeriksa apakah kode lolos compile, tanpa membuat executable. Jauh lebih cepat, cocok untuk dicek berkali-kali saat menulis kode.
+
+Setelah build pertama, Cargo juga membuat file `Cargo.lock` yang mencatat versi pasti setiap dependency, dan folder `target/` berisi hasil compile.
+
+### Build release
+
+Build biasa (profil `dev`) cepat di-compile tapi belum dioptimasi. Untuk versi final yang akan dibagikan atau diukur performanya, pakai flag `--release`:
+
+```bash
+cargo build --release
+```
+
+Hasilnya ada di `target/release/`. Proses compile lebih lama, tapi program berjalan jauh lebih cepat.
+
+<Aside type="caution">
+Jangan mengukur kecepatan program dari build `dev`. Bedanya dengan `--release` bisa berkali-kali lipat, jadi kesimpulanmu soal performa bisa keliru.
+</Aside>
+
+### Tanpa Cargo: `rustc`
+
+Untuk file tunggal, kamu bisa memanggil compiler langsung:
+
+```bash
+rustc src/main.rs
+./main        # Windows: .\main.exe
+```
+
+Cara ini praktis untuk eksperimen kecil. Begitu proyek butuh dependency atau lebih dari satu file, pakai Cargo.
+
+## Komentar
+
+Komentar diabaikan compiler dan berguna untuk menjelaskan maksud kode. Rust punya beberapa jenis:
+
+- `//` komentar satu baris, bisa di baris sendiri atau di akhir baris kode.
+- `/* ... */` komentar blok, bisa beberapa baris.
+- `///` **doc comment** untuk item di bawahnya (fungsi, struct, dll). Mendukung Markdown.
+- `//!` doc comment untuk item yang membungkusnya, biasanya ditulis di baris paling atas file untuk menjelaskan crate atau modul.
+
+```rust
+//! Program kasir sederhana untuk Kedai Kopi.
+
+/// Menghitung total harga pesanan.
+///
+/// `jumlah` adalah banyaknya gelas, `harga` adalah harga per gelas dalam rupiah.
+fn hitung_total(jumlah: u32, harga: u32) -> u32 {
+    jumlah * harga
+}
+
+fn main() {
+    // harga satu gelas kopi susu
+    let harga_kopi = 18_000;
+
+    /* pesanan meja 3,
+       belum termasuk pajak */
+    let total = hitung_total(3, harga_kopi);
+
+    println!("Total bayar: Rp{total}"); // tampilkan ke layar
+}
+```
+
+```text
+Total bayar: Rp54000
+```
+
+Doc comment bisa diubah menjadi halaman dokumentasi HTML dengan `cargo doc --open`. Penulisan fungsi seperti `hitung_total` dibahas lebih dalam di bagian dasar.
+
+## Ringkasan
+
+- `cargo new nama` membuat proyek berisi `Cargo.toml` dan `src/main.rs`.
+- `cargo run` untuk compile sekaligus jalankan, `cargo check` untuk cek cepat, `cargo build --release` untuk versi optimal.
+- `rustc file.rs` bisa dipakai untuk file tunggal tanpa Cargo.
+- Program dimulai dari `fn main()`, dan `println!` adalah macro untuk mencetak teks.
+- Komentar: `//` satu baris, `/* */` blok, `///` dan `//!` untuk dokumentasi.

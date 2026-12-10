@@ -1,0 +1,165 @@
+---
+title: Lifetime
+description: Bagaimana Rust memastikan reference tidak pernah hidup lebih lama dari datanya.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+**Lifetime** adalah rentang waktu sebuah reference valid. Compiler memakainya untuk menjamin tidak ada **dangling reference**, yaitu reference yang menunjuk ke data yang sudah di-drop.
+
+## Masalah yang dicegah
+
+Reference tidak boleh hidup lebih lama daripada data yang dipinjamnya. Contoh berikut ditolak karena `cuaca` sudah di-drop di akhir blok, padahal `laporan` masih dipakai sesudahnya.
+
+```rust title="error"
+fn main() {
+    let laporan;
+    {
+        let cuaca = String::from("cerah berawan");
+        laporan = &cuaca;
+    }
+    println!("cuaca hari ini: {laporan}");
+}
+```
+
+```text
+error[E0597]: `cuaca` does not live long enough
+ --> src/main.rs:5:19
+  |
+4 |         let cuaca = String::from("cerah berawan");
+  |             ----- binding `cuaca` declared here
+5 |         laporan = &cuaca;
+  |                   ^^^^^^ borrowed value does not live long enough
+6 |     }
+  |     - `cuaca` dropped here while still borrowed
+7 |     println!("cuaca hari ini: {laporan}");
+  |                                ------- borrow later used here
+```
+
+Biasanya compiler bisa menghitung lifetime sendiri. Kamu baru perlu menulisnya saat compiler tidak bisa menebak hubungan antar-reference, paling sering di signature fungsi dan struct.
+
+## Anotasi lifetime di fungsi
+
+Fungsi berikut menerima dua reference dan mengembalikan salah satunya. Compiler tidak tahu hasilnya meminjam dari `a` atau `b`, jadi kita beri nama lifetime `'a` untuk menyatakan: "hasil valid selama kedua input masih valid".
+
+```rust
+fn lebih_panas<'a>(kota_a: &'a str, suhu_a: i32, kota_b: &'a str, suhu_b: i32) -> &'a str {
+    if suhu_a >= suhu_b { kota_a } else { kota_b }
+}
+
+fn main() {
+    let surabaya = String::from("Surabaya");
+    let malang = String::from("Malang");
+    let hasil = lebih_panas(&surabaya, 33, &malang, 24);
+    println!("lebih panas: {hasil}");
+}
+```
+
+```text
+lebih panas: Surabaya
+```
+
+Anotasi lifetime tidak mengubah berapa lama data hidup. Ia hanya **mendeskripsikan** hubungan, lalu compiler mengecek pemanggilnya. Kalau salah satu input keburu di-drop sementara hasilnya masih dipakai, compiler menolak:
+
+```rust title="error"
+fn lebih_panas<'a>(kota_a: &'a str, suhu_a: i32, kota_b: &'a str, suhu_b: i32) -> &'a str {
+    if suhu_a >= suhu_b { kota_a } else { kota_b }
+}
+
+fn main() {
+    let surabaya = String::from("Surabaya");
+    let hasil;
+    {
+        let malang = String::from("Malang");
+        hasil = lebih_panas(&surabaya, 33, &malang, 24);
+    }
+    println!("lebih panas: {hasil}");
+}
+```
+
+```text
+error[E0597]: `malang` does not live long enough
+  --> src/main.rs:10:44
+   |
+ 9 |         let malang = String::from("Malang");
+   |             ------ binding `malang` declared here
+10 |         hasil = lebih_panas(&surabaya, 33, &malang, 24);
+   |                                            ^^^^^^^ borrowed value does not live long enough
+11 |     }
+   |     - `malang` dropped here while still borrowed
+12 |     println!("lebih panas: {hasil}");
+   |                             ----- borrow later used here
+```
+
+Meskipun saat runtime hasilnya pasti `surabaya`, compiler hanya melihat signature: hasil bisa berasal dari `malang`.
+
+## Lifetime elision
+
+Kebanyakan fungsi tidak butuh anotasi karena aturan **elision**:
+
+1. Setiap parameter reference mendapat lifetime sendiri.
+2. Kalau hanya ada satu parameter reference, lifetime-nya dipakai untuk hasil.
+3. Kalau salah satu parameter adalah `&self` atau `&mut self`, lifetime `self` dipakai untuk hasil.
+
+Karena itu fungsi seperti `fn kata_pertama(s: &str) -> &str` tidak perlu ditulis `<'a>`.
+
+## Lifetime di struct
+
+Struct yang menyimpan reference wajib diberi parameter lifetime. Artinya: instance struct tidak boleh hidup lebih lama dari data yang dipinjamnya.
+
+```rust
+struct Prakiraan<'a> {
+    kota: &'a str,
+    kondisi: &'a str,
+}
+
+impl<'a> Prakiraan<'a> {
+    fn ringkas(&self) -> String {
+        format!("{}: {}", self.kota, self.kondisi)
+    }
+}
+
+fn main() {
+    let data = String::from("Bogor;hujan sore");
+    let bagian: Vec<&str> = data.split(';').collect();
+    let p = Prakiraan { kota: bagian[0], kondisi: bagian[1] };
+    println!("{}", p.ringkas());
+}
+```
+
+```text
+Bogor: hujan sore
+```
+
+## Lifetime `'static`
+
+`'static` berarti reference valid sepanjang program berjalan. Semua string literal bertipe `&'static str` karena teksnya tertanam di binary.
+
+```rust
+fn salam() -> &'static str {
+    "Selamat pagi"
+}
+
+fn main() {
+    let s = salam();
+    println!("{s}");
+}
+```
+
+```text
+Selamat pagi
+```
+
+<Aside type="caution">
+Saat compiler menyarankan `'static`, jangan langsung menurut. Sering kali masalah sebenarnya adalah fungsi yang mengembalikan reference ke variabel lokal. Solusinya: kembalikan nilai yang dimiliki (misalnya `String`), bukan reference.
+</Aside>
+
+## Ringkasan
+
+- Lifetime memastikan reference tidak hidup lebih lama dari data yang dipinjam.
+- Anotasi seperti `'a` hanya mendeskripsikan hubungan antar-reference, tidak memperpanjang umur data.
+- Aturan elision membuat sebagian besar fungsi tidak perlu anotasi.
+- Struct yang menyimpan reference wajib punya parameter lifetime.
+- `'static` berlaku sepanjang program; string literal adalah `&'static str`.

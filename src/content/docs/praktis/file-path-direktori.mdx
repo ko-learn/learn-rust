@@ -1,0 +1,189 @@
+---
+title: File, Path & Direktori
+description: Membaca dan menulis file, mengolah path, serta membuat, membaca, dan menghapus direktori dengan std::fs.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Hampir semua program sungguhan menyentuh filesystem: menyimpan catatan, membaca konfigurasi, menulis log. Di Rust semua itu ada di modul `std::fs` dan `std::path`, dan setiap operasinya mengembalikan `Result`, jadi pengetahuan soal error handling langsung terpakai di sini.
+
+Semua contoh di bab ini memakai path relatif, artinya file dibuat di folder tempat program dijalankan, dan membersihkan dirinya sendiri di akhir.
+
+## Tulis dan baca sekaligus
+
+`fs::write` membuat file (atau menimpa isinya kalau sudah ada). `fs::read_to_string` membaca seluruh isi file jadi `String`. Karena `main` mengembalikan `std::io::Result<()>`, kita bisa memakai `?` di setiap langkah.
+
+```rust
+use std::fs;
+
+fn main() -> std::io::Result<()> {
+    let isi = "Beli beras\nBayar listrik\nServis motor\n";
+    fs::write("todo.txt", isi)?;
+
+    let dibaca = fs::read_to_string("todo.txt")?;
+    for (i, baris) in dibaca.lines().enumerate() {
+        println!("{}. {}", i + 1, baris);
+    }
+
+    fs::remove_file("todo.txt")?;
+    Ok(())
+}
+```
+
+```text
+1. Beli beras
+2. Bayar listrik
+3. Servis motor
+```
+
+Kalau file yang dibaca tidak ada, `read_to_string` mengembalikan `Err` dengan `ErrorKind::NotFound`, dan `?` akan meneruskannya keluar dari `main`.
+
+## Menambah isi dengan `OpenOptions`
+
+`fs::write` selalu menimpa. Untuk menambahkan baris di akhir file (misalnya log), buka file dengan `OpenOptions`: `create(true)` membuat file kalau belum ada, `append(true)` menulis di ujung. Lalu tulis dengan `writeln!` dari trait `Write`.
+
+```rust
+use std::fs::{self, OpenOptions};
+use std::io::Write;
+
+fn catat(pesan: &str) -> std::io::Result<()> {
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open("game.log")?;
+    writeln!(file, "[LOG] {pesan}")?;
+    Ok(())
+}
+
+fn main() -> std::io::Result<()> {
+    catat("pemain masuk")?;
+    catat("level 2 dimulai")?;
+    catat("pemain keluar")?;
+
+    print!("{}", fs::read_to_string("game.log")?);
+
+    fs::remove_file("game.log")?;
+    Ok(())
+}
+```
+
+```text
+[LOG] pemain masuk
+[LOG] level 2 dimulai
+[LOG] pemain keluar
+```
+
+## `Path` dan `PathBuf`
+
+`Path` adalah path yang dipinjam (mirip `&str`), `PathBuf` versi yang dimiliki dan bisa diubah (mirip `String`). Keduanya paham pemisah folder, jadi kamu bisa mengambil nama file, ekstensi, atau folder induk tanpa memotong string manual.
+
+```rust
+use std::path::Path;
+
+fn main() {
+    let p = Path::new("data/laporan/penjualan.csv");
+
+    println!("Nama file : {:?}", p.file_name());
+    println!("Tanpa ext : {:?}", p.file_stem());
+    println!("Ekstensi  : {:?}", p.extension());
+    println!("Induk     : {:?}", p.parent());
+    println!("Relatif?  : {}", p.is_relative());
+    println!("Ada?      : {}", p.exists());
+}
+```
+
+```text
+Nama file : Some("penjualan.csv")
+Tanpa ext : Some("penjualan")
+Ekstensi  : Some("csv")
+Induk     : Some("data/laporan")
+Relatif?  : true
+Ada?      : false
+```
+
+Untuk menyusun path, pakai `join` (menghasilkan `PathBuf` baru) atau `push` (mengubah `PathBuf` yang ada). `set_extension` mengganti ekstensi, dan `display()` dipakai saat mencetak.
+
+```rust title="main.rs"
+use std::path::PathBuf;
+
+fn main() {
+    let folder = PathBuf::from("backup");
+    let mut berkas = folder.join("2025").join("nilai_siswa.txt");
+    println!("{}", berkas.display());
+
+    berkas.set_extension("json");
+    println!("{}", berkas.display());
+
+    let mut gambar = PathBuf::from("aset");
+    gambar.push("ikon.png");
+    println!("{}", gambar.display());
+}
+```
+
+```text
+backup/2025/nilai_siswa.txt
+backup/2025/nilai_siswa.json
+aset/ikon.png
+```
+
+Output di atas dari Linux/macOS. Di Windows pemisahnya `\`, misalnya `backup\2025\nilai_siswa.txt`. Inilah alasan memakai `join` dan bukan menggabung string dengan `/`.
+
+## Direktori: buat, isi, baca, hapus
+
+`fs::create_dir_all` membuat folder beserta semua induknya yang belum ada (seperti `mkdir -p`). `fs::read_dir` mengembalikan iterator berisi entri folder; tiap entri berupa `Result` sehingga perlu `?`. Untuk menghapus, `fs::remove_file` untuk file, `fs::remove_dir` untuk folder kosong, dan `fs::remove_dir_all` untuk folder beserta isinya.
+
+```rust
+use std::fs;
+use std::path::Path;
+
+fn main() -> std::io::Result<()> {
+    let toko = Path::new("toko_demo/produk");
+    fs::create_dir_all(toko)?;
+
+    for (nama, harga) in [("teh.txt", "5000"), ("kopi.txt", "8000"), ("roti.txt", "12000")] {
+        fs::write(toko.join(nama), harga)?;
+    }
+
+    let mut daftar = Vec::new();
+    for entri in fs::read_dir(toko)? {
+        let entri = entri?;
+        let harga = fs::read_to_string(entri.path())?;
+        daftar.push(format!("{} = Rp{}", entri.file_name().to_string_lossy(), harga));
+    }
+    daftar.sort(); // urutan read_dir tidak dijamin
+    for item in &daftar {
+        println!("{item}");
+    }
+
+    fs::remove_file(toko.join("roti.txt"))?;
+    println!("roti.txt ada? {}", toko.join("roti.txt").exists());
+
+    fs::remove_dir_all("toko_demo")?;
+    println!("toko_demo ada? {}", Path::new("toko_demo").exists());
+    Ok(())
+}
+```
+
+```text
+kopi.txt = Rp8000
+roti.txt = Rp12000
+teh.txt = Rp5000
+roti.txt ada? false
+toko_demo ada? false
+```
+
+`is_file()` dan `is_dir()` bisa dipakai kalau kamu perlu membedakan jenis entri, misalnya saat menelusuri folder secara rekursif.
+
+<Aside type="caution">
+`remove_dir_all` menghapus permanen tanpa lewat Recycle Bin/Trash, jadi pastikan path-nya benar sebelum menjalankan. Ingat juga bahwa path relatif dihitung dari *current working directory*, yaitu folder tempat kamu menjalankan `cargo run`, bukan folder file `.rs`-nya.
+</Aside>
+
+## Ringkasan
+
+- `fs::write` membuat/menimpa file, `fs::read_to_string` membaca isinya; semuanya mengembalikan `Result`.
+- `OpenOptions::new().create(true).append(true)` untuk menambah isi di akhir file.
+- `Path` (pinjaman) dan `PathBuf` (dimiliki) untuk mengolah path; susun dengan `join`/`push`, bukan string.
+- `create_dir_all`, `read_dir`, `remove_file`, `remove_dir_all`, dan `exists()` untuk mengelola direktori.
+- Urutan `read_dir` tidak dijamin; urutkan sendiri kalau perlu.

@@ -1,0 +1,247 @@
+---
+title: Enum & Pattern Matching
+description: Memodelkan nilai yang bisa berupa salah satu dari beberapa varian, lalu membongkarnya dengan match dan kawan-kawan.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Kalau struct berarti "punya field A **dan** B", enum berarti "nilainya A **atau** B". Dipadukan dengan pattern matching, enum membuat kamu bisa menangani setiap kemungkinan secara eksplisit, dan compiler akan menegur kalau ada yang terlewat.
+
+## Enum dengan data & method
+
+Setiap varian enum boleh kosong, membawa data seperti tuple, atau membawa field bernama seperti struct. Enum juga bisa punya blok `impl` sendiri.
+
+```rust
+enum Cuaca {
+    Cerah,
+    Hujan(u32), // curah hujan dalam mm
+    Angin { kecepatan: u32, arah: String },
+}
+
+impl Cuaca {
+    fn saran(&self) -> String {
+        match self {
+            Cuaca::Cerah => String::from("Bawa topi."),
+            Cuaca::Hujan(mm) => format!("Hujan {mm} mm, bawa payung."),
+            Cuaca::Angin { kecepatan, arah } => {
+                format!("Angin {kecepatan} km/jam dari {arah}, pakai jaket.")
+            }
+        }
+    }
+}
+
+fn main() {
+    let ramalan = [
+        Cuaca::Cerah,
+        Cuaca::Hujan(12),
+        Cuaca::Angin { kecepatan: 30, arah: String::from("barat") },
+    ];
+
+    for c in &ramalan {
+        println!("{}", c.saran());
+    }
+}
+```
+
+```text
+Bawa topi.
+Hujan 12 mm, bawa payung.
+Angin 30 km/jam dari barat, pakai jaket.
+```
+
+## `match`: literal, range, `|`, guard, dan `@`
+
+`match` mencocokkan nilai ke pola dari atas ke bawah dan menjalankan arm pertama yang cocok. Pola bisa berupa literal, range (`70..=84`), beberapa alternatif (`6 | 7`), atau `_` sebagai penampung sisanya. *Match guard* (`if ...` setelah pola) menambah syarat, dan `nama @ pola` mengikat nilai yang cocok ke variabel.
+
+```rust
+fn predikat(nilai: u8) -> String {
+    match nilai {
+        100 => String::from("sempurna"),
+        n @ 85..=99 => format!("A, kurang {} dari sempurna", 100 - n),
+        70..=84 => String::from("B"),
+        0..=69 => String::from("remedial"),
+        _ => String::from("tidak valid"),
+    }
+}
+
+fn jenis_hari(hari: u8, libur_nasional: bool) -> &'static str {
+    match hari {
+        _ if libur_nasional => "libur",
+        6 | 7 => "akhir pekan",
+        1..=5 => "hari kerja",
+        _ => "hari tidak dikenal",
+    }
+}
+
+fn main() {
+    for n in [100, 92, 75, 40, 120] {
+        println!("{n}: {}", predikat(n));
+    }
+    println!("{}", jenis_hari(3, false));
+    println!("{}", jenis_hari(7, false));
+    println!("{}", jenis_hari(3, true));
+}
+```
+
+```text
+100: sempurna
+92: A, kurang 8 dari sempurna
+75: B
+40: remedial
+120: tidak valid
+hari kerja
+akhir pekan
+libur
+```
+
+`match` wajib *exhaustive*: semua kemungkinan nilai harus tertangani.
+
+```rust title="error"
+enum Lampu {
+    Merah,
+    Kuning,
+    Hijau,
+}
+
+fn main() {
+    let l = Lampu::Kuning;
+    match l {
+        Lampu::Merah => println!("berhenti"),
+        Lampu::Hijau => println!("jalan"),
+    }
+}
+```
+
+```text
+error[E0004]: non-exhaustive patterns: `Lampu::Kuning` not covered
+  --> src/main.rs:9:11
+   |
+ 9 |     match l {
+   |           ^ pattern `Lampu::Kuning` not covered
+```
+
+<Aside type="caution">
+Arm `_` memang praktis, tapi pada enum milikmu sendiri sebaiknya tulis semua varian. Dengan begitu, saat kamu menambah varian baru, compiler langsung menunjukkan setiap `match` yang perlu diperbarui.
+</Aside>
+
+## Destructuring
+
+Pola bisa membongkar tuple, struct, array, dan enum bersarang, baik di `let` maupun di `match`. Gunakan `..` untuk mengabaikan sisa field atau elemen, dan `nama_field: variabel` untuk mengganti nama.
+
+```rust
+struct Titik {
+    x: i32,
+    y: i32,
+}
+
+enum Perintah {
+    Pindah(Titik),
+    Teriak(String),
+    Diam,
+}
+
+fn main() {
+    let (nama, skor) = ("Raka", 87);
+    println!("{nama} dapat {skor}");
+
+    let Titik { x, y: tinggi } = Titik { x: 3, y: 9 };
+    println!("x = {x}, tinggi = {tinggi}");
+
+    let antrean = [4, 8, 15, 16, 23];
+    let [pertama, .., terakhir] = antrean;
+    println!("antrean {pertama} sampai {terakhir}");
+
+    let daftar = [
+        Perintah::Pindah(Titik { x: 0, y: 5 }),
+        Perintah::Pindah(Titik { x: 2, y: 2 }),
+        Perintah::Teriak(String::from("serang!")),
+        Perintah::Diam,
+    ];
+
+    for p in &daftar {
+        match p {
+            Perintah::Pindah(Titik { x: 0, y }) => println!("naik lurus ke y={y}"),
+            Perintah::Pindah(Titik { x, .. }) => println!("geser ke x={x}"),
+            Perintah::Teriak(teks) => println!("teriak: {teks}"),
+            Perintah::Diam => println!("..."),
+        }
+    }
+}
+```
+
+```text
+Raka dapat 87
+x = 3, tinggi = 9
+antrean 4 sampai 23
+naik lurus ke y=5
+geser ke x=2
+teriak: serang!
+...
+```
+
+## `if let`, `while let`, dan `let else`
+
+Kalau kamu cuma peduli pada satu pola, `match` lengkap terasa bertele-tele. Ada tiga jalan pintas:
+
+- `if let`: jalankan blok kalau pola cocok (boleh ditambah `else`).
+- `while let`: ulangi loop selama pola masih cocok.
+- `let else`: ikat variabel kalau pola cocok; kalau tidak, blok `else` wajib keluar (`return`, `break`, `continue`, atau panic).
+
+Contoh di bawah memakai `Some`, varian dari `Option` yang dibahas lebih dalam di bab berikutnya.
+
+```rust
+enum Akun {
+    Tamu,
+    Member { nama: String, poin: u32 },
+}
+
+fn tukar_poin(akun: &Akun) {
+    let Akun::Member { nama, poin } = akun else {
+        println!("tamu tidak punya poin");
+        return;
+    };
+    println!("{nama} menukar {poin} poin");
+}
+
+fn main() {
+    let mut tumpukan = vec!["piring", "gelas", "sendok"];
+
+    if let Some(atas) = tumpukan.last() {
+        println!("paling atas: {atas}");
+    }
+
+    while let Some(barang) = tumpukan.pop() {
+        println!("cuci {barang}");
+    }
+
+    if let Some(sisa) = tumpukan.pop() {
+        println!("masih ada {sisa}");
+    } else {
+        println!("tumpukan kosong");
+    }
+
+    tukar_poin(&Akun::Member { nama: String::from("Sari"), poin: 120 });
+    tukar_poin(&Akun::Tamu);
+}
+```
+
+```text
+paling atas: sendok
+cuci sendok
+cuci gelas
+cuci piring
+tumpukan kosong
+Sari menukar 120 poin
+tamu tidak punya poin
+```
+
+`let else` enak dipakai untuk "keluar lebih awal": kasus gagal ditangani di atas, lalu sisa fungsi berjalan dengan variabel yang sudah pasti ada, tanpa nesting.
+
+## Ringkasan
+
+- Varian enum bisa kosong, membawa data tuple, atau membawa field bernama; enum juga bisa punya `impl`.
+- `match` wajib exhaustive dan mendukung literal, range, `|`, `_`, guard `if`, serta binding `@`.
+- Pola bisa membongkar tuple, struct, array, dan enum bersarang; `..` mengabaikan sisanya.
+- `if let` dan `while let` untuk satu pola saja; `let else` untuk mengikat variabel atau keluar lebih awal.

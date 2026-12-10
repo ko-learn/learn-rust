@@ -1,0 +1,201 @@
+---
+title: Tanggal & Waktu
+description: Mengukur durasi dengan std::time, lalu mengolah tanggal dan jam kalender dengan crate chrono.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Standard library Rust hanya menyediakan alat dasar untuk waktu: mengukur durasi dan membaca jam sistem. Untuk urusan kalender seperti format tanggal, parsing, atau menambah hari, hampir semua proyek memakai crate `chrono`.
+
+## `Duration`: panjang waktu
+
+`std::time::Duration` mewakili rentang waktu (bukan titik waktu). Ia bisa dibuat dari detik, milidetik, dan seterusnya, lalu dijumlahkan atau dikalikan seperti angka.
+
+```rust
+use std::time::Duration;
+
+fn main() {
+    let pemanasan = Duration::from_secs(5 * 60);
+    let lari = Duration::from_millis(1_800_500);
+    let total = pemanasan + lari * 2;
+
+    println!("Total: {:?}", total);
+    println!("Dalam detik: {}", total.as_secs());
+    println!("Dalam menit: {:.2}", total.as_secs_f64() / 60.0);
+}
+```
+
+```text
+Total: 3901s
+Dalam detik: 3901
+Dalam menit: 65.02
+```
+
+## `Instant`: stopwatch
+
+`Instant::now()` mencatat titik waktu dari jam monotonic, yaitu jam yang tidak pernah mundur meskipun jam sistem diubah. Cocok untuk mengukur berapa lama sebuah proses berjalan.
+
+```rust title="main.rs"
+use std::time::Instant;
+
+fn main() {
+    let mulai = Instant::now();
+
+    let mut jumlah: u64 = 0;
+    for i in 0..5_000_000 {
+        jumlah += i % 7;
+    }
+
+    let lama = mulai.elapsed();
+    println!("Jumlah {jumlah}, selesai dalam {:?}", lama);
+    println!("Atau {} milidetik", lama.as_millis());
+}
+```
+
+```text
+Jumlah 14999995, selesai dalam 31.2521ms
+Atau 31 milidetik
+```
+
+Waktunya tergantung kecepatan komputer, jadi angkamu akan berbeda.
+
+## `SystemTime`: jam dinding
+
+`SystemTime::now()` membaca jam sistem. Biasanya dipakai untuk mendapat Unix timestamp, yaitu jumlah detik sejak 1 Januari 1970 UTC. `duration_since` mengembalikan `Result` karena jam sistem bisa saja disetel ke masa lalu.
+
+```rust title="main.rs"
+use std::time::{SystemTime, UNIX_EPOCH};
+
+fn main() {
+    let sejak_epoch = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("jam sistem sebelum 1970?");
+
+    println!("Unix timestamp: {}", sejak_epoch.as_secs());
+}
+```
+
+```text
+Unix timestamp: 1796942450
+```
+
+Nilainya terus bertambah setiap detik. `SystemTime` tidak tahu soal tanggal, bulan, atau zona waktu. Untuk itu, pakai `chrono`.
+
+## Menambahkan `chrono`
+
+Jalankan perintah ini di folder proyek Cargo-mu:
+
+```bash
+cargo add chrono
+```
+
+`Cargo.toml` akan bertambah satu baris:
+
+```toml
+[dependencies]
+chrono = "0.4"
+```
+
+## Waktu sekarang dan format
+
+`Local::now()` memberi tanggal dan jam sesuai zona waktu komputer. Method `format` menerima pola: `%Y` tahun, `%m` bulan, `%d` tanggal, `%H:%M:%S` jam, `%A` nama hari, `%B` nama bulan. Trait `Datelike` dan `Timelike` menyediakan method seperti `year()` dan `hour()`.
+
+```rust title="src/main.rs"
+use chrono::{Datelike, Local, Timelike};
+
+fn main() {
+    let sekarang = Local::now();
+
+    println!("Mentah    : {sekarang}");
+    println!("Tanggal   : {}", sekarang.format("%d/%m/%Y"));
+    println!("Jam       : {}", sekarang.format("%H:%M:%S"));
+    println!("Lengkap   : {}", sekarang.format("%A, %d %B %Y %H:%M"));
+    println!("Tahun {} bulan {} jam {}", sekarang.year(), sekarang.month(), sekarang.hour());
+}
+```
+
+```text
+Mentah    : 2026-12-11 05:40:16.738202500 +07:00
+Tanggal   : 11/12/2026
+Jam       : 05:40:16
+Lengkap   : Friday, 11 December 2026 05:40
+Tahun 2026 bulan 12 jam 5
+```
+
+Output di atas hanya contoh; kamu akan melihat waktu saat program dijalankan. Nama hari dan bulan dari `chrono` selalu dalam bahasa Inggris.
+
+## Parsing teks jadi tanggal
+
+`NaiveDate` adalah tanggal tanpa zona waktu, `NaiveDateTime` tanggal plus jam. Keduanya punya `parse_from_str` yang memakai pola format yang sama, dan mengembalikan `Result` karena teks bisa saja tidak valid.
+
+```rust title="src/main.rs"
+use chrono::{Datelike, NaiveDate, NaiveDateTime};
+
+fn main() {
+    let lahir = NaiveDate::parse_from_str("17-08-2005", "%d-%m-%Y").unwrap();
+    println!("Tanggal lahir: {lahir}");
+    println!("Hari: {:?}, hari ke-{} dalam tahun", lahir.weekday(), lahir.ordinal());
+
+    let jadwal = NaiveDateTime::parse_from_str("2025-03-01 19:30", "%Y-%m-%d %H:%M").unwrap();
+    println!("Konser: {}", jadwal.format("%d %b %Y pukul %H.%M"));
+
+    match NaiveDate::parse_from_str("31-02-2025", "%d-%m-%Y") {
+        Ok(t) => println!("Valid: {t}"),
+        Err(e) => println!("Gagal parse: {e}"),
+    }
+}
+```
+
+```text
+Tanggal lahir: 2005-08-17
+Hari: Wed, hari ke-229 dalam tahun
+Konser: 01 Mar 2025 pukul 19.30
+Gagal parse: input is out of range
+```
+
+Tanggal 31 Februari ditolak karena memang tidak ada.
+
+## Durasi dan menambah hari
+
+Tambahkan `Days::new(n)` ke tanggal untuk maju n hari (bulan dan tahun ikut menyesuaikan). Selisih dua tanggal didapat dengan `signed_duration_since`, hasilnya `TimeDelta` yang bisa dibaca lewat `num_days()`, `num_hours()`, dan sejenisnya.
+
+```rust title="src/main.rs"
+use chrono::{Days, NaiveDate, TimeDelta};
+
+fn main() {
+    let pinjam = NaiveDate::from_ymd_opt(2025, 1, 25).unwrap();
+    let tenggat = pinjam + Days::new(14);
+    println!("Dipinjam {pinjam}, harus kembali {tenggat}");
+
+    let kembali = NaiveDate::from_ymd_opt(2025, 2, 12).unwrap();
+    let telat = kembali.signed_duration_since(tenggat);
+    println!("Telat {} hari, denda Rp{}", telat.num_days(), telat.num_days() * 2_000);
+
+    let durasi_film = TimeDelta::minutes(135);
+    println!("Film {} jam {} menit", durasi_film.num_hours(), durasi_film.num_minutes() % 60);
+
+    let mundur = tenggat - Days::new(30);
+    println!("30 hari sebelum tenggat: {mundur}");
+}
+```
+
+```text
+Dipinjam 2025-01-25, harus kembali 2025-02-08
+Telat 4 hari, denda Rp8000
+Film 2 jam 15 menit
+30 hari sebelum tenggat: 2025-01-09
+```
+
+<Aside type="caution">
+`from_ymd_opt` mengembalikan `Option` karena tanggal seperti 2025-02-30 tidak valid. Untuk input dari pengguna, tangani `None`/`Err` dengan benar, jangan langsung `unwrap()`. Dan jangan pakai `SystemTime` untuk mengukur lama proses: jam sistem bisa berubah (sinkronisasi NTP, diubah manual). Untuk itu ada `Instant`.
+</Aside>
+
+## Ringkasan
+
+- `Duration` = rentang waktu; `Instant` = stopwatch monotonic; `SystemTime` = jam sistem untuk timestamp.
+- Untuk kalender, pasang `chrono` lewat `cargo add chrono`.
+- `Local::now()` untuk waktu sekarang, `format("%d/%m/%Y")` untuk menampilkannya.
+- `NaiveDate::parse_from_str` mengubah teks jadi tanggal dan mengembalikan `Result`.
+- `+ Days::new(n)` untuk menambah hari, `signed_duration_since` untuk selisih.

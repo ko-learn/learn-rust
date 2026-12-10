@@ -1,0 +1,178 @@
+---
+title: Variabel, Konstanta & Shadowing
+description: Cara menyimpan nilai di Rust dengan let, mut, const, static, dan teknik shadowing.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Hampir semua program butuh tempat menyimpan data. Di Rust ada tiga cara utama: variabel (`let`), konstanta (`const`), dan `static`. Ketiganya punya aturan yang sedikit berbeda dari bahasa lain, terutama soal mutability.
+
+## Deklarasi dengan `let`
+
+Variabel dibuat dengan keyword `let`. Tipe datanya biasanya bisa ditebak compiler (type inference), tapi kamu boleh menuliskannya sendiri setelah tanda `:`. Nama variabel memakai gaya `snake_case`.
+
+```rust
+fn main() {
+    let nama_toko = "Warung Sejahtera";
+    let jumlah_kasir: u8 = 3;
+    println!("{nama_toko} punya {jumlah_kasir} kasir");
+}
+```
+
+```text
+Warung Sejahtera punya 3 kasir
+```
+
+## Immutable secara default
+
+Variabel di Rust **tidak bisa diubah** setelah diberi nilai, kecuali kamu menandainya dengan `mut`. Kalau lupa, compiler langsung menolak.
+
+```rust title="error"
+fn main() {
+    let stok = 10;
+    stok = 8;
+    println!("Stok: {stok}");
+}
+```
+
+```text
+error[E0384]: cannot assign twice to immutable variable `stok`
+```
+
+Tambahkan `mut` supaya nilainya boleh berubah:
+
+```rust
+fn main() {
+    let mut stok = 10;
+    println!("Stok awal: {stok}");
+    stok -= 3;
+    println!("Setelah terjual 3: {stok}");
+}
+```
+
+```text
+Stok awal: 10
+Setelah terjual 3: 7
+```
+
+Default immutable ini disengaja: kamu bisa yakin sebuah nilai tidak berubah diam-diam di tengah program, dan kalau memang harus berubah, `mut` jadi penanda yang jelas.
+
+### Deklarasi dulu, isi belakangan
+
+Variabel boleh dideklarasikan tanpa nilai awal, asalkan pasti diisi sebelum dipakai. Compiler mengecek semua jalur program untuk memastikan hal itu.
+
+```rust
+fn main() {
+    let diskon: u32;
+    let member = true;
+    if member {
+        diskon = 15;
+    } else {
+        diskon = 0;
+    }
+    println!("Diskon: {diskon}%");
+}
+```
+
+```text
+Diskon: 15%
+```
+
+Variabel yang dibuat tapi tidak pernah dipakai akan memicu warning. Kalau memang sengaja, awali namanya dengan underscore, misalnya `_cadangan`.
+
+## Konstanta dengan `const`
+
+`const` dipakai untuk nilai tetap yang sudah diketahui saat compile. Aturannya: tipe **wajib** ditulis, nama memakai `UPPER_SNAKE_CASE`, dan nilainya harus bisa dihitung saat compile. Konstanta boleh dideklarasikan di luar fungsi sehingga bisa dipakai di mana saja.
+
+```rust
+const PAJAK_PERSEN: u32 = 11;
+const MAKS_ITEM: usize = 50;
+
+fn main() {
+    let harga = 20_000;
+    let pajak = harga * PAJAK_PERSEN / 100;
+    println!("Pajak untuk {harga}: {pajak}");
+    println!("Maksimal {MAKS_ITEM} item per transaksi");
+}
+```
+
+```text
+Pajak untuk 20000: 2200
+Maksimal 50 item per transaksi
+```
+
+## Variabel global dengan `static`
+
+`static` mirip `const`, tapi bedanya `static` menempati satu lokasi memori tetap selama program berjalan. Sementara itu `const` disalin ke setiap tempat ia dipakai. Dalam praktik, pakai `const` untuk hampir semua kasus, dan `static` kalau kamu memang butuh satu alamat memori yang sama.
+
+```rust
+static NAMA_APLIKASI: &str = "KasirKu";
+static VERSI: &str = "1.4.0";
+
+fn main() {
+    println!("{NAMA_APLIKASI} versi {VERSI}");
+}
+```
+
+```text
+KasirKu versi 1.4.0
+```
+
+<Aside type="caution">
+`static mut` memang ada, tapi setiap akses ke sana wajib dibungkus `unsafe` karena rawan data race. Untuk pemula, anggap saja itu tidak ada. Nanti ada cara yang lebih aman untuk berbagi data yang bisa berubah.
+</Aside>
+
+## Shadowing
+
+Kamu boleh mendeklarasikan ulang variabel dengan nama yang sama memakai `let`. Variabel baru "menutupi" (shadow) yang lama. Ini berguna untuk mengubah bentuk data tanpa harus mencari nama baru, bahkan tipenya boleh berganti.
+
+```rust
+fn main() {
+    let input = "42";
+    let input: i32 = input.parse().unwrap();
+    let input = input * 2;
+    println!("Hasil: {input}");
+
+    let suhu = 30;
+    {
+        let suhu = suhu + 5;
+        println!("Di dalam blok: {suhu}");
+    }
+    println!("Di luar blok: {suhu}");
+}
+```
+
+```text
+Hasil: 84
+Di dalam blok: 35
+Di luar blok: 30
+```
+
+`parse()` mengubah teks jadi angka, dan `unwrap()` mengambil hasilnya (keduanya dibahas lebih dalam di bab error handling). Perhatikan juga bahwa shadowing di dalam blok `{}` hanya berlaku sampai blok itu selesai.
+
+### Shadowing vs `mut`
+
+`mut` mengubah **nilai** pada variabel yang sama, jadi tipenya tidak boleh berganti. Shadowing membuat **variabel baru**, jadi tipenya bebas.
+
+```rust title="error"
+fn main() {
+    let mut kode = "B-17";
+    kode = kode.len();
+    println!("{kode}");
+}
+```
+
+```text
+error[E0308]: mismatched types
+```
+
+Ganti `kode = kode.len();` menjadi `let kode = kode.len();` dan program akan berjalan.
+
+## Ringkasan
+
+- `let` membuat variabel yang immutable secara default, dan `let mut` membuatnya bisa diubah.
+- `const` wajib bertipe, ditulis `UPPER_SNAKE_CASE`, dan nilainya ditentukan saat compile.
+- `static` adalah nilai global dengan satu lokasi memori tetap. Hindari `static mut`.
+- Shadowing (`let` dengan nama yang sama) membuat variabel baru dan boleh mengganti tipe.

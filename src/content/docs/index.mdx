@@ -1,0 +1,45 @@
+---
+title: Learn Rust
+description: Belajar dasar pemrograman Rust dengan cara yang ringkas dan langsung ke inti.
+template: splash
+hero:
+  tagline: Dasar-dasar Rust dalam bahasa Indonesia. Penjelasan singkat, contoh kode yang bisa langsung dijalankan, tanpa bertele-tele.
+  actions:
+    - text: Mulai belajar
+      link: mulai/pengenalan/
+      icon: right-arrow
+    - text: Langsung ke Ownership
+      link: memori/ownership-borrowing/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Isi materi
+
+<CardGrid>
+	<Card title="Mulai" icon="rocket">
+		Kenalan dengan Rust, pasang toolchain, lalu jalankan program pertama pakai Cargo.
+	</Card>
+	<Card title="Dasar" icon="pencil">
+		Variabel, tipe data, operator, kondisi, perulangan, koleksi, dan function.
+	</Card>
+	<Card title="Struktur Data" icon="puzzle">
+		Struct, method, enum, pattern matching, serta `Option` dan `Result`.
+	</Card>
+	<Card title="Memori" icon="setting">
+		Ownership, borrowing, reference, lifetime, dan bedanya `String` dengan `&str`.
+	</Card>
+	<Card title="Abstraksi" icon="seti:rust">
+		Trait, generics, closure, dan iterator.
+	</Card>
+	<Card title="Organisasi Kode & Praktis" icon="open-book">
+		Module, attribute, error handling, tanggal-waktu, dan operasi file.
+	</Card>
+</CardGrid>
+
+## Cara pakai situs ini
+
+Setiap bab dibuat pendek: konsep dijelaskan seperlunya, lalu langsung contoh kode beserta outputnya. Di akhir bab ada ringkasan poin penting. Ketik ulang contohnya dan jalankan sendiri, itu cara paling cepat untuk paham.
+
+<LinkCard title="Bab 1: Pengenalan Rust" href="mulai/pengenalan/" description="Apa itu Rust dan kenapa layak dipelajari." />

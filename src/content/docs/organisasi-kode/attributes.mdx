@@ -1,0 +1,179 @@
+---
+title: Attributes
+description: Metadata `#[...]` yang mengubah cara compiler memperlakukan kode, dari derive sampai test.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Attribute adalah metadata yang ditempel ke kode dengan sintaks `#[...]`. Lewat attribute kamu bisa menyuruh compiler membuatkan kode otomatis, mematikan warning tertentu, menandai test, atau memberi peringatan bahwa sebuah fungsi sudah usang.
+
+## Outer dan inner attribute
+
+Ada dua bentuk:
+
+- **Outer attribute** `#[...]` berlaku untuk item yang ada tepat **di bawahnya** (fungsi, struct, module, bahkan statement `let`).
+- **Inner attribute** `#![...]` berlaku untuk item yang **membungkusnya**. Kalau ditulis di baris paling atas `main.rs` atau `lib.rs`, ia berlaku untuk seluruh crate.
+
+```rust
+#![allow(dead_code)]
+
+enum Musim {
+    Hujan,
+    Kemarau,
+}
+
+fn ramalan_besok() -> &'static str {
+    "cerah berawan"
+}
+
+fn main() {
+    println!("Enum dan fungsi yang belum dipakai tidak memicu warning");
+}
+```
+
+```text
+Enum dan fungsi yang belum dipakai tidak memicu warning
+```
+
+Tanpa baris `#![allow(dead_code)]`, compiler akan memberi warning karena `Musim` dan `ramalan_besok` tidak pernah dipakai.
+
+## `#[derive]`
+
+`derive` menyuruh compiler mengimplementasikan trait tertentu secara otomatis. Yang paling sering dipakai: `Debug` (bisa dicetak dengan `{:?}`), `Clone` (bisa diduplikasi dengan `.clone()`), dan `PartialEq` (bisa dibandingkan dengan `==`).
+
+```rust
+#[derive(Debug, Clone, PartialEq)]
+struct Nilai {
+    siswa: String,
+    skor: u8,
+}
+
+fn main() {
+    let asli = Nilai { siswa: String::from("Budi"), skor: 88 };
+    let salinan = asli.clone();
+
+    println!("{:?}", asli);
+    println!("Sama persis? {}", asli == salinan);
+}
+```
+
+```text
+Nilai { siswa: "Budi", skor: 88 }
+Sama persis? true
+```
+
+Trait sendiri dibahas lebih dalam di bab tentang trait. Untuk sekarang cukup tahu bahwa `derive` menghemat banyak kode berulang.
+
+## `#[allow]`
+
+`allow` mematikan lint (warning) tertentu, hanya untuk item yang ditempelinya. Cocok saat kamu sengaja menyimpan kode yang belum dipakai, misalnya selama prototyping.
+
+```rust
+#[allow(dead_code)]
+fn fitur_diskon_nanti() -> u32 {
+    10
+}
+
+fn main() {
+    #[allow(unused_variables)]
+    let cadangan = 500;
+
+    println!("Kompilasi bersih tanpa warning");
+}
+```
+
+```text
+Kompilasi bersih tanpa warning
+```
+
+Kebalikannya ada `#[warn(...)]` untuk menyalakan lint sebagai warning dan `#[deny(...)]` untuk menjadikannya error.
+
+## `#[deprecated]`
+
+Kalau kamu punya fungsi lama yang ingin diganti tapi belum bisa dihapus, tandai dengan `deprecated`. Kode yang masih memanggilnya tetap jalan, tapi compiler memunculkan warning berisi catatanmu.
+
+```rust
+#[deprecated(since = "1.2.0", note = "pakai `rata_rata` saja")]
+fn rerata(data: &[f64]) -> f64 {
+    rata_rata(data)
+}
+
+fn rata_rata(data: &[f64]) -> f64 {
+    data.iter().sum::<f64>() / data.len() as f64
+}
+
+fn main() {
+    let nilai = [80.0, 90.0, 76.0];
+    println!("Rata-rata: {}", rerata(&nilai));
+}
+```
+
+Saat dikompilasi, muncul warning seperti ini:
+
+```text
+warning: use of deprecated function `rerata`: pakai `rata_rata` saja
+  --> src/main.rs:12:31
+   |
+12 |     println!("Rata-rata: {}", rerata(&nilai));
+   |                               ^^^^^^
+```
+
+Program tetap berjalan:
+
+```text
+Rata-rata: 82
+```
+
+## `#[cfg(test)]` dan `#[test]`
+
+`#[test]` menandai fungsi sebagai unit test. `#[cfg(test)]` adalah *conditional compilation*: module `tests` hanya ikut dikompilasi saat kamu menjalankan `cargo test`, jadi tidak membebani program hasil `cargo build`.
+
+```rust
+fn lulus(skor: u8) -> bool {
+    skor >= 75
+}
+
+fn main() {
+    println!("Skor 80 lulus? {}", lulus(80));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn batas_kelulusan() {
+        assert!(lulus(75));
+        assert!(!lulus(74));
+    }
+}
+```
+
+```text
+Skor 80 lulus? true
+```
+
+Menjalankan `cargo test` akan mengeksekusi fungsi bertanda `#[test]`:
+
+```text
+running 1 test
+test tests::batas_kelulusan ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+```
+
+`use super::*;` membawa semua item dari module induk (termasuk fungsi private `lulus`) ke dalam module test.
+
+<Aside type="caution">
+Outer attribute hanya menempel ke **satu** item tepat di bawahnya. `#[allow(dead_code)]` di atas sebuah fungsi tidak berpengaruh ke fungsi berikutnya. Kalau ingin berlaku untuk satu file atau crate, pakai bentuk inner `#![...]` di baris paling atas.
+</Aside>
+
+## Ringkasan
+
+- `#[...]` (outer) berlaku untuk item di bawahnya; `#![...]` (inner) berlaku untuk item yang membungkusnya, misalnya seluruh crate.
+- `#[derive(Debug, Clone, PartialEq)]` membuat implementasi trait otomatis.
+- `#[allow(...)]` mematikan warning tertentu secara lokal.
+- `#[deprecated]` menandai API lama dan memunculkan warning saat dipakai.
+- `#[cfg(test)]` dan `#[test]` memisahkan kode test dari program utama.
