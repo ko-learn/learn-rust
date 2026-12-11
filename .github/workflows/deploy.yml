@@ -18,7 +18,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      # Repo ini memakai object format SHA-256. actions/checkout belum mendukungnya
+      # (https://github.com/actions/checkout/issues/1843): ia membuat repo SHA-1 lalu gagal
+      # dengan "couldn't find remote ref <sha>". Jadi checkout dilakukan manual.
+      - name: Checkout (repo SHA-256)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$AUTH"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
       - uses: withastro/action@v5
         with:
           node-version: 24
