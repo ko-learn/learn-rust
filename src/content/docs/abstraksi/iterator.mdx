@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Iterator itu cara Rust menelusuri deretan nilai satu per satu. Pekerjaan kayak menyaring atau menjumlahkan data bisa ditulis dalam satu rantai pendek, dan hasilnya tetap secepat loop manual.
+Bayangkan kamu punya daftar nilai satu kelas, lalu perlu menyaring yang lulus, menambah bonus, dan menghitung rata-ratanya. Dengan loop biasa, tiap langkah butuh variabel sementara dan `push` sendiri. Di Rust, pekerjaan kayak gini biasanya ditulis sebagai rantai method di atas **iterator**, objek yang menyerahkan nilai satu per satu, dan hasilnya tetap secepat loop manual.
 
 ## Trait `Iterator` dan `next`
 
-Semua iterator mengimplementasikan trait `Iterator`. Method wajibnya cuma satu, namanya `next`. Tiap kali dipanggil, `next` mengembalikan `Some(nilai)` berikutnya, lalu `None` kalau data udah habis.
+Cara kerja iterator paling gampang dilihat dengan memanggil `next` sendiri. Method ini satu-satunya yang wajib ada di trait `Iterator`: tiap panggilan mengembalikan `Some` berisi nilai berikutnya, dan `None` begitu datanya habis.
 
 ```rust
 fn main() {
@@ -32,15 +32,13 @@ Some("Cici")
 None
 ```
 
-Di balik layar, loop `for` juga memanggil `next` berulang kali sampai ketemu `None`.
+`antrean` cuma berisi tiga nama, jadi panggilan keempat menghasilkan `None`. Loop `for` melakukan hal yang sama di balik layar, yaitu memanggil `next` terus sampai ketemu `None`.
 
 ## `iter`, `iter_mut`, dan `into_iter`
 
-Bedanya ada di apa yang kamu dapat dari koleksi:
+Ketiga method ini sama-sama membuat iterator dari koleksi, tapi isi yang kamu terima di tiap langkah berbeda.
 
-- `iter()` meminjam tiap elemen (`&T`). Koleksinya tetap bisa dipakai. Sama kayak `for x in &v`.
-- `iter_mut()` meminjam mutable (`&mut T`) biar elemennya bisa diubah. Sama kayak `for x in &mut v`.
-- `into_iter()` mengambil ownership tiap elemen (`T`). Koleksinya nggak bisa dipakai lagi. Sama kayak `for x in v`.
+`iter()` memberi pinjaman `&T`, sehingga `nilai` di bawah masih utuh dan bisa dipakai lagi. Kalau elemennya mau diubah, pakai `iter_mut()` yang memberi `&mut T`. `into_iter()` mengambil ownership tiap elemen (`T`), jadi `nama` nggak bisa dipakai lagi setelah loop-nya selesai. Kalau kamu lebih sering menulis `for`, ketiganya setara dengan `for x in &v`, `for x in &mut v`, dan `for x in v`.
 
 ```rust
 fn main() {
@@ -70,9 +68,11 @@ RINA
 DODI
 ```
 
+Di loop kedua, `*n += 5` mengubah angka langsung di dalam vector, makanya `nilai` berubah jadi `[75, 90, 65]`.
+
 ## Adapter dan consumer
 
-Method iterator terbagi dua jenis. Adapter kayak `map`, `filter`, `enumerate`, `zip`, `take`, `skip`, dan `rev` menghasilkan iterator baru. Consumer kayak `collect`, `sum`, `count`, `max`, `any`, `find`, dan `fold` menjalankan iterator sampai habis, lalu kasih satu nilai akhir.
+Method di iterator kira-kira terbagi dua kelompok. **Adapter** kayak `map`, `filter`, `enumerate`, `zip`, `take`, `skip`, dan `rev` mengubah satu iterator jadi iterator baru. **Consumer** kayak `collect`, `sum`, `count`, `max`, `any`, `find`, dan `fold` menarik nilai dari iterator untuk menghasilkan satu nilai akhir. `any` dan `find` langsung berhenti begitu ketemu yang dicari, sisanya jalan sampai habis. Contoh berikut memakai nilai enam siswa:
 
 ```rust
 fn main() {
@@ -100,9 +100,9 @@ Ada nilai 100? false
 Tertinggi: Some(92)
 ```
 
-`.copied()` mengubah `&i32` jadi `i32` biar pola `|&n|` di `filter` tetap sederhana. `collect` dan `sum` perlu tahu tipe hasilnya, jadi tulis anotasi kayak `Vec<i32>` atau `i32`.
+Nilai 45 dan 55 tersaring, sisanya masuk ke `lulus`. Di rantai itu, `.copied()` mengubah `&i32` jadi `i32` biar pola `|&n|` di `filter` tetap sederhana. Anotasi `Vec<i32>` dan `i32` juga perlu ditulis, karena `collect` dan `sum` nggak bisa menebak sendiri tipe hasil yang kamu mau.
 
-Adapter boleh dirangkai sepanjang apa pun:
+Rantainya boleh sepanjang yang kamu perlukan. Di bawah ini `zip` memasangkan nama dengan skor, `enumerate` menambahkan nomor urut, lalu beberapa kombinasi lain dicoba:
 
 ```rust
 fn main() {
@@ -138,9 +138,11 @@ Some(("Citra", 95))
 ["Citra", "Bayu", "Ani"]
 ```
 
+Di `genap_kuadrat`, `1..=10` sebenarnya punya lima angka genap, tapi `take(3)` cuma meneruskan tiga yang pertama.
+
 ## Iterator itu lazy
 
-Adapter nggak mengerjakan apa-apa sampai ada consumer yang menarik nilainya. Rantai `map` tanpa `collect` (atau `for`, `sum`, dan sejenisnya) cuma "rencana" yang belum dijalankan.
+Coba perhatikan urutan output di bawah. Teks "belum ada yang dihitung" muncul duluan, padahal `map` ditulis di atasnya.
 
 ```rust
 fn main() {
@@ -164,13 +166,15 @@ menghitung 300
 [200, 400, 600]
 ```
 
+Adapter nggak mengerjakan apa-apa sampai ada consumer yang menarik nilainya. Selama belum ada `collect` (atau `for`, `sum`, dan sejenisnya), `proses` cuma rencana. Closure di dalam `map` baru jalan waktu `collect` meminta nilainya satu per satu.
+
 <Aside type="caution">
-`v.iter().map(...);` tanpa consumer sama sekali nggak menjalankan closure-nya, dan compiler bakal kasih warning "unused `Map` that must be used". Kalau kamu cuma butuh efek samping (misalnya `println!`), pakai `for` atau `for_each`.
+Baris `v.iter().map(...);` tanpa consumer nggak pernah menjalankan closure-nya. Compiler biasanya mengingatkan lewat warning "unused `Map` that must be used". Kalau yang kamu perlukan cuma efek samping kayak `println!`, pakai `for` atau `for_each`.
 </Aside>
 
 ## Membuat iterator sendiri
 
-Implementasikan trait `Iterator` buat struct-mu: tentukan `type Item`, lalu tulis `next`. Setelah itu semua adapter dan consumer (`filter`, `sum`, `for`, dan lainnya) langsung bisa dipakai tanpa kode tambahan.
+Iterator nggak harus berasal dari koleksi. Hitung mundur peluncuran roket, misalnya, cuma butuh satu angka yang terus berkurang. Cukup implementasikan trait `Iterator` untuk struct-mu dengan menentukan `type Item` dan menulis `next`. Semua adapter dan consumer (`filter`, `sum`, `for`, dan lainnya) langsung ikut bisa dipakai tanpa kode tambahan.
 
 ```rust
 struct HitungMundur {
@@ -210,10 +214,11 @@ Meluncur!
 Jumlah angka ganjil dari 5 ke 1: 9
 ```
 
+Di baris terakhir, `filter` menyaring 5, 4, 3, 2, 1 dan menyisakan 5, 3, dan 1, yang jumlahnya 9.
+
 ## Ringkasan
 
-- Iterator mengimplementasikan trait `Iterator` lewat method `next` yang mengembalikan `Option`.
-- `iter()` meminjam, `iter_mut()` meminjam mutable, `into_iter()` mengambil ownership.
-- Adapter (`map`, `filter`, `zip`, ...) bikin iterator baru. Consumer (`collect`, `sum`, `fold`, ...) yang menjalankannya.
-- Iterator itu lazy. Tanpa consumer, nggak ada yang dikerjakan.
-- Implementasikan `Iterator` (cukup `type Item` dan `next`) buat dapat semua method iterator di tipe buatanmu.
+- Inti setiap iterator ada di `next`, yang mengembalikan `Some(nilai)` sampai datanya habis, lalu `None`.
+- `iter()`, `iter_mut()`, dan `into_iter()` masing-masing memberi `&T`, `&mut T`, dan `T`.
+- Adapter seperti `map` dan `filter` menyusun rantai, lalu consumer seperti `collect` atau `sum` yang menjalankannya. Tanpa consumer, nggak ada yang dikerjakan.
+- Struct apa pun bisa jadi iterator cukup dengan `type Item` dan `next`, dan langsung dapat semua method lainnya.

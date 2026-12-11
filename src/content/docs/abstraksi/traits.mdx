@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Trait itu kumpulan method yang menggambarkan satu kemampuan, misalnya "bisa dijual" atau "bisa dicetak". Kalau kamu pernah pakai interface di bahasa lain, konsepnya mirip: satu fungsi bisa menerima banyak tipe, asal tipe-tipe itu punya trait yang diminta.
+Toko di sebuah game menjual pedang dan ramuan. Masing-masing punya struct sendiri, tapi keduanya perlu nama dan harga supaya bisa dipajang. Di Rust, kemampuan bersama kayak gini ditulis sebagai **trait**, kumpulan method yang wajib dimiliki sebuah tipe. Kalau kamu pernah pakai interface di Java atau TypeScript, konsepnya mirip: satu fungsi bisa menerima banyak tipe, asal semuanya mengimplementasikan trait yang diminta.
 
 ## Mendefinisikan dan mengimplementasikan trait
 
-Trait cukup berisi signature method. Tiap tipe yang mau punya kemampuan itu tinggal menulis `impl NamaTrait for NamaTipe`, lalu mengisi semua method-nya.
+Trait `Item` di bawah cuma berisi signature `nama` dan `harga`, tanpa isi. `Pedang` dan `Ramuan` masing-masing menulis blok `impl NamaTrait for NamaTipe`, dan di situ semua method-nya wajib diisi.
 
 ```rust
 trait Item {
@@ -60,7 +60,7 @@ Ramuan 50 HP seharga 25 koin
 
 ## Default method
 
-Method di trait boleh langsung dikasih isi. Tipe yang mengimplementasikan trait itu otomatis kebagian isinya, dan kalau mau, tipe itu bisa menimpanya (override). Di dalam default method, kamu juga bisa memanggil method lain dari trait yang sama.
+Misalkan semua barang butuh label kayak "Ramuan (25 koin)". Daripada menulis format yang sama di tiap `impl`, isinya bisa langsung ditulis di trait. Tipe yang mengimplementasikan trait otomatis kebagian isi itu, tapi tetap boleh menimpanya (override) kalau butuh tampilan lain. Di sini `label` memanggil `nama` dan `harga` dari trait yang sama, dan `PedangLegendaris` memilih menulis versinya sendiri.
 
 ```rust
 trait Item {
@@ -109,13 +109,9 @@ Ramuan (25 koin)
 
 ## Trait sebagai parameter
 
-Buat bilang "terima tipe apa aja yang mengimplementasikan `Item`", ada beberapa cara:
+Fungsi yang mau menerima barang apa aja, asal mengimplementasikan `Item`, bisa ditulis dalam beberapa bentuk. Yang paling singkat `impl Item`, cocok buat parameter sederhana kayak di `tampilkan`. Bentuk lengkapnya trait bound `<T: Item>`, yang wajib dipakai kalau dua parameter harus bertipe sama, misalnya `a: &T, b: &T`. `lebih_mahal` sengaja memakai dua parameter tipe terpisah, `A` dan `B`, supaya pedang bisa dibandingkan dengan ramuan.
 
-- `impl Item` paling singkat, cocok buat parameter sederhana.
-- Trait bound `<T: Item>` itu bentuk lengkapnya. Pakai ini kalau tipe yang sama muncul di beberapa tempat.
-- `where` memindahkan bound ke bawah signature. Lebih enak dibaca kalau bound-nya banyak (digabung pakai `+`).
-
-`impl Trait` juga bisa ditaruh di posisi return.
+Kalau bound-nya banyak dan digabung pakai `+`, `where` memindahkannya ke bawah signature biar lebih enak dibaca, kayak di `periksa`. `impl Trait` juga bisa ditaruh di posisi return, contohnya `hadiah_harian`.
 
 ```rust
 use std::fmt::Debug;
@@ -190,11 +186,11 @@ Debug: Ramuan { hp: 300 }
 Ramuan 100 HP - 50 koin
 ```
 
-Semua bentuk di atas diselesaikan saat compile (static dispatch). Compiler bikin versi fungsi khusus buat tiap tipe yang dipakai, jadi nggak ada biaya tambahan waktu runtime.
+Di semua bentuk tadi, method mana yang dipanggil udah ditentukan saat compile, dan ini disebut static dispatch. Compiler bikin versi fungsi khusus buat tiap tipe yang dipakai, misalnya satu `tampilkan` buat `Pedang` dan satu lagi buat `Ramuan`, jadi nggak ada biaya tambahan waktu runtime.
 
 ## `dyn Trait`: banyak tipe dalam satu koleksi
 
-Kadang kamu perlu menyimpan tipe yang beda-beda di satu `Vec`, misalnya isi tas pemain. Caranya pakai trait object `dyn Item` di balik pointer kayak `Box` atau `&`. Method yang dipanggil baru dicari saat runtime (dynamic dispatch).
+Static dispatch punya batas. Tas pemain berisi pedang dan ramuan sekaligus, padahal satu `Vec` cuma bisa menampung satu tipe. Jalan keluarnya trait object `dyn Item` di balik pointer kayak `Box` atau `&`. Method-nya baru dicari saat runtime, dan cara ini disebut dynamic dispatch.
 
 ```rust
 trait Item {
@@ -251,15 +247,17 @@ fn main() {
 Total nilai tas: 350 koin
 ```
 
+Angka 350 berasal dari 300 koin buat pedang, ditambah 20 dan 30 buat dua ramuan.
+
 <Aside type="caution">
-Fungsi dengan return `impl Trait` cuma boleh mengembalikan satu tipe konkret. Kalau satu cabang `if` mengembalikan `Pedang` dan cabang lain `Ramuan`, ganti tipe return-nya jadi `Box<dyn Item>`.
+Fungsi dengan return `impl Trait`, kayak `hadiah_harian`, cuma boleh mengembalikan satu tipe konkret. Kalau hadiahnya kadang `Pedang` dan kadang `Ramuan` tergantung cabang `if`, ganti tipe return-nya jadi `Box<dyn Item>`.
 </Aside>
 
 ## `derive` dan trait standar
 
-Banyak trait standar bisa dibikinkan otomatis lewat atribut `#[derive(...)]`. Yang paling sering kamu temui: `Debug` (cetak pakai `{:?}`), `Clone` (duplikasi lewat `.clone()`), dan `PartialEq` (bandingkan pakai `==`). Selain itu ada `Copy`, `Default`, `PartialOrd`, dan `Hash`.
+Trait standar kayak `Debug` jarang perlu kamu tulis sendiri, karena atribut `#[derive(...)]` bisa membuatkannya otomatis. Tiga yang paling sering muncul ada `Debug` buat mencetak pakai `{:?}`, `Clone` buat duplikasi lewat `.clone()`, dan `PartialEq` buat membandingkan pakai `==`. `Copy`, `Default`, `PartialOrd`, dan `Hash` juga bisa di-derive.
 
-`Display` (cetak pakai `{}`) nggak bisa di-derive karena Rust nggak tahu format yang kamu mau. Yang satu ini harus kamu implementasikan sendiri.
+Pengecualiannya `Display`, trait yang dipakai format `{}`. Rust nggak bisa menebak tampilan yang kamu mau, jadi `Skor` di bawah mengimplementasikannya sendiri.
 
 ```rust
 use std::fmt;
@@ -294,7 +292,7 @@ Sama? true
 
 ## Associated type
 
-Trait bisa punya tipe "placeholder" yang diisi masing-masing implementasi, ditulis `type Nama;`. Bedanya dengan generic, satu tipe cuma bisa mengimplementasikan trait itu sekali, dengan satu pilihan tipe. Trait `Iterator` juga pakai pola ini lewat `type Item`.
+Peti koin berisi angka, peti gulungan berisi teks, jadi `buka` harus mengembalikan tipe yang beda di tiap implementasi. Trait bisa menangani ini lewat **associated type**, tipe "placeholder" yang ditulis `type Nama;` lalu diisi oleh masing-masing implementasi. Bedanya dengan generic, satu tipe cuma bisa mengimplementasikan trait itu sekali, dengan satu pilihan tipe. Trait `Iterator` juga memakai pola ini lewat `type Item`.
 
 ```rust
 trait Peti {
@@ -339,8 +337,7 @@ Dapat mantra Bola Api
 
 ## Ringkasan
 
-- Trait mendefinisikan perilaku bersama, dan tipe mengimplementasikannya lewat `impl Trait for Tipe`.
-- Default method kasih isi bawaan yang tetap bisa di-override.
-- `impl Trait`, `<T: Trait>`, dan `where` dipakai buat static dispatch. Buat menyimpan tipe campuran, pakai `dyn Trait` di balik `Box`/`&`.
+- Tiap tipe mengimplementasikan trait lewat `impl Trait for Tipe`, dan default method memberi isi bawaan yang tetap bisa di-override.
+- `impl Trait`, `<T: Trait>`, dan `where` diselesaikan saat compile (static dispatch). Koleksi berisi tipe campuran butuh `dyn Trait` di balik `Box`/`&`.
 - `#[derive(Debug, Clone, PartialEq)]` menghemat banyak kode, tapi `Display` tetap ditulis manual.
-- Associated type (`type Isi;`) bikin tiap implementasi bisa memilih tipe terkaitnya sendiri.
+- Associated type (`type Isi;`) membiarkan tiap implementasi memilih tipe terkaitnya sendiri.

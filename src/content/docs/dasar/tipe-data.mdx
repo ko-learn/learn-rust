@@ -1,17 +1,16 @@
 ---
 title: Tipe Data Dasar
-description: Integer, float, bool, char, string literal, type alias, dan casting dengan as.
+description: Memilih tipe angka yang cocok buat datamu, plus bool, char, string literal, type alias, dan konversi tipe pakai as.
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Rust pakai static typing, jadi tipe tiap nilai harus udah jelas saat compile. Di bab ini kamu kenalan sama tipe scalar (satu nilai tunggal) yang paling sering dipakai, plus string literal, type alias, dan cara mengonversi tipe.
-
+Skor game bisa negatif, jumlah penduduk dunia butuh angka yang sangat besar, dan suhu butuh pecahan. Rust punya tipe terpisah buat masing-masing, dan tipe tiap nilai harus udah jelas saat compile (*static typing*).
 ## Integer
 
-Integer terbagi dua. Yang bertanda (`i8`, `i16`, `i32`, `i64`, `i128`) bisa negatif. Yang tak bertanda (`u8` sampai `u128`) cuma nol ke atas. Angka di belakangnya itu jumlah bit. Ada juga `isize`/`usize` yang ukurannya mengikuti arsitektur CPU dan dipakai buat index dan panjang koleksi. Kalau tipenya nggak ditulis, default-nya `i32`.
+Angka di nama tipe integer menunjukkan jumlah bit, dan hurufnya menentukan boleh negatif atau nggak: tipe bertanda (`i8`, `i16`, `i32`, `i64`, `i128`) menerima nilai negatif kayak `skor` di bawah, sementara tipe tak bertanda (`u8` sampai `u128`) cuma menerima nol ke atas. Lalu ada `isize`/`usize`, yang ukurannya mengikuti arsitektur CPU dan dipakai buat index serta panjang koleksi. Integer yang tipenya nggak ditulis dan nggak bisa ditebak dari pemakaiannya dianggap `i32`.
 
 ```rust
 fn main() {
@@ -38,17 +37,17 @@ i8: -128 s/d 127
 u16: 0 s/d 65535
 ```
 
-Underscore di `8_100_000_000` cuma pemisah biar gampang dibaca. Tipe juga bisa ditempel langsung di literal sebagai suffix, misalnya `255u8` atau `3_i64`.
+Literal heksadesimal, oktal, dan biner di baris kedua tetap dicetak sebagai desimal, dan `b'A'` jadi 65, kode byte huruf A. Underscore di `8_100_000_000` cuma pemisah biar gampang dibaca. Tipe juga bisa ditempel langsung di literal sebagai suffix, misalnya `255u8` atau `3_i64`.
 
 <Aside type="caution">
-Kalau nilai melewati batas tipenya (overflow), misalnya `u8` bernilai 255 lalu ditambah 1, program bakal panic di mode debug. Di mode release, nilainya diam-diam berputar balik ke 0. Jadi pilih tipe yang cukup besar buat datamu.
+`level` di atas udah mentok di 255, batas atas `u8`. Kalau nilai itu ditambah 1 saat program berjalan (overflow), program panic di mode debug, sementara di mode release nilainya diam-diam berputar balik ke 0. Pilih tipe yang cukup besar buat datamu.
 </Aside>
 
 ## Float, bool, dan char
 
-- Float ada dua, `f32` dan `f64`. Default-nya `f64` karena presisinya lebih tinggi, dan di CPU modern kecepatannya hampir sama.
-- bool cuma punya dua nilai, `true` atau `false`.
-- char isinya satu karakter Unicode dalam tanda kutip tunggal. Ukurannya 4 byte, jadi huruf non-Latin dan emoji juga muat.
+Buat angka pecahan ada `f32` dan `f64`. Default-nya `f64`, karena presisinya lebih tinggi dan di CPU modern kecepatannya hampir sama. `suhu` di bawah otomatis jadi `f64`, sementara `kelembapan` harus ditulis tipenya supaya jadi `f32`.
+
+`bool` cuma punya dua nilai, `true` dan `false`. `char` menyimpan satu karakter Unicode dalam tanda kutip tunggal, dan karena ukurannya 4 byte, huruf non-Latin, simbol kayak `'☀'`, dan kebanyakan emoji tunggal juga muat.
 
 ```rust
 fn main() {
@@ -72,11 +71,11 @@ Ikon ☀, angin dari arah U
 Rata-rata: 28.75
 ```
 
-`{:.2}` memformat float dengan dua angka di belakang koma.
+`{:.2}` memformat float dengan dua angka di belakang koma. Rata-rata di contoh ini kebetulan tepat 28.75, tapi angka kayak 28.756 bakal dibulatkan jadi 28.76.
 
 ## String literal (`&str`)
 
-Teks dalam tanda kutip ganda bertipe `&str`. Isinya tersimpan langsung di dalam program dan nggak bisa diubah. Escape kayak `\n` dan `\"` berlaku. Kalau teksnya banyak backslash atau kutip, pakai raw string `r"..."` atau `r#"..."#`.
+Teks dalam tanda kutip ganda bertipe `&str`. Isinya ikut tersimpan di dalam file program dan nggak bisa diubah. Di `sapaan`, `\"` dipakai buat menulis tanda kutip dan `\n` buat pindah baris. Path Windows lebih repot, karena tiap backslash harus ditulis dobel. Raw string `r"..."` membaca backslash apa adanya, dan buat teks yang mengandung tanda kutip kayak JSON, pakai `r#"..."#`.
 
 ```rust
 fn main() {
@@ -100,11 +99,10 @@ C:\data\laporan.txt
 Byte: 5, karakter: 4
 ```
 
-String di Rust disimpan sebagai UTF-8. Makanya `len()` menghitung byte, dan hasilnya bisa beda dengan jumlah huruf. Di contoh tadi, `é` makan 2 byte. String yang bisa bertambah panjang (`String`) dibahas di bab tersendiri.
-
+Baris terakhir mungkin bikin bingung: "kafé" cuma 4 huruf, tapi `len()` menjawab 5. String di Rust disimpan sebagai UTF-8, dan `len()` menghitung byte, bukan huruf. Huruf `é` makan 2 byte. Jumlah karakter dihitung pakai `chars().count()`.
 ## Type alias
 
-`type` memberi nama lain buat tipe yang udah ada. Di contoh ini, `Rupiah` tetap `u64` biasa. Alias cuma label biar kode lebih gampang dibaca.
+Kalau harga dan berat sama-sama disimpan sebagai angka, susah menebak mana yang mana. `type` memberi nama lain buat tipe yang udah ada. Buat compiler, `Rupiah` di bawah tetap `u64` biasa, tapi pembaca kode langsung tahu maksudnya.
 
 ```rust
 type Rupiah = u64;
@@ -124,7 +122,7 @@ Total: Rp30000
 
 ## Casting dengan `as`
 
-Rust nggak pernah mengonversi tipe angka secara otomatis, jadi kamu harus mengonversinya sendiri pakai `as`. Hati-hati, `as` nggak pernah gagal, tapi hasilnya bisa terpotong:
+Contoh type alias tadi udah memakai `as` buat mengubah `harga_per_kg` jadi `f64` sebelum dikalikan. Rust nggak pernah mengonversi tipe angka secara otomatis, jadi konversinya harus kamu tulis sendiri. Hati-hati, `as` nggak pernah gagal saat program berjalan. Kalau nilainya nggak muat, hasilnya dipotong atau mentok di batas tipe tujuan, tanpa error:
 
 ```rust
 fn main() {
@@ -147,11 +145,11 @@ B
 1
 ```
 
-Float ke integer dibulatkan ke arah nol dan "mentok" di batas tipe tujuan. Integer ke integer yang lebih kecil membuang bit atasnya, jadi 300 berubah jadi 44 (300 - 256).
+87.9 jadi 87 karena float ke integer selalu dibulatkan ke arah nol, dan -3.7 jadi 0 karena hasilnya "mentok" di batas tipe tujuan, di sini batas bawah `u8`. Dari integer ke integer yang lebih kecil, bit atasnya dibuang, jadi 300 berubah jadi 44 (300 - 256).
 
 ## Ringkasan
 
-- Integer bertanda ada `i8` sampai `i128`, yang tak bertanda `u8` sampai `u128`, plus `isize`/`usize`. Default-nya `i32`.
-- Float default-nya `f64`. `char` itu satu karakter Unicode 4 byte, dan `bool` cuma `true`/`false`.
-- String literal bertipe `&str`, disimpan sebagai UTF-8, dan `len()` menghitung byte.
-- `type` cuma bikin alias. Konversi tipe harus kamu tulis sendiri pakai `as`, dan hasilnya bisa memotong nilai.
+- Integer `i8` sampai `i128` boleh negatif, `u8` sampai `u128` nggak, dan `isize`/`usize` dipakai buat index. Default-nya `i32`.
+- Float default-nya `f64`, `bool` cuma `true` atau `false`, dan `char` menampung satu karakter Unicode dalam 4 byte.
+- `&str` disimpan sebagai UTF-8, jadi `len()` menghitung byte, sementara `chars().count()` menghitung karakter.
+- `type` cuma bikin nama lain. Konversi angka ditulis sendiri pakai `as`, yang bisa memotong nilai tanpa error.

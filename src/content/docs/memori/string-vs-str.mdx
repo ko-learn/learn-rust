@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Rust punya dua tipe teks utama: `String` yang punya datanya sendiri, dan `&str` yang cuma meminjam. Dua-duanya berangkat dari konsep slice, jadi kita mulai dari situ.
+Hampir semua orang yang baru belajar Rust sempat bingung melihat dua tipe teks, `String` dan `&str`. Bedanya ada di kepemilikan: `String` punya teksnya sendiri, `&str` cuma meminjam. `&str` sendiri termasuk slice, jadi kita mulai dari situ.
 
 ## Slice
 
-**Slice** itu reference ke sebagian elemen yang berurutan di memori. Bentuknya `&data[awal..akhir]`, dan `akhir` sendiri nggak ikut. Slice nggak menyalin data. Isinya cuma pointer ke elemen pertama plus panjangnya.
+Misalkan kamu cuma mau menghitung rata-rata tiga nilai di tengah `nilai_siswa`. Menyalin tiga angka itu ke `Vec` baru terasa boros. Rust punya **slice**, reference ke sebagian elemen yang berurutan di memori, yang ditulis `&data[awal..akhir]` dengan `akhir` yang nggak ikut terambil. Slice nggak menyalin apa pun, karena isinya cuma pointer ke elemen pertama plus panjangnya.
 
 ```rust
 fn rata_rata(nilai: &[u32]) -> f64 {
@@ -37,18 +37,18 @@ rata-rata slice: 81.67
 dua pertama: [78, 92], sisanya: [65, 88, 70]
 ```
 
-Fungsi yang menerima `&[u32]` bisa dipanggil pakai `&Vec<u32>`, array, atau slice lain. Kalau parameternya `&Vec<u32>`, yang bisa masuk cuma yang pertama.
+Range `1..4` mengambil indeks 1, 2, dan 3, jadi nilai 70 di indeks 4 nggak ikut. Parameter `rata_rata` juga patut diperhatikan. Karena tipenya `&[u32]`, fungsi itu bisa menerima `&Vec<u32>`, array, maupun slice lain. Seandainya parameternya `&Vec<u32>`, slice `tiga_teratas` nggak bakal bisa masuk.
 
 ## `&str` dan `String`
 
-`&str` (string slice) itu slice ke teks UTF-8. String literal kayak `"halo"` bertipe `&'static str`. Teksnya tertanam di binary dan nggak bisa diubah. Lain cerita sama `String`. Teksnya disimpan di heap, dia punya ownership atas teks itu, dan panjangnya bisa bertambah.
+Teks juga bisa di-slice, dan hasilnya `&str` (string slice), slice ke teks UTF-8. String literal kayak `"halo"` bertipe `&'static str` karena teksnya tertanam di binary, dan teks itu nggak bisa diubah. Kalau kamu perlu menambah teks, misalnya memberi keterangan berat di belakang nama produk, yang dipakai `String`. Tipe ini menyimpan teksnya di heap, memegang ownership atas teks itu, dan bisa bertambah panjang.
 
 | | `&str` | `String` |
 |---|---|---|
 | Ownership | meminjam | punya sendiri |
 | Lokasi teks | di mana aja (binary, heap, stack) | heap |
 | Bisa diubah | nggak | bisa (kalau `mut`) |
-| Ukuran di stack | 16 byte (pointer + len) | 24 byte (pointer + len + capacity) |
+| Ukuran di stack (64-bit) | 16 byte (pointer + len) | 24 byte (pointer + len + capacity) |
 
 ```rust
 fn main() {
@@ -65,9 +65,11 @@ fn main() {
 Kopi Gayo | Kopi Gayo 250g | Kopi
 ```
 
+`merek` meminjam empat byte pertama dari `label`, jadi isinya Kopi, tanpa salinan baru.
+
 ## Konversi
 
-Mengubah `&str` jadi `String` butuh alokasi heap baru. Arah sebaliknya cukup dengan meminjam.
+Dari `&str` ke `String`, Rust perlu mengalokasikan heap baru lalu menyalin teksnya ke sana. Arah sebaliknya jauh lebih murah, cukup dengan meminjam.
 
 ```rust
 fn cetak(teks: &str) {
@@ -98,7 +100,7 @@ fn main() {
 > air mineral
 ```
 
-Baris `cetak(&c)` bisa jalan berkat **deref coercion**, yang otomatis mengonversi `&String` ke `&str`. Jadi kalau fungsinya cuma baca teks, kasih parameter bertipe `&str` aja (jangan `&String`), biar dua-duanya bisa masuk.
+`c` bertipe `String`, tapi `cetak(&c)` tetap diterima. Ini kerja **deref coercion**, yang otomatis mengonversi `&String` ke `&str`. Makanya buat fungsi yang cuma membaca teks, parameter `&str` lebih luwes daripada `&String`: `String` yang dipinjam maupun string literal sama-sama bisa masuk.
 
 ## Method `String` yang sering dipakai
 
@@ -138,11 +140,11 @@ kapital: NASI GORENG, ES JERUK
 mie ayam x2 & teh manis
 ```
 
-Operator `+` mengambil ownership `String` di sebelah kiri dan meminjam `&str` di sebelah kanan. Makanya `pesanan` udah nggak bisa dipakai lagi setelah baris itu. Kalau yang mau digabung banyak, `format!` biasanya lebih enak dibaca.
+`replace` dan `to_uppercase` menghasilkan `String` baru, dan `menu` sendiri nggak berubah. Itu sebabnya baris kapital masih menulis ES JERUK. Lain halnya dengan `+` di bagian akhir. Operator ini mengambil ownership `String` di sebelah kiri dan cuma meminjam `&str` di sebelah kanan, jadi setelah baris itu `pesanan` udah nggak bisa dipakai lagi. Untuk menggabung banyak potongan, `format!` biasanya lebih enak dibaca.
 
 ## Byte bukan karakter
 
-`len()` menghitung byte, bukan karakter. Huruf di luar ASCII bisa makan 2 sampai 4 byte, jadi pakai `.chars()` buat menghitung atau mengambil karakter.
+Coba hitung panjang "Café Ñusa". Kamu mungkin menjawab sembilan, tapi `len()` menjawab 11, karena yang dihitung byte. Huruf `é` dan `Ñ` masing-masing makan 2 byte, dan karakter di luar ASCII secara umum bisa makan 2 sampai 4 byte. Untuk menghitung atau mengambil karakter, pakai `.chars()`.
 
 ```rust
 fn main() {
@@ -160,13 +162,12 @@ tiga huruf pertama: Caf
 ```
 
 <Aside type="caution">
-Slicing teks kayak `&kota[0..4]` pakai indeks byte. Kalau batasnya jatuh di tengah karakter multi-byte (misalnya di tengah `é`), program bakal panic saat runtime. Pakai `.chars()` atau `char_indices()` kalau teksnya mungkin berisi karakter non-ASCII.
+Indeks slice teks juga dihitung dalam byte. Di `&kota[0..4]`, batas 4 jatuh tepat di tengah `é`, jadi kode kayak gitu bakal panic saat runtime. Kalau teksnya mungkin berisi karakter non-ASCII, pakai `.chars()` atau `char_indices()`.
 </Aside>
 
 ## Ringkasan
 
-- Slice (`&[T]`, `&str`) meminjam sebagian data berurutan tanpa menyalin.
-- `String` punya teksnya sendiri di heap dan bisa diubah. `&str` cuma meminjam teks.
-- `String::from`, `.to_string()`, dan `.to_owned()` bikin `String`. Buat dapat `&str`, pakai `&s` atau `.as_str()`.
-- Pakai `&str` buat parameter yang cuma baca teks.
-- `len()` dan indeks slice dihitung dalam byte, bukan karakter.
+- Slice (`&[T]`, `&str`) meminjam sebagian data berurutan tanpa menyalin, cukup pointer plus panjang.
+- `String` memegang teksnya sendiri di heap dan bisa diubah, `&str` cuma meminjam. Buat parameter yang cuma membaca teks, pilih `&str`.
+- `String::from`, `.to_string()`, dan `.to_owned()` bikin `String`. Arah sebaliknya cukup `&s` atau `.as_str()`.
+- `len()` dan indeks slice dihitung dalam byte, jadi urusan karakter diserahkan ke `.chars()`.

@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Closure itu fungsi tanpa nama. Kamu bisa menyimpannya di variabel atau mengirimnya sebagai argumen, dan closure bisa "menangkap" variabel di sekitarnya. Di Rust, closure muncul di banyak tempat, terutama di iterator dan thread.
+Aturan diskon di toko online gampang berubah: hari ini 10%, besok 25% khusus member. Aturan kecil kayak gini enak ditulis sebagai **closure**, fungsi tanpa nama yang bisa disimpan di variabel, dikirim sebagai argumen, dan ikut membawa variabel di sekitarnya. Closure juga sering muncul di iterator dan thread.
 
 ## Sintaks dasar
 
-Parameter ditulis di antara `|...|`, lalu diikuti body. Tipe parameter dan return biasanya nggak perlu ditulis, karena compiler menebaknya dari cara closure itu dipakai. Kalau body-nya cuma satu ekspresi, kurung kurawal juga boleh dibuang.
+Kalau kamu pernah menulis arrow function di JavaScript atau lambda di Python, bentuknya mirip. Parameter diapit `|...|`, lalu body menyusul di belakangnya. Tipe parameter dan return boleh ditulis lengkap kayak di `tambah_pajak`, tapi biasanya compiler bisa menebaknya dari pemakaian, seperti di `diskon`. Body yang cuma satu ekspresi juga boleh ditulis tanpa kurung kurawal.
 
 ```rust
 fn main() {
@@ -32,12 +32,12 @@ Selamat datang di toko!
 ```
 
 <Aside type="caution">
-Tipe hasil tebakan compiler langsung terkunci sejak pemakaian pertama. Setelah `diskon(50.0)`, memanggil `diskon(50)` pakai integer bakal error karena `harga` udah dianggap `f64`.
+Tebakan compiler terkunci di pemakaian pertama. Begitu `diskon(50.0)` dipanggil, `harga` dianggap `f64`, dan `diskon(50)` dengan integer bakal ditolak.
 </Aside>
 
 ## Menangkap variabel
 
-Closure bisa memakai variabel dari scope tempat dia dibuat, dan compiler memilih cara menangkap yang paling ringan. Kalau variabelnya cuma dibaca, closure meminjam biasa (`&`). Kalau diubah, closure meminjam mutable (`&mut`). Kalau nilainya dipindahkan, closure mengambil ownership. Keyword `move` memaksa closure selalu mengambil ownership.
+`total` di bawah memakai `ongkir` tanpa menerimanya sebagai argumen. Closure memang bisa menangkap variabel dari scope tempat ia dibuat, dan compiler memilih cara menangkap yang paling ringan. `total` cuma membaca `ongkir`, jadi pinjaman `&` udah cukup. `tambah` mengubah `keranjang`, sehingga pinjamannya naik jadi `&mut`. Closure yang memindahkan nilai tangkapannya bakal mengambil ownership, dan keyword `move` memaksa hal yang sama walaupun closure-nya cuma membaca.
 
 ```rust
 fn main() {
@@ -63,19 +63,19 @@ Keranjang: ["kopi", "gula"]
 Pesanan dikirim
 ```
 
-Perhatikan `let mut tambah`. Closure yang mengubah tangkapannya harus disimpan di variabel `mut`. Terus, setelah `move`, variabel `pesan` nggak bisa dipakai lagi di `main` karena udah jadi milik closure. Biasanya kamu butuh `move` waktu closure dikirim ke thread lain atau dikembalikan dari fungsi.
+`tambah` harus disimpan di `let mut`, karena closure yang mengubah tangkapannya cuma bisa dipanggil lewat variabel `mut`. Di bagian akhir, `pesan` udah jadi milik `kirim`, jadi `main` nggak bisa memakainya lagi. Biasanya `move` kamu perlukan waktu closure dikirim ke thread lain atau dikembalikan dari fungsi.
 
 ## Fn, FnMut, FnOnce
 
-Tiap closure otomatis mengimplementasikan satu atau beberapa trait di bawah ini, tergantung apa yang dia lakukan pada tangkapannya:
+Cara closure memperlakukan tangkapannya juga menentukan trait apa saja yang otomatis ia implementasikan:
 
 | Trait | Yang dilakukan closure | Bisa dipanggil |
 | --- | --- | --- |
-| `Fn` | cuma membaca | berkali-kali, bahkan bersamaan |
+| `Fn` | cuma membaca | berkali-kali, cukup lewat `&` |
 | `FnMut` | mengubah | berkali-kali, tapi butuh akses `mut` |
 | `FnOnce` | memindahkan tangkapan keluar | cuma sekali |
 
-Ketiganya bertingkat. Tiap `Fn` juga `FnMut`, dan tiap `FnMut` juga `FnOnce`. Jadi kalau kamu menulis fungsi yang menerima closure, pilih trait paling longgar yang masih cukup buat kebutuhanmu.
+Ketiganya bertingkat: tiap `Fn` juga `FnMut`, dan tiap `FnMut` juga `FnOnce`. Waktu menulis fungsi yang menerima closure, pilih trait paling longgar yang masih cukup. `ulangi` di bawah cuma minta `FnMut`, jadi `|| stok -= 2` boleh masuk.
 
 ```rust
 fn umumkan_dua_kali<F: Fn()>(f: F) {
@@ -114,7 +114,7 @@ Sisa stok: 4
 Dicetak: Nota #001
 ```
 
-Closure `|| nota` mengembalikan `nota`, jadi ownership-nya pindah keluar. Closure kayak gini cuma `FnOnce`. Kalau kamu mengirimnya ke fungsi yang minta `Fn`, compiler bakal menolak:
+Closure `|| nota` mengembalikan `nota`, sehingga ownership-nya ikut pindah keluar. Setelah satu panggilan, nggak ada lagi yang bisa dikembalikan, makanya closure ini cuma `FnOnce`. Begitu juga `buang` di bawah, yang menghabiskan `nota` lewat `drop`. Kirim ke fungsi yang minta `Fn`, dan compiler menolaknya:
 
 ```rust title="error"
 fn umumkan_dua_kali<F: Fn()>(f: F) {
@@ -135,7 +135,7 @@ error[E0525]: expected a closure that implements the `Fn` trait, but this closur
 
 ## Mengembalikan closure
 
-Fungsi juga bisa bikin closure lalu mengembalikannya. Pakai `impl Fn(...)` kalau cuma ada satu jenis closure. Kalau closure yang dikembalikan bisa beda-beda tergantung kondisi, pakai `Box<dyn Fn(...)>`.
+`buat_diskon` bikin closure baru sesuai persen yang diminta, lalu mengembalikannya sebagai `impl Fn(u32) -> u32`. Cara ini cukup selama fungsinya selalu mengembalikan satu jenis closure. Di `pilih_promo`, closure untuk member dan non-member punya tipe berbeda walaupun bentuknya mirip, jadi keduanya dibungkus `Box<dyn Fn(u32) -> u32>`.
 
 ```rust
 fn buat_diskon(persen: u32) -> impl Fn(u32) -> u32 {
@@ -164,11 +164,11 @@ Setelah diskon: 30000
 Harga member: 8000
 ```
 
-Di `buat_diskon`, `move` wajib ditulis. Tanpa `move`, closure cuma meminjam `persen`, padahal `persen` udah hilang begitu fungsinya selesai.
+`move` di `buat_diskon` wajib ditulis. Tanpa itu, closure cuma meminjam `persen`, padahal `persen` udah hilang begitu `buat_diskon` selesai.
 
 ## Fungsi biasa juga bisa dikirim
 
-Fungsi bernama juga mengimplementasikan `Fn`, `FnMut`, dan `FnOnce`, jadi bisa dikirim ke mana pun closure diterima. Buat menerima fungsi biasa (atau closure yang nggak menangkap apa-apa), ada juga tipe function pointer `fn(...)`.
+Fungsi bernama kayak `tambah_ppn` nggak perlu dibungkus jadi closure, karena ia juga mengimplementasikan `Fn`, `FnMut`, dan `FnOnce`. Ada juga tipe function pointer `fn(...)` yang dipakai `terapkan`, dan tipe ini menerima fungsi biasa atau closure yang nggak menangkap apa-apa, seperti `|h| h + 500`.
 
 ```rust
 fn tambah_ppn(harga: u32) -> u32 {
@@ -196,10 +196,12 @@ fn main() {
 1232
 ```
 
+Baris terakhir menjalankan `tambah_ppn` dua kali: 1000 jadi 1110, lalu 1110 jadi 1232.
+
 ## Ringkasan
 
-- Closure ditulis `|param| ekspresi`, dan tipenya umumnya ditebak compiler.
-- Closure menangkap variabel di sekitarnya lewat pinjam, pinjam mutable, atau ownership. `move` memaksa ownership.
-- `Fn` cuma membaca dan `FnMut` mengubah. `FnOnce` menghabiskan tangkapannya, jadi cuma bisa dipanggil sekali.
-- Terima closure lewat generic bound (`F: Fn()`) atau `impl Fn()`, dan kembalikan pakai `impl Fn` atau `Box<dyn Fn>`.
-- Fungsi biasa bisa dipakai di mana pun closure diterima.
+- Closure ditulis `|param| ekspresi`, dan tipenya biasanya ditebak compiler dari pemakaian pertama.
+- Variabel di sekitarnya ditangkap dengan cara paling ringan (`&`, `&mut`, atau ownership), kecuali dipaksa `move`.
+- Apa yang dilakukan body terhadap tangkapannya menentukan traitnya: `Fn` cuma membaca, `FnMut` mengubah, dan `FnOnce` memindahkannya keluar sehingga cuma bisa dipanggil sekali.
+- Closure diterima lewat `F: Fn()` atau `impl Fn()`, lalu dikembalikan pakai `impl Fn`, atau `Box<dyn Fn>` kalau jenisnya bisa beda-beda.
+- Fungsi bernama bisa dikirim ke mana pun closure diterima.
