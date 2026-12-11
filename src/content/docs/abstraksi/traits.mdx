@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Trait adalah kumpulan method yang menggambarkan sebuah kemampuan, misalnya "bisa dijual" atau "bisa dicetak". Mirip interface di bahasa lain, trait membuat satu fungsi bisa bekerja dengan banyak tipe sekaligus.
+Trait itu kumpulan method yang menggambarkan satu kemampuan, misalnya "bisa dijual" atau "bisa dicetak". Kalau kamu pernah pakai interface di bahasa lain, konsepnya mirip: satu fungsi bisa menerima banyak tipe, asal tipe-tipe itu punya trait yang diminta.
 
 ## Mendefinisikan dan mengimplementasikan trait
 
@@ -60,7 +60,7 @@ Ramuan 50 HP seharga 25 koin
 
 ## Default method
 
-Method di trait boleh punya isi bawaan. Tipe yang mengimplementasikan trait otomatis mendapatkannya, tapi tetap bebas menimpanya (override). Default method juga boleh memanggil method lain di trait yang sama.
+Method di trait boleh langsung diberi isi. Tipe yang mengimplementasikan trait itu otomatis kebagian isinya, dan kalau mau, tipe tersebut bisa menimpanya (override). Di dalam default method, kamu juga bisa memanggil method lain dari trait yang sama.
 
 ```rust
 trait Item {
@@ -109,13 +109,13 @@ Ramuan (25 koin)
 
 ## Trait sebagai parameter
 
-Ada beberapa cara menulis "terima tipe apa saja yang mengimplementasikan `Item`":
+Untuk bilang "terima tipe apa saja yang mengimplementasikan `Item`", ada beberapa cara:
 
-- `impl Item`: singkat, cocok untuk parameter sederhana.
-- Trait bound `<T: Item>`: bentuk lengkapnya, berguna kalau tipe yang sama dipakai di beberapa tempat.
-- `where`: memindahkan bound ke bawah signature supaya lebih mudah dibaca, apalagi kalau bound-nya banyak (digabung dengan `+`).
+- `impl Item` paling singkat dan cocok untuk parameter sederhana.
+- Trait bound `<T: Item>` adalah bentuk lengkapnya. Pakai ini kalau tipe yang sama muncul di beberapa tempat.
+- `where` memindahkan bound ke bawah signature. Lebih enak dibaca kalau bound-nya banyak (digabung dengan `+`).
 
-`impl Trait` juga bisa dipakai di posisi return.
+`impl Trait` juga bisa ditaruh di posisi return.
 
 ```rust
 use std::fmt::Debug;
@@ -190,11 +190,11 @@ Debug: Ramuan { hp: 300 }
 Ramuan 100 HP - 50 koin
 ```
 
-Semua bentuk di atas diselesaikan saat compile (static dispatch). Compiler membuat versi khusus fungsi untuk tiap tipe yang dipakai, jadi tidak ada biaya tambahan saat runtime.
+Semua bentuk di atas diselesaikan saat compile (static dispatch). Compiler membuatkan versi fungsi khusus untuk tiap tipe yang dipakai, jadi saat runtime tidak ada biaya tambahan.
 
 ## `dyn Trait`: banyak tipe dalam satu koleksi
 
-Kadang kamu butuh menyimpan tipe yang berbeda-beda di satu `Vec`, misalnya isi tas pemain. Untuk itu pakai trait object `dyn Item` di balik pointer seperti `Box` atau `&`. Method-nya dicari saat runtime (dynamic dispatch).
+Kadang kamu perlu menyimpan tipe yang berbeda-beda di satu `Vec`, misalnya isi tas pemain. Caranya pakai trait object `dyn Item` di balik pointer seperti `Box` atau `&`. Method yang dipanggil baru dicari saat runtime (dynamic dispatch).
 
 ```rust
 trait Item {
@@ -252,14 +252,14 @@ Total nilai tas: 350 koin
 ```
 
 <Aside type="caution">
-Return `impl Trait` hanya boleh mengembalikan **satu** tipe konkret. Kalau fungsi bisa mengembalikan `Pedang` di satu cabang `if` dan `Ramuan` di cabang lain, pakai `Box<dyn Item>` sebagai tipe return.
+Fungsi dengan return `impl Trait` hanya boleh mengembalikan satu tipe konkret. Kalau satu cabang `if` mengembalikan `Pedang` dan cabang lain `Ramuan`, ganti tipe return-nya jadi `Box<dyn Item>`.
 </Aside>
 
 ## `derive` dan trait standar
 
-Banyak trait standar bisa dibuat otomatis dengan atribut `#[derive(...)]`. Yang paling sering dipakai: `Debug` (cetak dengan `{:?}`), `Clone` (duplikasi lewat `.clone()`), dan `PartialEq` (bandingkan dengan `==`). Ada juga `Copy`, `Default`, `PartialOrd`, dan `Hash`.
+Banyak trait standar bisa dibuatkan otomatis lewat atribut `#[derive(...)]`. Yang paling sering kamu temui: `Debug` (cetak dengan `{:?}`), `Clone` (duplikasi lewat `.clone()`), dan `PartialEq` (bandingkan dengan `==`). Selain itu ada `Copy`, `Default`, `PartialOrd`, dan `Hash`.
 
-`Display` (cetak dengan `{}`) tidak bisa di-derive karena Rust tidak tahu format yang kamu mau, jadi harus diimplementasikan manual.
+`Display` (cetak dengan `{}`) tidak bisa di-derive karena Rust tidak tahu format yang kamu mau. Yang ini harus kamu implementasikan sendiri.
 
 ```rust
 use std::fmt;
@@ -294,7 +294,7 @@ Sama? true
 
 ## Associated type
 
-Trait bisa punya tipe "placeholder" yang ditentukan oleh setiap implementasinya, ditulis `type Nama;`. Ini berbeda dari generic: satu tipe hanya bisa mengimplementasikan trait itu sekali, dengan satu pilihan tipe. Trait `Iterator` memakai pola ini lewat `type Item`.
+Trait bisa punya tipe "placeholder" yang diisi oleh masing-masing implementasi, ditulis `type Nama;`. Bedanya dengan generic, satu tipe hanya bisa mengimplementasikan trait itu sekali, dengan satu pilihan tipe. Trait `Iterator` memakai pola ini lewat `type Item`.
 
 ```rust
 trait Peti {
@@ -339,8 +339,8 @@ Dapat mantra Bola Api
 
 ## Ringkasan
 
-- Trait mendefinisikan perilaku bersama; tipe mengimplementasikannya dengan `impl Trait for Tipe`.
-- Default method memberi implementasi bawaan yang bisa di-override.
-- `impl Trait`, `<T: Trait>`, dan `where` untuk static dispatch; `dyn Trait` di balik `Box`/`&` untuk menyimpan tipe campuran.
-- `#[derive(Debug, Clone, PartialEq)]` menghemat banyak kode; `Display` ditulis manual.
+- Trait mendefinisikan perilaku bersama, dan tipe mengimplementasikannya dengan `impl Trait for Tipe`.
+- Default method memberi isi bawaan yang tetap bisa di-override.
+- `impl Trait`, `<T: Trait>`, dan `where` dipakai untuk static dispatch. Untuk menyimpan tipe campuran, pakai `dyn Trait` di balik `Box`/`&`.
+- `#[derive(Debug, Clone, PartialEq)]` menghemat banyak kode, tapi `Display` tetap ditulis manual.
 - Associated type (`type Isi;`) membiarkan tiap implementasi memilih tipe terkaitnya sendiri.

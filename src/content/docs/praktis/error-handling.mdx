@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Rust tidak punya exception. Kegagalan dibagi jadi dua jenis: yang tidak bisa dipulihkan (`panic!`) dan yang bisa ditangani (`Result`). Karena `Result` adalah tipe biasa, compiler memaksa kamu memikirkan jalur gagal sejak awal.
+Rust tidak punya exception. Kegagalan dibagi dua: yang tidak bisa dipulihkan (`panic!`) dan yang bisa ditangani (`Result`). `Result` adalah tipe biasa, jadi compiler memaksa kamu memikirkan jalur gagal dari awal.
 
 ## `panic!`: berhenti total
 
-`panic!` dipakai ketika program masuk ke kondisi yang seharusnya mustahil, misalnya bug atau asumsi yang dilanggar. Thread langsung berhenti, pesan dicetak ke stderr, dan program keluar dengan kode non-zero.
+Pakai `panic!` kalau program sampai di kondisi yang mestinya mustahil, misalnya karena bug atau asumsi yang dilanggar. Thread langsung berhenti, pesannya dicetak ke stderr, lalu program keluar dengan kode non-zero.
 
 ```rust title="main.rs"
 fn bagi_rata(total: u32, orang: u32) -> u32 {
@@ -36,13 +36,13 @@ jumlah orang tidak boleh nol
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ```
 
-Angka dalam kurung adalah ID thread, jadi di komputermu nilainya akan berbeda. Kode keluarnya 101.
+Angka dalam kurung itu ID thread, jadi di komputermu angkanya pasti beda. Kode keluarnya 101.
 
-Panic juga muncul otomatis dari operasi seperti akses index di luar batas atau pembagian integer dengan nol.
+Panic juga bisa muncul sendiri dari operasi seperti akses index di luar batas atau pembagian integer dengan nol.
 
 ## `unwrap` dan `expect`
 
-`unwrap()` mengambil isi `Ok`/`Some`, tapi panic kalau isinya `Err`/`None`. `expect("pesan")` sama saja, hanya saja pesan panic-nya kamu tentukan sendiri, jadi lebih gampang dilacak. Kalau ingin nilai cadangan tanpa panic, pakai `unwrap_or` atau `unwrap_or_default`.
+`unwrap()` mengambil isi `Ok`/`Some`, tapi panic kalau isinya `Err`/`None`. `expect("pesan")` kerjanya sama, cuma pesan panic-nya kamu tulis sendiri sehingga lebih gampang dilacak. Kalau mau nilai cadangan tanpa panic, pakai `unwrap_or` atau `unwrap_or_default`.
 
 ```rust
 fn main() {
@@ -63,7 +63,7 @@ Kalau `"3"` diganti `"tiga"`, `expect` akan panic dengan pesan `level harus angk
 
 ## `Result` dan `match`
 
-Fungsi yang bisa gagal mengembalikan `Result<T, E>`: `Ok(T)` saat berhasil, `Err(E)` saat gagal. Pemanggil yang memutuskan mau diapakan.
+Fungsi yang bisa gagal mengembalikan `Result<T, E>`, isinya `Ok(T)` kalau berhasil dan `Err(E)` kalau gagal. Mau diapakan hasilnya, itu urusan pemanggil.
 
 ```rust
 fn cek_nilai(input: &str) -> Result<u8, String> {
@@ -95,7 +95,7 @@ Ditolak: 'A+' bukan angka
 
 ## Propagasi dengan `?`
 
-Menulis `match` untuk setiap langkah cepat melelahkan. Operator `?` di belakang ekspresi `Result` artinya: kalau `Ok`, ambil isinya; kalau `Err`, langsung `return` error itu ke pemanggil. `?` hanya bisa dipakai di fungsi yang tipe kembaliannya juga `Result` (atau `Option`).
+Menulis `match` di setiap langkah lama-lama capek juga. Operator `?` di belakang ekspresi `Result` mengambil isinya kalau hasilnya `Ok`. Kalau hasilnya `Err`, error itu langsung di-`return` ke pemanggil. `?` hanya bisa dipakai di fungsi yang tipe kembaliannya juga `Result` (atau `Option`).
 
 ```rust
 use std::num::ParseIntError;
@@ -119,7 +119,7 @@ Err(ParseIntError { kind: InvalidDigit })
 
 ## Custom error dengan enum
 
-Untuk error milik domainmu sendiri, buat `enum` yang mendaftar semua kemungkinan gagal. Implementasikan `Display` (pesan untuk manusia) dan `std::error::Error` (supaya diakui sebagai error standar). Trait `Error` tidak wajib diisi apa-apa karena method-nya punya implementasi default.
+Untuk error dari domain aplikasimu sendiri, buat `enum` yang berisi semua kemungkinan gagal. Lalu implementasikan `Display` (pesan untuk manusia) dan `std::error::Error` (supaya diakui sebagai error standar). Blok `impl` untuk trait `Error` boleh kosong karena method-nya sudah punya implementasi default.
 
 ```rust
 use std::fmt;
@@ -174,7 +174,7 @@ Gagal: jumlah 0 tidak valid (debug: JumlahTidakValid(0))
 
 ## `Box<dyn Error>` di `main`
 
-`main` juga boleh mengembalikan `Result`. Dengan tipe error `Box<dyn std::error::Error>`, `?` bisa dipakai untuk error jenis apa pun yang mengimplementasikan trait `Error`, termasuk `ParseIntError` dan `ErrorPesanan` buatanmu. Kalau `main` mengembalikan `Err`, Rust mencetak `Error: ...` (format `Debug`) ke stderr dan keluar dengan kode 1.
+`main` juga boleh mengembalikan `Result`. Kalau tipe error-nya `Box<dyn std::error::Error>`, `?` bisa dipakai untuk error apa saja yang mengimplementasikan trait `Error`, termasuk `ParseIntError` dan `ErrorPesanan` buatanmu. Saat `main` mengembalikan `Err`, Rust mencetak `Error: ...` (format `Debug`) ke stderr lalu keluar dengan kode 1.
 
 ```rust
 use std::error::Error;
@@ -218,13 +218,13 @@ Transaksi kedua gagal: saldo kurang 5000
 ```
 
 <Aside type="caution">
-`unwrap()` memang praktis saat belajar atau di test, tapi di kode sungguhan ia menyembunyikan jalur gagal. Pakai `expect` dengan pesan yang jelas kalau kamu yakin tidak akan gagal, dan `?` atau `match` untuk sisanya. Ingat juga: `?` di dalam `fn main()` biasa (tanpa `-> Result`) akan ditolak compiler.
+`unwrap()` memang praktis waktu belajar atau di test, tapi di kode sungguhan ia menyembunyikan jalur gagal. Kalau kamu yakin suatu operasi tidak akan gagal, pakai `expect` dengan pesan yang jelas. Selebihnya pakai `?` atau `match`. Satu lagi, `?` di dalam `fn main()` biasa (tanpa `-> Result`) akan ditolak compiler.
 </Aside>
 
 ## Ringkasan
 
-- `panic!` untuk kondisi yang tidak bisa dipulihkan; program berhenti.
-- `unwrap`/`expect` mengambil isi `Result`/`Option` atau panic; `unwrap_or` memberi nilai cadangan.
-- `Result<T, E>` + `match` untuk menangani gagal secara eksplisit; `?` meneruskan error ke pemanggil.
-- Error domain sendiri: `enum` + `impl Display` + `impl std::error::Error`.
-- `Result<(), Box<dyn Error>>` di `main` memungkinkan `?` untuk berbagai jenis error sekaligus.
+- `panic!` dipakai untuk kondisi yang tidak bisa dipulihkan, dan programnya berhenti.
+- `unwrap`/`expect` mengambil isi `Result`/`Option` atau panic, sedangkan `unwrap_or` memberi nilai cadangan.
+- `Result<T, E>` dan `match` menangani gagal secara eksplisit, lalu `?` meneruskan error ke pemanggil.
+- Error domain sendiri cukup dibuat dari `enum` + `impl Display` + `impl std::error::Error`.
+- Dengan `Result<(), Box<dyn Error>>` di `main`, `?` bisa dipakai untuk berbagai jenis error sekaligus.

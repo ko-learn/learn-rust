@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Operator adalah simbol untuk mengolah nilai: menjumlah, membandingkan, menggabungkan kondisi, dan sebagainya. Sebagian besar mirip bahasa lain, tapi Rust lebih ketat soal tipe di kedua sisi operator.
+Sebagian besar operator di Rust sama seperti di bahasa lain. Bedanya, Rust lebih ketat soal tipe nilai di kiri dan kanan operator.
 
 ## Aritmatika dan assignment
 
@@ -42,7 +42,7 @@ Rust tidak punya `++` dan `--`. Pakai `x += 1` atau `x -= 1`.
 
 ### Tipe kedua sisi harus sama
 
-Rust tidak mencampur tipe secara otomatis, bahkan untuk `i32` dan `f64` sekalipun.
+Rust tidak mau mencampur tipe secara otomatis, termasuk `i32` dengan `f64`.
 
 ```rust title="error"
 fn main() {
@@ -57,7 +57,7 @@ fn main() {
 error[E0277]: cannot multiply `i32` by `f64`
 ```
 
-Solusinya, samakan tipenya dulu dengan `as`: `level as f64 * pengali`.
+Samakan dulu tipenya dengan `as`: `level as f64 * pengali`.
 
 ## Perbandingan dan logika
 
@@ -90,7 +90,7 @@ Perbandingan juga berlaku untuk `char` dan string, selama tipe kedua sisinya sam
 
 ## Bitwise
 
-Operator bitwise bekerja di level bit pada integer: `&` (AND), `|` (OR), `^` (XOR), `!` (NOT), `<<` dan `>>` (geser bit). Contoh klasiknya adalah menyimpan beberapa izin dalam satu angka.
+Operator bitwise bekerja di level bit pada integer: `&` (AND), `|` (OR), `^` (XOR), `!` (NOT), `<<` dan `>>` (geser bit). Pemakaian yang sering ditemui: menyimpan beberapa izin dalam satu angka.
 
 ```rust
 fn main() {
@@ -118,7 +118,7 @@ toggle tulis = 100
 `{:03b}` mencetak angka dalam bentuk biner dengan lebar 3 digit.
 
 <Aside>
-Berbeda dengan C, di Rust operator bitwise `&`, `^`, `|` **lebih kuat** daripada perbandingan. Jadi `izin & tulis != 0` dibaca `(izin & tulis) != 0`. Kalau ragu, tambahkan kurung saja.
+Di Rust, operator bitwise `&`, `^`, `|` lebih kuat daripada perbandingan, kebalikan dari C. Jadi `izin & tulis != 0` dibaca `(izin & tulis) != 0`. Kalau ragu, tambahkan kurung saja.
 </Aside>
 
 ## Urutan prioritas

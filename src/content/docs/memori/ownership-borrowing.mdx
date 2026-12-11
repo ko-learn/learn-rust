@@ -7,17 +7,17 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Ownership adalah cara Rust mengelola memori tanpa garbage collector dan tanpa `free` manual. Semua aturannya dicek saat compile, jadi kesalahan seperti double free atau memakai data yang sudah dibuang tertangkap sebelum program jalan.
+Rust mengelola memori lewat ownership, tanpa garbage collector dan tanpa `free` manual. Semua aturannya dicek saat compile, jadi kesalahan seperti double free atau memakai data yang sudah dibuang ketahuan sebelum program jalan.
 
 ## Tiga aturan ownership
 
 1. Setiap nilai punya satu **owner** (variabel pemiliknya).
 2. Dalam satu waktu, hanya ada satu owner.
-3. Saat owner keluar dari scope, nilainya di-**drop** (memorinya dibebaskan).
+3. Saat owner keluar dari scope, nilainya di-drop (memorinya dibebaskan).
 
 ## Move
 
-Untuk tipe yang datanya di heap seperti `String` dan `Vec`, assignment `let b = a;` tidak menyalin isi heap. Yang terjadi adalah **move**: ownership pindah ke `b`, dan `a` tidak boleh dipakai lagi.
+Untuk tipe yang datanya di heap seperti `String` dan `Vec`, assignment `let b = a;` tidak menyalin isi heap. Ownership-nya pindah ke `b`, dan `a` tidak boleh dipakai lagi. Perpindahan ini disebut **move**.
 
 ```rust title="error"
 fn main() {
@@ -39,7 +39,7 @@ error[E0382]: borrow of moved value: `pemain`
   |                ^^^^^^ value borrowed here after move
 ```
 
-Memanggil fungsi dengan argumen `String` juga memindahkan ownership ke parameter fungsi itu. Fungsi bisa mengembalikan ownership lewat nilai return.
+Memanggil fungsi dengan argumen `String` juga memindahkan ownership ke parameter fungsi itu. Ownership bisa dikembalikan lagi lewat nilai return.
 
 ```rust
 fn beri_gelar(nama: String) -> String {
@@ -59,7 +59,7 @@ Raka sang Juara
 
 ## Copy dan clone
 
-Tipe sederhana yang seluruhnya di stack (`i32`, `f64`, `bool`, `char`, tuple berisi tipe-tipe itu) mengimplementasikan trait `Copy`. Assignment menyalin nilainya, jadi variabel lama tetap bisa dipakai. Kalau kamu memang butuh salinan data heap, panggil `.clone()` secara eksplisit.
+Tipe sederhana yang seluruhnya di stack (`i32`, `f64`, `bool`, `char`, tuple berisi tipe-tipe itu) mengimplementasikan trait `Copy`. Untuk tipe seperti ini, assignment menyalin nilainya, jadi variabel lama tetap bisa dipakai. Kalau kamu memang butuh salinan data heap, panggil `.clone()` secara eksplisit.
 
 ```rust
 fn main() {
@@ -83,7 +83,7 @@ salinan: ["pedang", "perisai", "ramuan"]
 
 ## Drop
 
-Saat owner keluar dari scope, Rust memanggil `drop` secara otomatis. Kamu bisa melihatnya dengan mengimplementasikan trait `Drop`, atau membuang nilai lebih awal dengan fungsi `drop()`.
+Saat owner keluar dari scope, Rust otomatis memanggil `drop`. Supaya kelihatan kapan itu terjadi, implementasikan trait `Drop`. Kalau mau membuang nilai lebih awal, panggil fungsi `drop()`.
 
 ```rust
 struct Tiket {
@@ -118,7 +118,7 @@ tiket A1 dibuang
 
 ## Borrowing
 
-Memindahkan ownership bolak-balik itu merepotkan. Biasanya kamu cukup **meminjam** dengan reference: `&T` untuk membaca, `&mut T` untuk mengubah. Owner tetap pemilik aslinya.
+Memindahkan ownership bolak-balik itu merepotkan. Biasanya kamu cukup meminjam (borrow) dengan reference: `&T` untuk membaca, `&mut T` untuk mengubah. Ownership-nya tetap di pemilik asli.
 
 ```rust
 fn jumlah_huruf(nama: &String) -> usize {
@@ -144,7 +144,7 @@ Sari *
 
 ## Aturan satu `&mut`
 
-Dalam satu waktu kamu boleh punya **banyak `&T`** atau **tepat satu `&mut T`**, tidak keduanya. Aturan ini mencegah data race dan perubahan data diam-diam saat sedang dibaca.
+Dalam satu waktu kamu boleh punya banyak `&T` atau tepat satu `&mut T`, tapi tidak keduanya sekaligus. Dengan aturan ini, data race tidak mungkin terjadi, dan data tidak bisa diubah diam-diam selagi masih ada yang membacanya.
 
 ```rust title="error"
 fn main() {
@@ -191,9 +191,9 @@ error[E0502]: cannot borrow `nilai` as mutable because it is also borrowed as im
   |                               ------- immutable borrow later used here
 ```
 
-Kenapa ini bahaya? `push` bisa membuat `Vec` pindah ke lokasi heap yang lebih besar, sehingga `pertama` menunjuk ke memori yang sudah dibebaskan.
+Masalahnya, `push` bisa membuat `Vec` pindah ke lokasi heap yang lebih besar. Kalau itu terjadi, `pertama` menunjuk ke memori yang sudah dibebaskan.
 
-Kabar baiknya, sebuah borrow dianggap selesai setelah **pemakaian terakhirnya**, bukan di akhir scope. Jadi urutan berikut sah:
+Borrow dianggap selesai setelah pemakaian terakhirnya, bukan di akhir scope. Jadi urutan berikut sah:
 
 ```rust
 fn main() {
@@ -218,8 +218,8 @@ Jangan refleks menambal error borrow checker dengan `.clone()` di mana-mana. Clo
 
 ## Ringkasan
 
-- Setiap nilai punya tepat satu owner; nilai di-drop saat owner keluar scope.
-- Assignment dan pemanggilan fungsi memindahkan (move) tipe heap; tipe `Copy` disalin.
+- Setiap nilai punya tepat satu owner, dan nilai di-drop saat owner keluar scope.
+- Assignment dan pemanggilan fungsi memindahkan (move) tipe heap, sedangkan tipe `Copy` disalin.
 - Pakai `.clone()` hanya saat benar-benar butuh salinan data.
-- Borrowing: banyak `&T` atau satu `&mut T`, tidak bisa keduanya bersamaan.
+- Saat borrow, kamu boleh punya banyak `&T` atau satu `&mut T`, tapi tidak keduanya bersamaan.
 - Borrow berakhir setelah pemakaian terakhirnya, jadi urutan kode menentukan sah atau tidaknya.

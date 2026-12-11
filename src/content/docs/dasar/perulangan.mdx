@@ -33,7 +33,7 @@ Meluncur!
 
 ## loop dan break bernilai
 
-`loop` berulang tanpa henti sampai bertemu `break`. Kelebihannya, `loop` adalah expression: `break nilai` membuat seluruh `loop` menghasilkan nilai itu, jadi hasilnya bisa langsung disimpan ke variabel.
+`loop` berulang terus sampai bertemu `break`. `loop` juga expression, jadi `break nilai` membuat seluruh `loop` menghasilkan nilai itu dan hasilnya bisa langsung disimpan ke variabel.
 
 ```rust
 fn main() {
@@ -54,11 +54,11 @@ fn main() {
 Target tercapai di bulan ke-3, saldo 1050000
 ```
 
-`loop` cocok untuk kasus yang titik berhentinya baru diketahui di tengah putaran, misalnya mencoba ulang koneksi atau membaca input sampai valid.
+Pakai `loop` kalau titik berhentinya baru ketahuan di tengah putaran, misalnya saat mencoba ulang koneksi atau membaca input sampai valid.
 
 ## for in dan range
 
-`for` mengambil elemen satu per satu dari sesuatu yang bisa di-iterasi, misalnya range atau array. Range `a..b` berarti dari `a` sampai **sebelum** `b`, sedangkan `a..=b` ikut menyertakan `b`.
+`for` mengambil elemen satu per satu dari sesuatu yang bisa di-iterasi, misalnya range atau array. Range `a..b` berjalan dari `a` sampai sebelum `b`, sedangkan `a..=b` ikut menyertakan `b`.
 
 ```rust
 fn main() {
@@ -94,7 +94,7 @@ Jadwal ronda 20:00
 3. soto
 ```
 
-`.rev()` membalik urutan, `.step_by(n)` melompat per `n`, dan `.enumerate()` memberi pasangan (index, elemen). Untuk menelusuri koleksi, `for` lebih aman daripada `while` dengan index manual karena tidak mungkin keluar batas.
+`.rev()` membalik urutan, `.step_by(n)` melompat per `n`, dan `.enumerate()` memberi pasangan (index, elemen). Kalau mau menelusuri koleksi, pakai `for` saja. Dengan `while` dan index manual, kamu bisa salah hitung dan keluar batas, sedangkan `for` tidak mungkin begitu.
 
 ## continue
 
@@ -119,7 +119,7 @@ Kursi 9 dapat hadiah
 
 ## Label pada perulangan bersarang
 
-Secara default, `break` dan `continue` hanya berlaku untuk perulangan terdalam. Untuk keluar dari perulangan luar sekaligus, beri label berawalan petik tunggal (misalnya `'cari:`) lalu panggil `break 'cari`.
+Secara default, `break` dan `continue` cuma berlaku untuk perulangan terdalam. Kalau ingin langsung keluar dari perulangan luar, beri label berawalan petik tunggal (misalnya `'cari:`) lalu panggil `break 'cari`.
 
 ```rust
 fn main() {
@@ -143,15 +143,15 @@ Barang ditemukan di rak 2, slot 3
 Pencarian selesai setelah memeriksa 7 slot
 ```
 
-Tanpa label, `break` hanya keluar dari `for slot`, lalu `for rak` akan terus berjalan. Label juga bisa dipakai dengan `continue 'label` dan pada `loop` maupun `while`.
+Tanpa label, `break` cuma keluar dari `for slot`, dan `for rak` lanjut berjalan. Label juga bisa dipakai dengan `continue 'label`, dan bisa dipasang di `loop` maupun `while`.
 
 <Aside type="caution">
-`loop` tanpa `break` yang pasti tercapai akan berjalan selamanya. Pastikan ada kondisi yang suatu saat bernilai `true`. Pada `while`, jangan lupa mengubah variabel yang dicek di kondisinya.
+Kalau `break` di dalam `loop` tidak pernah tercapai, programnya jalan selamanya. Pastikan ada kondisi yang suatu saat bernilai `true`. Di `while`, jangan lupa mengubah variabel yang dicek di kondisinya.
 </Aside>
 
 ## Ringkasan
 
 - `while kondisi { }` berulang selama kondisi `true`.
 - `loop { }` berulang sampai `break`, dan `break nilai` membuat `loop` menghasilkan nilai.
-- `for x in a..b` (tanpa `b`) atau `a..=b` (dengan `b`), dan bisa dipadukan dengan `.rev()`, `.step_by()`, `.enumerate()`.
+- `for x in a..b` tidak menyertakan `b`, sedangkan `a..=b` menyertakannya. Range bisa dipadukan dengan `.rev()`, `.step_by()`, dan `.enumerate()`.
 - `continue` lompat ke putaran berikutnya. Label `'nama:` dipakai untuk `break`/`continue` di perulangan luar.
