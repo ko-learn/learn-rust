@@ -1,39 +1,39 @@
 # Learn Rust
 
-Website belajar dasar pemrograman Rust dalam bahasa Indonesia: penjelasan singkat, contoh kode yang bisa langsung dijalankan, dan ringkasan di tiap bab.
+A website for learning the fundamentals of the Rust programming language in Indonesian. Each chapter provides a concise explanation, runnable code examples, and a summary.
 
-Dibangun dengan [Astro](https://astro.build) + [Starlight](https://starlight.astro.build).
+Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build).
 
-## Jalankan lokal
+## Running locally
 
 ```bash
 npm install
-npm run dev       # http://localhost:4321
-npm run build     # hasil di dist/
+npm run dev         # http://localhost:4321/learn-rust/
+npm run build       # output in dist/
 npm run preview
-npm run check:rust  # compile & jalankan semua contoh kode Rust di materi
+npm run check:rust  # compiles and runs every Rust example in the lessons
 ```
 
-## Struktur konten
+## Content structure
 
-Materi ada di `src/content/docs/`, satu folder per bagian:
+The lessons are located in `src/content/docs/`, with one folder per section:
 
-| Folder | Isi |
+| Folder | Topics |
 |---|---|
-| `mulai/` | pengenalan, instalasi, hello world |
-| `dasar/` | variabel, tipe data, operator, kondisi, perulangan, koleksi, function |
-| `struktur-data/` | struct, enum, pattern matching, Option/Result |
-| `memori/` | stack/heap, ownership, borrowing, lifetime, String vs &str |
-| `abstraksi/` | trait, generics, closure, iterator |
-| `organisasi-kode/` | module system, attributes |
-| `praktis/` | error handling, tanggal & waktu, file & direktori |
+| `mulai/` | Introduction, installation, Hello World |
+| `dasar/` | Variables, data types, operators, conditionals, loops, collections, functions |
+| `struktur-data/` | Structs, enums, pattern matching, Option and Result |
+| `memori/` | Stack and heap, ownership, borrowing, lifetimes, String vs &str |
+| `abstraksi/` | Traits, generics, closures, iterators |
+| `organisasi-kode/` | Module system, attributes |
+| `praktis/` | Error handling, date and time, files and directories |
 
-Urutan bab di sidebar diatur lewat `sidebar.order` di frontmatter tiap file.
+The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 
-## Deploy ke GitHub Pages
+## Deploying to GitHub Pages
 
-1. Push repo ini ke GitHub dengan nama **`learn-rust`** (harus sama dengan `base` di `astro.config.mjs`).
-2. Di repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Setiap push ke branch `main` akan menjalankan `.github/workflows/deploy.yml` dan situs tayang di `https://<username>.github.io/learn-rust/`.
+1. Push this repository to GitHub under the name **`learn-rust`**. The name must match `base` in `astro.config.mjs`.
+2. In the repository settings, go to **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+3. Every push to the `main` branch runs `.github/workflows/deploy.yml`, and the site is published at `https://<username>.github.io/learn-rust/`.
 
-Kalau nama repo diganti, ubah juga `base` di `astro.config.mjs`.
+If the repository is renamed, update `base` in `astro.config.mjs` accordingly.
