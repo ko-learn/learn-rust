@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Rust punya tiga jenis perulangan. `while` buat "ulangi selama kondisinya benar", `loop` buat "ulangi terus sampai disuruh berhenti", dan `for` buat "ulangi buat tiap elemen". Semuanya bisa dikendalikan pakai `break` dan `continue`.
+Menghitung mundur peluncuran, menabung sampai target, membersihkan meja satu per satu. Ketiganya pekerjaan yang diulang, cuma cara berhentinya yang beda. Rust punya satu perulangan untuk masing-masing situasi itu: `while` jalan selama kondisinya benar, `loop` jalan terus sampai kamu suruh berhenti, dan `for` jalan sekali untuk tiap elemen. Semuanya bisa dikendalikan pakai `break` dan `continue`.
 
 ## while
 
-`while` mengecek kondisinya dulu sebelum tiap putaran. Begitu kondisinya `false`, perulangannya berhenti.
+Di hitung mundur berikut, `detik` dikurangi satu di setiap putaran. `while` mengecek `detik > 0` sebelum putaran dimulai, dan begitu hasilnya `false`, perulangan selesai.
 
 ```rust
 fn main() {
@@ -31,9 +31,11 @@ fn main() {
 Meluncur!
 ```
 
+Karena pengecekannya terjadi di awal, badan `while` bisa saja nggak jalan sama sekali. Coba ganti nilai awal `detik` jadi 0: yang tercetak cuma `Meluncur!`.
+
 ## loop dan break bernilai
 
-`loop` berulang terus sampai bertemu `break`. `loop` juga expression, jadi `break nilai` bikin seluruh `loop` menghasilkan nilai itu, dan hasilnya bisa langsung kamu simpan ke variabel.
+Berapa bulan sampai tabungan tembus satu juta? Jawabannya baru ketahuan di tengah putaran, setelah saldo ditambah. Untuk kasus kayak gini, `loop` lebih cocok. Ia berulang terus sampai bertemu `break`, dan karena `loop` juga expression, `break bulan` membuat seluruh `loop` menghasilkan nilai `bulan`. Nilai itu langsung masuk ke `lama`.
 
 ```rust
 fn main() {
@@ -54,11 +56,11 @@ fn main() {
 Target tercapai di bulan ke-3, saldo 1050000
 ```
 
-Pakai `loop` kalau titik berhentinya baru ketahuan di tengah putaran, misalnya saat mencoba ulang koneksi atau membaca input sampai valid.
+Di bulan ketiga saldonya 1050000, sudah melewati target, jadi `break` membawa angka 3 keluar. Pola yang sama sering dipakai saat mencoba ulang koneksi atau membaca input sampai valid.
 
 ## for in dan range
 
-`for` mengambil elemen satu per satu dari sesuatu yang bisa di-iterasi, misalnya range atau array. Range `a..b` berjalan dari `a` sampai sebelum `b`. Kalau `a..=b`, `b`-nya ikut dihitung.
+`for` mengambil elemen satu per satu dari sesuatu yang bisa di-iterasi, misalnya range atau array. Range `a..b` berhenti tepat sebelum `b`, makanya `1..4` cuma membersihkan meja 1 sampai 3. Kalau `b` mau ikut dihitung, tulis `a..=b`.
 
 ```rust
 fn main() {
@@ -94,11 +96,13 @@ Jadwal ronda 20:00
 3. soto
 ```
 
-`.rev()` membalik urutan, `.step_by(n)` melompat per `n`, dan `.enumerate()` memberi pasangan (index, elemen). Mau menelusuri koleksi? Pakai `for` aja. Kalau pakai `while` dengan index manual, kamu bisa salah hitung lalu keluar batas. Dengan `for`, kesalahan kayak gitu nggak mungkin terjadi.
+Jadwal ronda melompat dari 8 ke 14 ke 20 karena `.step_by(n)` maju per `n` langkah. `.rev()` membalik urutan, dan `.enumerate()` memberi pasangan (index, elemen). Index-nya mulai dari 0, makanya menu dicetak dengan `i + 1`.
+
+Kalau kamu biasa menelusuri array pakai `while` dan index manual, di Rust sebaiknya pakai `for` aja. Index manual gampang salah hitung sampai keluar batas, sementara `for` nggak pernah meminta elemen yang nggak ada.
 
 ## continue
 
-`continue` melewati sisa badan perulangan, lalu langsung lanjut ke putaran berikutnya.
+Misalnya hadiah cuma dibagikan ke kursi kelipatan 3. Kursi lain cukup dilewati pakai `continue`, yang melewati sisa badan perulangan dan langsung lanjut ke putaran berikutnya.
 
 ```rust
 fn main() {
@@ -119,7 +123,7 @@ Kursi 9 dapat hadiah
 
 ## Label pada perulangan bersarang
 
-Defaultnya, `break` dan `continue` cuma berlaku buat perulangan paling dalam. Kalau mau langsung keluar dari perulangan luar, kasih label yang diawali petik tunggal (misalnya `'cari:`), lalu panggil `break 'cari`.
+Bayangkan gudang dengan beberapa rak, dan tiap rak punya beberapa slot. Begitu barangnya ketemu, kedua perulangan harus berhenti. `break` dan `continue` biasa cuma berlaku buat perulangan paling dalam, jadi perulangan luar perlu diberi label yang diawali petik tunggal, misalnya `'cari:`. Setelah itu, `break 'cari` langsung keluar dari keduanya.
 
 ```rust
 fn main() {
@@ -143,15 +147,15 @@ Barang ditemukan di rak 2, slot 3
 Pencarian selesai setelah memeriksa 7 slot
 ```
 
-Tanpa label, `break` cuma keluar dari `for slot`, dan `for rak` tetap lanjut. Label juga bisa dipakai dengan `continue 'label`, dan bisa dipasang di `loop` atau `while`.
+Barang ke-7 ada di rak 2 slot 3, dan pencarian berhenti di situ. Rak 3 nggak pernah diperiksa. Tanpa label, `break` cuma keluar dari `for slot`, lalu `for rak` lanjut ke rak berikutnya. Label juga bisa dipakai dengan `continue 'label`, dan bisa dipasang di `loop` atau `while`.
 
 <Aside type="caution">
-Kalau `break` di dalam `loop` nggak pernah tercapai, programnya berjalan selamanya. Pastikan ada kondisi yang suatu saat jadi `true`. Di `while`, jangan lupa mengubah variabel yang dicek di kondisinya.
+`loop` yang `break`-nya nggak pernah tercapai bakal berjalan selamanya. Hal yang sama terjadi di `while` kalau kamu lupa mengubah variabel yang dicek di kondisinya, misalnya baris `detik -= 1` terhapus.
 </Aside>
 
 ## Ringkasan
 
-- `while kondisi { }` berulang selama kondisinya `true`.
-- `loop { }` berulang sampai bertemu `break`, dan `break nilai` bikin `loop` menghasilkan nilai.
-- `for x in a..b` nggak ikut menghitung `b`. Kalau `a..=b`, `b` ikut. Range bisa dipadukan dengan `.rev()`, `.step_by()`, dan `.enumerate()`.
-- `continue` lompat ke putaran berikutnya. Label `'nama:` dipakai buat `break`/`continue` di perulangan luar.
+- `while` mengecek kondisi sebelum tiap putaran. `loop` jalan terus sampai `break`, dan nilai yang ikut di `break nilai` jadi hasil `loop`.
+- Range `a..b` berhenti sebelum `b`, `a..=b` ikut menghitung `b`. Keduanya bisa dipadukan dengan `.rev()`, `.step_by()`, dan `.enumerate()`.
+- Untuk menelusuri koleksi, `for` lebih aman daripada index manual.
+- `continue` melompat ke putaran berikutnya, dan label `'nama:` membuat `break`/`continue` berlaku di perulangan luar.

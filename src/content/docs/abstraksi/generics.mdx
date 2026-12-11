@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Pakai generics, kamu cukup menulis satu fungsi atau struct buat banyak tipe, tanpa menyalin kode yang sama untuk `i32`, `f64`, `char`, dan seterusnya. Sebenarnya kamu udah sering memakainya kok, karena `Vec<T>`, `Option<T>`, dan `Result<T, E>` semuanya generic.
+Misalkan kamu butuh fungsi yang mencari nilai terbesar dari daftar nilai siswa, lalu dari daftar suhu, lalu dari sekumpulan huruf. Tanpa generics, fungsi yang isinya sama persis harus ditulis tiga kali, buat `i32`, `f64`, dan `char`. Generics membiarkan kamu menulis satu fungsi atau struct buat banyak tipe sekaligus. Sebenarnya kamu udah sering memakainya, karena `Vec<T>`, `Option<T>`, dan `Result<T, E>` semuanya generic.
 
 ## Fungsi generic
 
-Parameter tipe ditulis di dalam `<...>` setelah nama fungsi. Biasanya kamu juga perlu kasih trait bound, biar compiler tahu operasi apa aja yang boleh dijalankan pada `T`.
+Parameter tipe ditulis di dalam `<...>` setelah nama fungsi. `terbesar` di bawah juga memasang trait bound, karena tanpa bound, compiler nggak tahu operasi apa aja yang boleh dijalankan pada `T`.
 
 ```rust
 fn terbesar<T: PartialOrd + Copy>(data: &[T]) -> T {
@@ -41,7 +41,7 @@ Nilai tertinggi: 92
 Huruf terbesar: x
 ```
 
-`PartialOrd` dibutuhkan buat `>`. `Copy` dibutuhkan karena nilainya disalin keluar dari slice. Kalau bound-nya dihapus, compiler bakal menolak:
+Bound `PartialOrd` dibutuhkan buat `>`, dan `Copy` dibutuhkan karena `data[0]` dan `&x` menyalin nilai keluar dari slice. Versi di bawah ditulis tanpa bound sama sekali. Kebutuhan `Copy` udah dihindari dengan mengembalikan `&T`, tapi kodenya tetap ditolak gara-gara `>`:
 
 ```rust title="error"
 fn terbesar<T>(data: &[T]) -> &T {
@@ -65,7 +65,7 @@ error[E0369]: binary operation `>` cannot be applied to type `&T`
 
 ## Struct generic
 
-Struct boleh punya satu parameter tipe atau lebih, dan tiap parameter boleh diisi tipe yang beda.
+Catatan cuaca kadang berisi suhu, kadang cuma keterangan hujan atau nggak. `Catatan<T>` menampung dua-duanya dengan satu definisi. `Pasangan<K, V>` menunjukkan bahwa struct juga boleh punya lebih dari satu parameter tipe, dan tiap parameter boleh diisi tipe yang beda.
 
 ```rust
 struct Catatan<T> {
@@ -95,9 +95,11 @@ Bogor: true
 kelembapan = 80
 ```
 
+Walaupun struct-nya ditulis sekali, `suhu` bertipe `Catatan<f64>` dan `hujan` bertipe `Catatan<bool>`.
+
 ## Method pada tipe generic
 
-Tulis `impl<T>` buat method yang berlaku bagi semua `T`. Kamu juga bisa menulis `impl` khusus buat satu tipe konkret, atau `impl<T: Trait>` buat tipe yang memenuhi bound tertentu aja.
+Nggak semua method masuk akal buat semua tipe. Membulatkan bacaan sensor cuma berguna kalau bacaannya angka desimal. Karena itu Rust membiarkan kamu memilih: `impl<T>` buat method yang berlaku bagi semua `T`, `impl<T: Trait>` buat tipe yang memenuhi bound tertentu aja, atau `impl` khusus buat satu tipe konkret.
 
 ```rust
 use std::fmt::Display;
@@ -140,11 +142,11 @@ Dibulatkan: 13
 Bacaan sensor: normal
 ```
 
-`status.bulatkan()` nggak bakal compile, karena method itu cuma ada buat `Sensor<f64>`.
+`angin` bertipe `Sensor<f64>`, jadi ketiga blok `impl` berlaku buatnya. `status` cuma dapat `new` dan `laporan`, dan `status.bulatkan()` nggak bakal compile karena method itu cuma ada buat `Sensor<f64>`.
 
 ## Enum generic
 
-`Option<T>` dan `Result<T, E>` sebenarnya cuma enum generic biasa, dan kamu bisa bikin enum sejenis dengan cara yang sama.
+`Option<T>` dan `Result<T, E>` yang disebut di awal bab ternyata cuma enum generic biasa. `Prakiraan<T>` di bawah dibikin dengan cara yang sama, dengan varian yang membawa satu nilai, dua nilai, atau nggak membawa apa-apa.
 
 ```rust
 enum Prakiraan<T> {
@@ -176,7 +178,7 @@ Data belum tersedia
 
 ## Menyebut tipe secara eksplisit (turbofish)
 
-Biasanya compiler bisa menebak `T` dari argumen. Kalau nggak bisa, sebutkan tipenya lewat anotasi variabel atau sintaks turbofish `::<>`.
+Biasanya compiler bisa menebak `T` dari argumen. Method `parse` beda cerita, karena dari teks "42" aja compiler nggak bisa tahu kamu mau angka jenis apa. Di situasi kayak gini, sebutkan tipenya lewat anotasi variabel kayak di `a`, atau lewat sintaks turbofish `::<>` kayak di `b` dan `daftar`.
 
 ```rust
 fn main() {
@@ -194,13 +196,12 @@ fn main() {
 ```
 
 <Aside>
-Generics di Rust nggak bikin program jadi lebih lambat. Saat compile, Rust bikin salinan kode buat tiap tipe yang benar-benar dipakai (monomorphization). Hasilnya, `terbesar::<i32>` dan `terbesar::<f64>` jadi dua fungsi terpisah, sama cepatnya kayak kalau kamu menulis keduanya sendiri.
+Saat compile, Rust bikin salinan kode buat tiap tipe yang benar-benar dipakai. Proses ini disebut monomorphization, dan hasilnya `terbesar::<i32>`, `terbesar::<f64>`, dan `terbesar::<char>` jadi tiga fungsi terpisah. Makanya generics nggak bikin program lebih lambat dibanding menulis ketiga fungsi itu sendiri.
 </Aside>
 
 ## Ringkasan
 
-- Parameter tipe ditulis di `<T>` dan bisa dipakai di fungsi, struct, enum, dan `impl`.
-- Trait bound (`T: PartialOrd + Copy`) menentukan operasi apa aja yang boleh dijalankan pada `T`.
-- `impl<T>` berlaku buat semua tipe. `impl Tipe<f64>` cuma berlaku buat tipe tertentu.
-- Pakai anotasi atau turbofish `::<T>` kalau compiler nggak bisa menebak tipenya.
-- Generics diselesaikan saat compile (monomorphization), jadi nggak ada biaya runtime.
+- Parameter tipe `<T>` bisa dipakai di fungsi, struct, enum, dan `impl`. Trait bound kayak `T: PartialOrd + Copy` menentukan operasi apa aja yang boleh dijalankan pada `T`.
+- `impl<T>` berlaku buat semua tipe, `impl Tipe<f64>` cuma buat satu tipe tertentu.
+- Kalau compiler nggak bisa menebak tipenya, pakai anotasi atau turbofish `::<T>`.
+- Generics diselesaikan saat compile lewat monomorphization, jadi nggak ada biaya runtime.

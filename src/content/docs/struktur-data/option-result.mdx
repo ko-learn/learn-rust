@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Rust nggak punya `null`, dan juga nggak punya exception. Gantinya ada dua enum dari standard library: `Option<T>` buat nilai yang mungkin kosong, dan `Result<T, E>` buat operasi yang mungkin gagal. Keduanya tipe biasa, jadi compiler memaksa kamu menangani kasus kosong atau gagal sebelum nilainya bisa dipakai.
+Pelanggan memesan pizza di warung yang nggak menjualnya, atau nasabah menarik uang melebihi saldo. Di banyak bahasa, kasus pertama dijawab dengan `null` dan kasus kedua dengan exception, dan dua-duanya gampang lupa ditangani. Rust nggak punya keduanya. Gantinya ada dua enum dari standard library: `Option<T>` buat nilai yang mungkin kosong, dan `Result<T, E>` buat operasi yang mungkin gagal. Karena keduanya tipe biasa, compiler memaksa kamu menangani kasus kosong atau gagal sebelum isinya bisa dipakai.
 
 ## `Option<T>`: ada atau tidak ada
 
-`Option<T>` punya dua varian, `Some(nilai)` dan `None`. Keduanya otomatis tersedia, jadi kamu nggak perlu menulis `Option::` di depannya.
+`cari_harga` nggak bisa menjamin setiap menu ada harganya, jadi hasilnya `Option<u32>`. Nilainya salah satu dari dua varian, `Some(nilai)` atau `None`. Keduanya otomatis tersedia, jadi `Option::` di depannya nggak perlu ditulis.
 
 ```rust
 fn cari_harga(menu: &str) -> Option<u32> {
@@ -37,7 +37,7 @@ es teh: Rp5000
 pizza: tidak ada di menu
 ```
 
-Selain lewat `match` dan `if let`, `Option` juga bisa diolah pakai banyak method:
+Selain dibongkar pakai `match` atau `if let`, `Option` juga punya banyak method untuk langkah kecil, misalnya mengganti nama yang kosong dengan teks cadangan:
 
 ```rust
 fn main() {
@@ -58,13 +58,11 @@ true true
 Bandung
 ```
 
-- `unwrap_or(default)`: ambil isinya, atau pakai nilai cadangan kalau `None`.
-- `map(f)`: ubah isi `Some`, biarkan `None` tetap `None`.
-- `unwrap()` / `expect("pesan")`: ambil isinya, tapi panic kalau `None`.
+`panggilan` bernilai `None`, jadi `unwrap_or(default)` memakai cadangannya, `"tanpa nama"`. `map(f)` mengubah isi `Some` dan membiarkan `None` tetap `None`, makanya `"Bandung"` berubah jadi `Some(7)`, panjang teksnya. `unwrap()` / `expect("pesan")` langsung mengambil isinya, tapi panic kalau ketemu `None`.
 
 ## `Result<T, E>`: berhasil atau gagal
 
-`Result` punya varian `Ok(nilai)` dan `Err(error)`. Tipe error-nya bebas, bisa `String`, enum bikinanmu, atau tipe error dari library.
+Penarikan uang bisa berhasil atau gagal, dan saat gagal kamu biasanya ingin tahu alasannya. Untuk itu ada `Result` dengan varian `Ok(nilai)` dan `Err(error)`. Tipe error-nya bebas: bisa `String` seperti di `tarik`, enum bikinanmu, atau tipe error dari library.
 
 ```rust
 fn tarik(saldo: u32, jumlah: u32) -> Result<u32, String> {
@@ -90,7 +88,7 @@ tarik 30000 berhasil, sisa Rp70000
 tarik 150000 gagal: saldo kurang Rp50000
 ```
 
-Banyak fungsi bawaan mengembalikan `Result`, contohnya `parse`. Method-nya mirip punya `Option`: `unwrap_or`, `map`, `is_ok`, `expect`, plus `ok()` buat mengubahnya jadi `Option`.
+Kamu juga bakal sering menerima `Result` dari fungsi bawaan, misalnya `parse` yang mengubah teks jadi angka. Method-nya mirip punya `Option`: `unwrap_or`, `map`, `is_ok`, `expect`, plus `ok()` buat mengubahnya jadi `Option`.
 
 ```rust
 fn main() {
@@ -113,13 +111,15 @@ umur cadangan: 0
 Some(42)
 ```
 
+Teks `"300"` gagal dengan `PosOverflow` karena `u8` cuma muat sampai 255.
+
 <Aside type="caution">
-`unwrap()` dan `expect()` menghentikan program (panic) kalau bertemu `None` atau `Err`. Itu wajar di contoh singkat, tes, atau kondisi yang memang mustahil terjadi. Buat input dari user, file, atau jaringan, tangani errornya pakai `match` atau operator `?`.
+`unwrap()` dan `expect()` menghentikan program (panic) kalau bertemu `None` atau `Err`. Di contoh singkat, tes, atau kondisi yang memang mustahil terjadi, itu masih wajar. Input dari user, file, atau jaringan sebaiknya ditangani pakai `match` atau operator `?`.
 </Aside>
 
 ## Operator `?`
 
-Menulis `match` buat tiap langkah yang bisa gagal lama-lama melelahkan. Cukup taruh operator `?` di belakang ekspresi `Result`. Kalau hasilnya `Ok`, isinya diambil dan kode lanjut berjalan. Kalau `Err`, error itu langsung di-`return` dari fungsi yang sedang berjalan.
+Total belanja di bawah dihitung dari daftar harga berupa teks, dan setiap `parse` bisa gagal. Kalau tiap langkahnya ditulis pakai `match`, kodenya cepat menggembung. Operator `?` di belakang ekspresi `Result` menyingkatnya. Kalau hasilnya `Ok`, isinya diambil dan kode lanjut berjalan. Kalau `Err`, error itu langsung di-`return` dari fungsi yang sedang berjalan.
 
 ```rust
 use std::num::ParseIntError;
@@ -143,7 +143,9 @@ Ok(23500)
 Err(ParseIntError { kind: InvalidDigit })
 ```
 
-`?` juga bisa dipakai buat `Option` di dalam fungsi yang mengembalikan `Option`. Begitu bertemu `None`, fungsinya langsung mengembalikan `None`.
+Di daftar kedua, `"delapan"` gagal di-parse, jadi `"3000"` sesudahnya nggak pernah dijumlahkan.
+
+`?` juga bisa dipakai buat `Option`, asal fungsinya juga mengembalikan `Option`. Begitu ketemu `None`, fungsi itu langsung mengembalikan `None`.
 
 ```rust
 fn inisial(nama_lengkap: &str) -> Option<String> {
@@ -164,9 +166,11 @@ Some("B.S.")
 None
 ```
 
+Nama `"Budi"` cuma satu kata, jadi `kata.last()` menghasilkan `None` dan `inisial` berhenti di baris itu.
+
 ### Menyesuaikan tipe error
 
-`?` cuma bisa dipakai kalau tipe error-nya cocok dengan tipe kembalian fungsi. Kalau belum cocok, ubah dulu. `ok_or(err)` mengubah `Option` jadi `Result`, dan `map_err(f)` mengubah tipe error-nya.
+`?` cuma bisa dipakai kalau tipe error-nya cocok dengan tipe kembalian fungsi, atau bisa dikonversi otomatis lewat trait `From`. `umur_dari` mengembalikan `Result<u8, String>`, padahal `find` menghasilkan `Option`, dan `ParseIntError` dari `parse` nggak punya konversi otomatis ke `String`. Dua-duanya perlu diubah dulu: `ok_or(err)` mengubah `Option` jadi `Result`, dan `map_err(f)` mengubah tipe error-nya.
 
 ```rust
 fn umur_dari(data: &[(&str, &str)], nama: &str) -> Result<u8, String> {
@@ -199,7 +203,7 @@ error: Citra tidak terdaftar
 
 ### `?` di dalam `main`
 
-Fungsi `main` biasa mengembalikan `()`, jadi `?` nggak bisa dipakai di sana:
+Kalau kamu mencoba `?` langsung di `main` yang biasa, compiler menolak, karena `main` mengembalikan `()`:
 
 ```rust title="error"
 fn main() {
@@ -218,7 +222,7 @@ error[E0277]: the `?` operator can only be used in a function that returns `Resu
   |                                 ^ cannot use the `?` operator in a function that returns `()`
 ```
 
-Solusinya, bikin `main` mengembalikan `Result`. `Box<dyn Error>` bisa menampung hampir semua tipe error. Kalau `main` mengembalikan `Err`, program mencetak error itu lalu keluar dengan exit code selain nol.
+Pesan error itu sekaligus menunjukkan jalan keluarnya: bikin `main` mengembalikan `Result`. Untuk tipe error-nya, `Box<dyn Error>` bisa menampung hampir semua tipe error. Kalau `main` mengembalikan `Err`, program mencetak error itu lalu keluar dengan exit code selain nol.
 
 ```rust
 use std::error::Error;
@@ -240,8 +244,7 @@ Error: ParseIntError { kind: InvalidDigit }
 
 ## Ringkasan
 
-- `Option<T>` (`Some`/`None`) menggantikan `null`, dan `Result<T, E>` (`Ok`/`Err`) menggantikan exception.
-- Ambil isinya pakai `match`, `if let`, atau method kayak `unwrap_or`, `map`, `ok`. Buat input yang nggak bisa dipercaya, jangan pakai `unwrap`.
-- `?` meneruskan `Err`/`None` ke pemanggil, dan mengambil isi `Ok`/`Some` kalau berhasil.
-- Samakan tipe error pakai `map_err` atau `ok_or` sebelum memakai `?`.
+- Rust memakai `Option<T>` (`Some`/`None`) sebagai ganti `null`, dan `Result<T, E>` (`Ok`/`Err`) sebagai ganti exception.
+- Isinya diambil lewat `match`, `if let`, atau method kayak `unwrap_or`, `map`, dan `ok`. Untuk input yang nggak bisa dipercaya, hindari `unwrap`.
+- `?` mengambil isi `Ok`/`Some`, atau meneruskan `Err`/`None` ke pemanggil. Kalau tipe error-nya nggak bisa dikonversi otomatis, samakan dulu lewat `map_err` atau `ok_or`.
 - `main` boleh mengembalikan `Result<(), Box<dyn Error>>` biar `?` bisa dipakai di sana.

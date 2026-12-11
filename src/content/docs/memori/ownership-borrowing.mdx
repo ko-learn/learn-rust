@@ -7,17 +7,17 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Rust mengatur memori lewat ownership. Nggak ada garbage collector, dan kamu juga nggak perlu `free` manual. Semua aturannya dicek saat compile, jadi bug kayak double free atau pakai data yang udah dibuang bakal ketahuan sebelum programnya jalan.
+Di C, memori yang kamu minta harus dikembalikan sendiri lewat `free`. Lupa sekali, memorinya bocor. Terpanggil dua kali, programnya bisa crash. Java dan Python menyerahkan urusan ini ke garbage collector. Rust memilih jalan lain lewat ownership, sekumpulan aturan yang dicek saat compile, sehingga bug kayak double free atau memakai data yang udah dibuang ketahuan sebelum program sempat jalan.
 
 ## Tiga aturan ownership
 
-1. Tiap nilai punya satu **owner**, alias variabel yang memegang nilai itu.
-2. Owner-nya cuma boleh satu dalam satu waktu.
-3. Begitu owner keluar dari scope, nilainya di-drop dan memorinya dibebaskan.
+1. Tiap nilai punya satu **owner**, yaitu variabel yang memegangnya.
+2. Dalam satu waktu, owner-nya cuma boleh satu.
+3. Saat owner keluar dari scope, nilainya di-drop dan memorinya dibebaskan.
 
 ## Move
 
-Buat tipe yang datanya ada di heap, kayak `String` dan `Vec`, `let b = a;` nggak menyalin isi heap-nya. Ownership-nya pindah ke `b`, dan `a` udah nggak boleh dipakai lagi. Perpindahan ini namanya **move**.
+Buat tipe yang datanya di heap, kayak `String` dan `Vec`, `let b = a;` nggak menyalin isi heap-nya. Ownership-nya pindah ke `b`, dan sejak itu `a` nggak boleh dipakai lagi. Perpindahan ini disebut **move**. Contoh berikut mencoba mencetak `pemain` setelah namanya diserahkan ke `juara`:
 
 ```rust title="error"
 fn main() {
@@ -39,7 +39,7 @@ error[E0382]: borrow of moved value: `pemain`
   |                ^^^^^^ value borrowed here after move
 ```
 
-Hal yang sama terjadi saat kamu mengoper `String` ke function: ownership-nya pindah ke parameter. Kalau masih butuh, ambil lagi lewat nilai return.
+Pesan error-nya cukup terang: `pemain` udah pindah di baris 3, jadi baris 4 nggak boleh memakainya lagi. Mengoper `String` ke function juga memindahkan ownership, kali ini ke parameter. Kalau nilainya masih kamu butuhkan, function itu harus mengembalikannya, kayak `beri_gelar` di bawah.
 
 ```rust
 fn beri_gelar(nama: String) -> String {
@@ -59,7 +59,7 @@ Raka sang Juara
 
 ## Copy dan clone
 
-Tipe sederhana yang seluruhnya ada di stack (`i32`, `f64`, `bool`, `char`, dan tuple yang isinya tipe-tipe itu) punya trait `Copy`. Tipe kayak gini di-copy waktu assignment, jadi variabel lamanya masih bisa dipakai. Kalau kamu memang butuh salinan data heap, panggil `.clone()` sendiri.
+Kalau move berlaku buat semua tipe, angka biasa pun bakal repot dipakai. Untungnya, tipe sederhana yang seluruhnya ada di stack, kayak `i32`, `f64`, `bool`, `char`, dan tuple yang isinya tipe-tipe itu, punya trait `Copy`. Nilainya langsung disalin waktu assignment, jadi `skor` di bawah masih bisa dicetak setelah diberikan ke `skor_cadangan`. Data heap nggak pernah disalin otomatis, jadi salinannya harus kamu minta sendiri lewat `.clone()`.
 
 ```rust
 fn main() {
@@ -81,9 +81,11 @@ asli: ["pedang", "perisai"]
 salinan: ["pedang", "perisai", "ramuan"]
 ```
 
+Ramuan yang ditambahkan ke `salinan` nggak ikut muncul di `inventori`, karena keduanya punya isi heap sendiri-sendiri.
+
 ## Drop
 
-Saat owner keluar dari scope, Rust otomatis memanggil `drop`. Biar kelihatan kapan itu terjadi, contoh di bawah pasang trait `Drop` sendiri. Mau buang nilai lebih awal? Panggil aja fungsi `drop()`.
+Saat owner keluar dari scope, Rust otomatis memanggil `drop`, dan biasanya proses ini nggak kelihatan sama sekali. Contoh di bawah memasang trait `Drop` sendiri pada `Tiket`, jadi tiap kali sebuah tiket dibuang, ada pesan yang tercetak.
 
 ```rust
 struct Tiket {
@@ -116,9 +118,11 @@ akhir main
 tiket A1 dibuang
 ```
 
+Tiket B2 dibuang begitu blok dalam selesai, dan A1 baru dibuang setelah `main` berakhir. C3 keluar lebih awal karena dibuang manual lewat fungsi `drop()`, tanpa menunggu akhir scope.
+
 ## Borrowing
 
-Memindahkan ownership bolak-balik itu merepotkan. Biasanya kamu cukup meminjam (borrow) lewat reference: `&T` buat membaca, `&mut T` buat mengubah. Ownership-nya tetap di pemilik aslinya.
+Pola `beri_gelar` tadi cepat jadi merepotkan kalau fungsinya banyak. Biasanya fungsi cukup meminjam (borrow) lewat reference, `&T` buat membaca atau `&mut T` buat mengubah, dan ownership-nya tetap di pemilik asli.
 
 ```rust
 fn jumlah_huruf(nama: &String) -> usize {
@@ -144,7 +148,7 @@ Sari *
 
 ## Aturan satu `&mut`
 
-Dalam satu waktu, kamu boleh punya `&T` sebanyak apa pun, atau tepat satu `&mut T`. Dua-duanya sekaligus nggak boleh. Berkat aturan ini, data race nggak mungkin terjadi, dan data nggak bisa diubah diam-diam selagi masih ada yang membacanya.
+Bayangkan dua bagian program sama-sama memegang `&mut` ke daftar nilai yang sama, lalu menambah isinya bergantian. Rust menutup kemungkinan itu dengan satu aturan: dalam satu waktu, kamu boleh punya `&T` sebanyak apa pun atau tepat satu `&mut T`, tapi nggak dua-duanya sekaligus. Aturan ini yang bikin data race nggak mungkin terjadi, dan data nggak bisa diubah diam-diam selagi masih ada yang membacanya.
 
 ```rust title="error"
 fn main() {
@@ -168,7 +172,7 @@ error[E0499]: cannot borrow `nilai` as mutable more than once at a time
   |     - first borrow later used here
 ```
 
-Mencampur reference baca dan tulis juga ditolak:
+Reference baca yang bercampur dengan reference tulis juga ditolak. Di contoh ini, `pertama` masih dipakai setelah `push`:
 
 ```rust title="error"
 fn main() {
@@ -191,9 +195,9 @@ error[E0502]: cannot borrow `nilai` as mutable because it is also borrowed as im
   |                               ------- immutable borrow later used here
 ```
 
-Masalahnya, `push` bisa bikin `Vec` pindah ke lokasi heap yang lebih besar. Kalau itu terjadi, `pertama` akan menunjuk ke memori yang udah dibebaskan.
+Kenapa ditolak? Saat kapasitasnya penuh, `push` bisa memindahkan isi `Vec` ke lokasi heap yang lebih besar, dan `pertama` bakal menunjuk ke memori yang udah dibebaskan.
 
-Borrow selesai di pemakaian terakhirnya, nggak menunggu akhir scope. Jadi kode di bawah ini lolos:
+Perbaikannya cukup dengan menukar urutan. Borrow berakhir di pemakaian terakhirnya, nggak menunggu akhir scope, jadi begitu `pertama` selesai dicetak, `nilai` boleh dipinjam lagi buat diubah:
 
 ```rust
 fn main() {
@@ -213,13 +217,12 @@ semua nilai: [70, 85, 90]
 ```
 
 <Aside type="caution">
-Jangan buru-buru menambal error borrow checker pakai `.clone()` di mana-mana. Clone menyalin seluruh data heap. Sering kali cukup ubah urutan kodenya, atau pinjam pakai `&`.
+Menambal error borrow checker pakai `.clone()` memang menggoda, tapi tiap clone menyalin seluruh data heap. Coba dulu ubah urutan kodenya kayak contoh terakhir, atau pinjam pakai `&`.
 </Aside>
 
 ## Ringkasan
 
-- Tiap nilai punya tepat satu owner, dan nilainya di-drop begitu owner keluar scope.
-- Assignment dan pemanggilan function memindahkan (move) tipe heap. Tipe `Copy` cuma disalin.
-- Pakai `.clone()` kalau memang butuh salinan datanya.
-- Saat borrow, kamu boleh punya banyak `&T` atau satu `&mut T`, tapi nggak boleh dua-duanya sekaligus.
-- Borrow selesai di pemakaian terakhirnya, jadi urutan kode yang menentukan lolos atau nggaknya.
+- Tiap nilai punya tepat satu owner dan di-drop begitu owner-nya keluar scope.
+- Assignment atau pemanggilan function memindahkan (move) nilai yang tipenya bukan `Copy`, kayak `String`. Tipe `Copy` cukup disalin, dan `.clone()` dipakai kalau kamu memang butuh salinan.
+- Dalam satu waktu boleh ada banyak `&T` atau satu `&mut T`, nggak dua-duanya.
+- Borrow berakhir di pemakaian terakhir, jadi urutan kode ikut menentukan lolos atau nggaknya.

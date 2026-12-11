@@ -1,9 +1,9 @@
 ---
 title: Learn Rust
-description: Belajar dasar Rust pakai bahasa Indonesia, lengkap dengan contoh kode yang bisa langsung kamu jalankan.
+description: Materi dasar Rust dalam bahasa Indonesia, dari program pertama sampai ownership dan error handling, dengan contoh kode yang bisa kamu jalankan sendiri.
 template: splash
 hero:
-  tagline: Belajar dasar-dasar Rust pakai bahasa Indonesia. Tiap bab pendek, dan contoh kodenya bisa langsung kamu jalankan.
+  tagline: Belajar Rust dari nol dalam bahasa Indonesia. Babnya pendek, dan hampir tiap contoh kode disertai output yang bisa kamu cocokkan.
   actions:
     - text: Mulai belajar
       link: mulai/pengenalan/
@@ -19,27 +19,27 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 <CardGrid>
 	<Card title="Mulai" icon="rocket">
-		Kenalan sama Rust, pasang toolchain-nya, lalu jalankan program pertamamu pakai Cargo.
+		Apa yang bikin Rust beda, cara memasang rustup dan VS Code, lalu proyek pertama dari `cargo new` sampai `cargo run`.
 	</Card>
 	<Card title="Dasar" icon="pencil">
-		Variabel, tipe data, operator, kondisi, perulangan, koleksi, dan function.
+		Hal yang dipakai di hampir tiap program: variabel, tipe data, operator, `if`, perulangan, koleksi, dan function.
 	</Card>
 	<Card title="Struktur Data" icon="puzzle">
-		Struct, method, enum, pattern matching, plus `Option` dan `Result`.
+		Bikin tipe sendiri pakai struct dan enum, kasih method, lalu bongkar isinya dengan pattern matching. `Option` dan `Result` juga dibahas di sini.
 	</Card>
 	<Card title="Memori" icon="setting">
-		Ownership, borrowing, reference, lifetime, dan bedanya `String` dengan `&str`.
+		Bagian yang paling sering bikin pemula tersandung: ownership, borrowing, reference, lifetime, dan kapan pakai `String` atau `&str`.
 	</Card>
 	<Card title="Abstraksi" icon="seti:rust">
-		Trait, generics, closure, dan iterator.
+		Trait dan generics buat kode yang bisa dipakai ulang, plus closure dan iterator buat mengolah data.
 	</Card>
 	<Card title="Organisasi Kode & Praktis" icon="open-book">
-		Module, attribute, error handling, tanggal-waktu, dan operasi file.
+		Memecah program ke beberapa module, memakai attribute, menangani error, mengolah tanggal-waktu, dan membaca atau menulis file.
 	</Card>
 </CardGrid>
 
 ## Cara pakai situs ini
 
-Tiap bab menjelaskan konsepnya seperlunya, lalu langsung masuk ke contoh kode dan output-nya. Di akhir bab ada ringkasan pendek. Biar cepat paham, ketik ulang contohnya dan jalankan sendiri.
+Penjelasan di tiap bab sengaja dibuat pendek, karena sebagian besar isinya contoh kode. Di bawah contoh biasanya ada output yang seharusnya muncul di terminalmu, jadi kamu bisa mencocokkan hasilnya. Contoh yang kamu ketik ulang sendiri biasanya lebih gampang diingat daripada yang cuma dibaca, apalagi kalau sempat salah ketik dan melihat sendiri pesan error dari compiler. Ringkasan di akhir bab bisa kamu pakai buat mengulang.
 
-<LinkCard title="Bab 1: Pengenalan Rust" href="mulai/pengenalan/" description="Rust itu apa, dan kenapa layak kamu pelajari." />
+<LinkCard title="Bab 1: Pengenalan Rust" href="mulai/pengenalan/" description="Asal-usul Rust, kelebihannya dibanding C++ dan bahasa ber-GC, dan proyek yang cocok ditulis pakai Rust." />

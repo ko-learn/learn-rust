@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Buat urusan waktu, standard library Rust cuma menyediakan alat dasar: mengukur durasi dan membaca jam sistem. Begitu masuk ke urusan kalender kayak format tanggal, parsing, atau menambah hari, hampir semua proyek pakai crate `chrono`.
+Menghitung tenggat pengembalian buku atau menjumlahkan durasi latihan lari kelihatannya sepele, sampai kamu harus memikirkan pergantian bulan. Standard library Rust cuma menyediakan alat dasarnya, yaitu mengukur durasi dan membaca jam sistem. Untuk urusan kalender kayak format tanggal, parsing, atau menambah hari, hampir semua proyek memakai crate `chrono`.
 
 ## `Duration`: panjang waktu
 
-`std::time::Duration` menyimpan panjang rentang waktu, misalnya "5 menit", tanpa tahu kapan rentang itu mulai. Kamu bisa bikin dari detik, milidetik, dan seterusnya, lalu menjumlahkan atau mengalikannya kayak angka.
+Durasi latihan di bawah disimpan sebagai `std::time::Duration`, yang mencatat panjang rentang waktu, misalnya "5 menit", tanpa tahu kapan rentang itu dimulai. Nilainya bisa dibuat dari detik, milidetik, dan satuan lain, lalu dijumlahkan atau dikalikan kayak angka biasa.
 
 ```rust
 use std::time::Duration;
@@ -33,9 +33,11 @@ Dalam detik: 3901
 Dalam menit: 65.02
 ```
 
+Pemanasan 300 detik ditambah dua kali lari 1800,5 detik menghasilkan 3901 detik, dan format `{:?}` menampilkannya lengkap dengan satuan `s`.
+
 ## `Instant`: stopwatch
 
-`Instant::now()` mencatat titik waktu dari jam monotonic, alias jam yang nggak pernah mundur walaupun jam sistem diubah. Ini yang kamu pakai buat mengukur berapa lama sebuah proses berjalan.
+Untuk mengukur berapa lama sebuah proses berjalan, kamu butuh stopwatch. `Instant::now()` mencatat titik waktu dari jam monotonic, alias jam yang nggak pernah mundur walaupun jam sistem diubah, lalu `elapsed()` menghitung waktu yang udah lewat sejak titik itu.
 
 ```rust title="main.rs"
 use std::time::Instant;
@@ -59,11 +61,11 @@ Jumlah 14999995, selesai dalam 31.2521ms
 Atau 31 milidetik
 ```
 
-Waktunya tergantung kecepatan komputer, jadi angka di komputermu bakal beda.
+Angka `31.2521ms` tergantung kecepatan komputer, jadi hasil di komputermu bakal beda.
 
 ## `SystemTime`: jam dinding
 
-`SystemTime::now()` membaca jam sistem. Biasanya ini dipakai buat mengambil Unix timestamp, alias jumlah detik sejak 1 Januari 1970 UTC. `duration_since` mengembalikan `Result` karena jam sistem bisa aja disetel ke masa lalu.
+Kalau yang kamu perlukan Unix timestamp, alias jumlah detik sejak 1 Januari 1970 UTC, baca jam sistem lewat `SystemTime::now()`. `duration_since` mengembalikan `Result`, karena jam sistem bisa aja disetel mundur sampai sebelum `UNIX_EPOCH`.
 
 ```rust title="main.rs"
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -81,17 +83,17 @@ fn main() {
 Unix timestamp: 1796942450
 ```
 
-Nilainya bertambah tiap detik. `SystemTime` nggak kenal tanggal, bulan, atau zona waktu. Buat itu kamu perlu `chrono`.
+Nilainya bertambah tiap detik. `SystemTime` nggak mengenal tanggal, bulan, atau zona waktu, jadi untuk urusan itu kamu perlu `chrono`.
 
 ## Menambahkan `chrono`
 
-Jalankan perintah ini di folder proyek Cargo-mu:
+Karena `chrono` bukan bagian dari standard library, tambahkan dulu lewat Cargo dari folder proyekmu:
 
 ```bash
 cargo add chrono
 ```
 
-`Cargo.toml` bakal bertambah satu baris:
+Setelah itu `Cargo.toml` punya satu baris baru. Cargo biasanya menulis nomor versi lengkap, kayak `0.4.46`, dan bentuk singkat di bawah juga sah:
 
 ```toml
 [dependencies]
@@ -100,7 +102,7 @@ chrono = "0.4"
 
 ## Waktu sekarang dan format
 
-`Local::now()` memberi tanggal dan jam menurut zona waktu komputer. Method `format` menerima pola: `%Y` tahun, `%m` bulan, `%d` tanggal, `%H:%M:%S` jam, `%A` nama hari, `%B` nama bulan. Kalau butuh angkanya aja, trait `Datelike` dan `Timelike` menyediakan method kayak `year()` dan `hour()`.
+`Local::now()` memberi tanggal dan jam menurut zona waktu komputer, lengkap sampai pecahan detik dan offset-nya. Bentuk mentah kayak gitu jarang ditampilkan apa adanya. Biasanya kamu merapikannya dengan `format` dan pola kayak `%Y` untuk tahun, `%m` bulan, `%d` tanggal, `%H:%M:%S` jam, `%A` nama hari, dan `%B` nama bulan. Kalau yang kamu perlukan angkanya, trait `Datelike` dan `Timelike` menyediakan method kayak `year()` dan `hour()`.
 
 ```rust title="src/main.rs"
 use chrono::{Datelike, Local, Timelike};
@@ -124,11 +126,11 @@ Lengkap   : Friday, 11 December 2026 05:40
 Tahun 2026 bulan 12 jam 5
 ```
 
-Output di atas cuma contoh. Yang muncul di layarmu nanti waktu saat program dijalankan. Nama hari dan bulan dari `chrono` selalu dalam bahasa Inggris.
+Output di atas cuma contoh, karena yang muncul di layarmu waktu saat program dijalankan. Perhatikan juga `hour()` yang menghasilkan 5 tanpa nol di depan, beda dengan `%H`. Secara default, nama hari dan bulan dari `chrono` dalam bahasa Inggris.
 
 ## Parsing teks jadi tanggal
 
-`NaiveDate` itu tanggal tanpa zona waktu, dan `NaiveDateTime` itu tanggal plus jam. Dua-duanya punya `parse_from_str` dengan pola format yang sama. Hasilnya `Result`, karena teks yang di-parse bisa aja nggak valid.
+Tanggal sering datang sebagai teks, misalnya "17-08-2005" dari formulir. `NaiveDate` (tanggal tanpa zona waktu) dan `NaiveDateTime` (tanggal plus jam) sama-sama punya `parse_from_str`, dengan pola yang sama seperti `format`. Hasilnya `Result`, karena teksnya bisa aja nggak valid.
 
 ```rust title="src/main.rs"
 use chrono::{Datelike, NaiveDate, NaiveDateTime};
@@ -155,11 +157,11 @@ Konser: 01 Mar 2025 pukul 19.30
 Gagal parse: input is out of range
 ```
 
-31 Februari ditolak karena tanggal itu memang nggak ada.
+Teks "31-02-2025" cocok dengan polanya, tapi tetap ditolak karena 31 Februari memang nggak ada.
 
 ## Durasi dan menambah hari
 
-Buat maju n hari, tambahkan `Days::new(n)` ke tanggal. Bulan dan tahunnya ikut menyesuaikan. Selisih dua tanggal dihitung pakai `signed_duration_since`, yang menghasilkan `TimeDelta`. Nilainya bisa dibaca lewat `num_days()`, `num_hours()`, dan sejenisnya.
+Kembali ke perpustakaan. Buku dipinjam 25 Januari dengan masa pinjam 14 hari. Menambahkan `Days::new(14)` ke tanggal itu menghasilkan 8 Februari, dan pergantian bulannya diurus `chrono`. Selisih dua tanggal dihitung pakai `signed_duration_since`, yang menghasilkan `TimeDelta`, lalu nilainya bisa dibaca lewat `num_days()`, `num_hours()`, dan sejenisnya.
 
 ```rust title="src/main.rs"
 use chrono::{Days, NaiveDate, TimeDelta};
@@ -188,14 +190,15 @@ Film 2 jam 15 menit
 30 hari sebelum tenggat: 2025-01-09
 ```
 
+Buku baru kembali 12 Februari, empat hari lewat tenggat, jadi dendanya 4 kali Rp2.000.
+
 <Aside type="caution">
-`from_ymd_opt` mengembalikan `Option` karena tanggal kayak 2025-02-30 nggak valid. Kalau datanya dari input pengguna, tangani `None`/`Err` dengan benar, jangan langsung `unwrap()`. Satu lagi, jangan pakai `SystemTime` buat mengukur lama proses karena jam sistem bisa berubah (sinkronisasi NTP atau diubah manual). Pakai `Instant`.
+`from_ymd_opt` mengembalikan `Option` karena tanggal kayak 2025-02-30 nggak valid. Untuk data dari input pengguna, tangani `None` atau `Err` dengan benar, jangan langsung `unwrap()`. Satu hal lagi: lama proses sebaiknya diukur dengan `Instant`, karena jam sistem yang dibaca `SystemTime` bisa berubah akibat sinkronisasi NTP atau diubah manual.
 </Aside>
 
 ## Ringkasan
 
-- `Duration` menyimpan rentang waktu, `Instant` jadi stopwatch monotonic, dan `SystemTime` membaca jam sistem buat timestamp.
-- Buat kalender, pasang `chrono` lewat `cargo add chrono`.
-- `Local::now()` buat waktu sekarang, `format("%d/%m/%Y")` buat menampilkannya.
-- `NaiveDate::parse_from_str` mengubah teks jadi tanggal dan mengembalikan `Result`.
-- `+ Days::new(n)` buat menambah hari, `signed_duration_since` buat selisih.
+- Dari standard library, `Duration` menyimpan rentang waktu, `Instant` jadi stopwatch monotonic, dan `SystemTime` membaca jam sistem untuk timestamp.
+- Untuk urusan kalender, pasang `chrono` dengan `cargo add chrono`, lalu tampilkan `Local::now()` lewat pola kayak `format("%d/%m/%Y")`.
+- `NaiveDate::parse_from_str` mengubah teks jadi tanggal dan mengembalikan `Result`, jadi tanggal mustahil kayak 31 Februari ketahuan.
+- Tanggal bisa digeser dengan `+ Days::new(n)`, dan selisihnya dihitung pakai `signed_duration_since`.

@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Rust nggak punya garbage collector, jadi kamu perlu paham sedikit soal di mana data disimpan dan gimana data itu diakses. Tanpa bekal ini, ownership, borrowing, dan lifetime bakal terasa kayak aturan yang dibuat-buat.
+Di Python, JavaScript, atau Java, urusan memori diserahkan ke garbage collector, dan kamu jarang perlu tahu di mana sebuah nilai disimpan. Rust nggak punya garbage collector, jadi pertanyaan itu mulai penting. Ownership, borrowing, dan lifetime di bab-bab berikutnya bakal jauh lebih masuk akal kalau kamu udah punya gambaran soal stack, heap, dan reference.
 
 ## Stack dan heap
 
-Program punya dua area memori utama. Stack itu cepat dan rapi. Data masuk dan keluar berurutan, dan ukurannya harus udah diketahui saat compile (misalnya `i32`, `bool`, `[u8; 4]`). Heap dipakai buat data yang ukurannya bisa berubah atau baru diketahui waktu program jalan, kayak isi `String` dan `Vec`. Data di heap diakses lewat pointer, alias alamat memori yang disimpan di stack.
+Variabel lokal biasanya ditaruh di stack. Area ini cepat karena data masuk dan keluar berurutan, tapi ukuran tiap nilainya harus udah pasti saat compile, misalnya `i32`, `bool`, atau `[u8; 4]`. Nama kota yang diketik pengguna nggak bisa diperlakukan begitu, karena panjangnya baru ketahuan waktu program jalan dan bisa berubah. Data kayak isi `String` dan `Vec` disimpan di heap, dan yang tinggal di stack cuma pointer (alamat memori data itu) plus panjang dan kapasitasnya.
 
 ```rust
 use std::mem::size_of;
@@ -33,11 +33,11 @@ kota = Bandung, ukuran String = 24 byte
 skor = 95, ukuran Box<u8> = 8 byte
 ```
 
-`String` selalu 24 byte di stack (di mesin 64-bit), sepanjang apa pun teksnya. Kalau teksnya bertambah, yang membesar cuma bagian di heap. Mau menaruh satu nilai di heap secara langsung? Cara paling simpel ya pakai `Box<T>`.
+Perhatikan angka 24 di baris `kota`. Mau isinya "Bandung" atau satu paragraf penuh, bagian `String` di stack tetap 24 byte di mesin 64-bit, karena yang membesar cuma teks di heap. `skor` juga mirip: angka 95-nya ada di heap, dan stack cuma memegang pointer 8 byte. Kalau kamu mau menaruh satu nilai di heap, `Box<T>` cara yang paling sederhana.
 
 ## Reference: meminjam tanpa menyalin
 
-**Reference** itu pointer yang dijamin compiler selalu menunjuk ke data yang valid. Cara bikinnya pakai `&` (cuma baca) atau `&mut` (boleh mengubah). Buat mengambil nilai yang ditunjuk, pakai operator dereference `*`.
+Sering kali sebuah kode cuma perlu melihat atau mengubah data milik variabel lain, tanpa menyalin isinya. Buat keperluan ini Rust menyediakan **reference**, pointer yang dijamin compiler selalu menunjuk ke data yang valid. Reference dibikin pakai `&` kalau cuma buat membaca, atau `&mut` kalau datanya mau diubah, dan nilai yang ditunjuk diambil lewat operator dereference `*`.
 
 ```rust
 fn main() {
@@ -57,11 +57,11 @@ stok = 12, r = 12, *r + 1 = 13
 nyawa sisa 2
 ```
 
-Kalau dicetak pakai `println!`, reference otomatis tampil sebagai nilai yang ditunjuknya. Penasaran sama alamatnya? Pakai format `{:p}`. Hasilnya bakal beda tiap kali program dijalankan.
+`r` tercetak sebagai 12, sama persis dengan `stok`, karena `println!` menampilkan nilai yang ditunjuk reference. Baris `*kena -= 1` juga mengubah `nyawa` itu sendiri, makanya sisanya jadi 2. Alamatnya bisa kamu lihat pakai format `{:p}`, dan angkanya bakal beda tiap kali program dijalankan.
 
 ## Reference sebagai parameter fungsi
 
-Reference paling sering dipakai sebagai parameter fungsi. Fungsinya cukup meminjam data, jadi nggak perlu menyalin atau mengambil alih isinya.
+Di kode sehari-hari, reference paling sering muncul di parameter fungsi. `total_belanja` cuma perlu menjumlahkan isi keranjang, jadi parameternya `&Vec<u32>`. `tambah_ongkir` perlu menambah elemen, jadi parameternya `&mut`. Keduanya meminjam `keranjang` tanpa menyalin atau mengambil alih isinya.
 
 ```rust
 fn total_belanja(harga: &Vec<u32>) -> u32 {
@@ -92,11 +92,11 @@ total + ongkir: 55500
 isi keranjang: [15000, 22500, 8000, 10000]
 ```
 
-Di dalam `tambah_ongkir`, kita menulis `harga.push(...)` tanpa `*`. Saat memanggil method, Rust otomatis melakukan auto-deref, jadi kamu nggak perlu repot menulis `(*harga).push(...)`.
+Mungkin kamu heran kenapa `harga.push(...)` di `tambah_ongkir` ditulis tanpa `*`, padahal `harga` sebuah reference. Pemanggilan method di Rust otomatis melakukan auto-deref, jadi bentuk panjang `(*harga).push(...)` nggak perlu kamu tulis.
 
 ## Membandingkan reference
 
-Operator `==` pada reference membandingkan nilai yang ditunjuk, bukan alamatnya. Kalau mau mengecek apakah dua reference menunjuk ke lokasi yang sama, pakai `std::ptr::eq`.
+Kalau kamu pernah menulis C, mungkin kamu mengira `==` pada dua reference membandingkan alamat. Di Rust, `==` membandingkan nilai yang ditunjuk. Untuk mengecek apakah dua reference menunjuk ke lokasi yang sama, ada `std::ptr::eq`.
 
 ```rust
 fn main() {
@@ -118,13 +118,15 @@ alamat ra sama dengan rb? false
 alamat ra sama dengan ra2? true
 ```
 
+`a` dan `b` sama-sama berisi 7, jadi `ra == rb` menghasilkan `true` walaupun keduanya tinggal di alamat berbeda. Cuma `ra` dan `ra2` yang benar-benar menunjuk ke variabel yang sama.
+
 <Aside type="note">
-Rust juga punya raw pointer (`*const T` dan `*mut T`). Raw pointer nggak dicek compiler dan cuma boleh di-dereference di dalam blok `unsafe`. Buat kode sehari-hari, reference udah cukup kok.
+Selain reference, Rust punya raw pointer, `*const T` dan `*mut T`, yang validitasnya nggak dijamin compiler. Men-dereference raw pointer cuma boleh di dalam blok `unsafe`, dan di kode sehari-hari kamu hampir nggak pernah butuh itu.
 </Aside>
 
 ## Ringkasan
 
-- Stack menampung data berukuran tetap, heap menampung data yang ukurannya dinamis. Data heap diakses lewat pointer.
-- `String`, `Vec`, dan `Box` menyimpan pointer di stack dan isinya di heap.
-- `&x` bikin reference baca-aja, `&mut x` bikin reference yang bisa mengubah. Nilai yang ditunjuk diambil pakai `*r`.
-- Method call otomatis melakukan auto-deref, dan `==` pada reference membandingkan nilai, bukan alamat.
+- Stack menampung data yang ukurannya pasti saat compile, heap menampung data yang ukurannya dinamis.
+- Isi `String`, `Vec`, dan `Box` ada di heap. Stack cuma memegang pointer ke sana, ditambah panjang dan kapasitas buat `String` dan `Vec`.
+- `&x` meminjam buat membaca, `&mut x` meminjam buat mengubah, dan `*r` mengambil nilai yang ditunjuk.
+- Method bisa dipanggil langsung lewat reference berkat auto-deref. `==` membandingkan nilai, dan alamat dibandingkan pakai `std::ptr::eq`.

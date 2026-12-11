@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Function membungkus beberapa langkah di bawah satu nama biar bisa dipanggil berulang kali. Sebenarnya dari awal kamu udah pakai satu function, namanya `main`, titik masuk tiap program Rust.
+Menyapa pelanggan kafe satu per satu dengan kalimat yang sama bakal bikin `println!` yang mirip ditulis berkali-kali. Lebih rapi kalau langkahnya dibungkus di bawah satu nama, lalu dipanggil dengan nama pelanggan yang berbeda. Bungkusan itu namanya function, dan kamu sebenarnya udah pakai satu dari awal: `main`, titik masuk tiap program Rust.
 
 ## Mendefinisikan dan memanggil
 
-Function dibikin pakai `fn`, dan namanya ditulis dalam `snake_case`. Tiap parameter wajib diberi tipe. Urutan definisinya bebas, jadi function boleh aja ditulis di bawah pemanggilnya.
+Function dibikin pakai `fn`, dan namanya ditulis dalam `snake_case`. Setiap parameter wajib diberi tipe, seperti `nama: &str` dan `meja: u8` di bawah. `sapa_pelanggan` ditulis di bawah `main` dan tetap bisa dipanggil, karena urutan definisi function di Rust bebas.
 
 ```rust
 fn main() {
@@ -29,11 +29,11 @@ Halo Rina, silakan duduk di meja 2.
 Halo Dodi, silakan duduk di meja 1.
 ```
 
-Rust nggak punya parameter default, dan juga nggak punya overloading (dua function dengan nama sama). Kalau butuh variasi, bikin aja function dengan nama lain.
+Kalau kamu datang dari Python atau C++, mungkin kamu bakal mencari parameter default atau overloading (dua function dengan nama sama). Rust nggak punya keduanya. Kalau butuh variasi, bikin aja function dengan nama lain.
 
 ## Nilai balik
 
-Tipe nilai balik ditulis sesudah `->`. Badan function itu block expression, jadi expression terakhir yang nggak diberi titik koma otomatis jadi nilai yang dikembalikan.
+`luas_kamar` dan `harga_setelah_diskon` sama-sama menghitung sesuatu lalu menyerahkan hasilnya ke pemanggil. Tipe hasilnya ditulis sesudah `->`. Di akhir badannya nggak ada `return`, karena badan function juga block expression: expression terakhir yang nggak diberi titik koma otomatis jadi nilai yang dikembalikan.
 
 ```rust
 fn luas_kamar(panjang: f64, lebar: f64) -> f64 {
@@ -56,11 +56,11 @@ Luas kamar: 14 m2
 Harga jaket: 200000
 ```
 
-Function tanpa `->` sebenarnya tetap mengembalikan `()`. Contohnya `sapa_pelanggan` di atas.
+Luasnya tercetak `14`, bukan `14.0`, karena `{}` menampilkan `f64` yang bulat tanpa angka di belakang koma. Function tanpa `->`, seperti `sapa_pelanggan` tadi, sebenarnya tetap mengembalikan `()`.
 
 ### Jebakan titik koma
 
-Sama kayak di blok biasa, titik koma di baris terakhir bikin nilai baliknya jadi `()`.
+Aturan titik koma dari bab if/else berlaku juga di sini. `x * x;` di baris terakhir berubah jadi statement, jadi `kuadrat` menghasilkan `()` padahal tipe baliknya `i32`.
 
 ```rust title="error"
 fn kuadrat(x: i32) -> i32 {
@@ -76,11 +76,11 @@ fn main() {
 error[E0308]: mismatched types
 ```
 
-Di pesan lengkapnya, compiler bilang function ini "implicitly returns `()`" dan menyarankan titik komanya dihapus.
+Untungnya pesan lengkapnya cukup jelas. Compiler menyebut function ini "implicitly returns `()`" dan menyarankan titik komanya dihapus.
 
 ## return lebih awal
 
-Keyword `return` menghentikan function saat itu juga. Biasanya `return` dipakai buat menangani kasus khusus di awal (guard). Jalur normalnya tetap pakai expression di akhir.
+Nilai di atas 100 jelas salah input, dan lebih enak disingkirkan sebelum logika utamanya jalan. Keyword `return` menghentikan function saat itu juga, jadi cocok buat menangani kasus khusus di awal. Pola ini sering disebut guard. Jalur normalnya tetap ditulis sebagai expression di akhir.
 
 ```rust
 fn huruf_mutu(nilai: u32) -> char {
@@ -112,9 +112,11 @@ fn main() {
 150 -> ?
 ```
 
+Angka 150 tertangkap guard dan langsung keluar sebagai `'?'` tanpa sempat masuk ke rantai `if` di bawahnya.
+
 ## Mengembalikan beberapa nilai
 
-Function cuma punya satu nilai balik, tapi nilai itu boleh berupa tuple. Pemanggilnya tinggal membongkar tuple itu lewat destructuring. Parameter `&[i32]` di bawah itu slice, jadi function ini bisa menerima array ukuran berapa pun.
+Dari satu daftar nilai kelas, kamu mungkin butuh tiga angka sekaligus: terendah, tertinggi, dan rata-rata. Function cuma punya satu nilai balik, tapi nilai itu boleh berupa tuple, dan pemanggil tinggal membongkarnya lewat destructuring. Parameternya bertipe `&[i32]`, yaitu slice, jadi `statistik` bisa menerima array ukuran berapa pun.
 
 ```rust
 fn statistik(nilai: &[i32]) -> (i32, i32, f64) {
@@ -144,15 +146,15 @@ fn main() {
 Terendah 60, tertinggi 95, rata-rata 79.2
 ```
 
-`for &n in nilai` langsung mengambil angka dari tiap elemen slice, jadi `n` bertipe `i32` biasa.
+Di dalam perulangannya, `for &n in nilai` langsung mengambil angka dari tiap elemen slice, jadi `n` bertipe `i32` biasa. Rata-rata 79.2 muncul karena `total` diubah ke `f64` dulu sebelum dibagi, lalu `{rata:.1}` menampilkannya dengan satu angka desimal.
 
 <Aside type="caution">
-`nilai[0]` bakal panic kalau slice-nya kosong. Di kode sungguhan, cek dulu pakai `nilai.is_empty()`, atau kembalikan `Option` (nanti ada bab sendiri buat ini).
+`statistik` punya satu titik lemah: `nilai[0]` bakal panic kalau slice-nya kosong. Di kode sungguhan, cek dulu pakai `nilai.is_empty()`, atau kembalikan `Option`, yang nanti punya bab sendiri.
 </Aside>
 
 ## Ringkasan
 
-- Bentuknya `fn nama(param: Tipe) -> TipeBalik { ... }`, dan tipe parameter wajib ditulis.
-- Expression terakhir tanpa `;` jadi nilai balik. Function tanpa `->` mengembalikan `()`.
-- `return` dipakai buat keluar lebih awal, biasanya sebagai guard di awal function.
-- Pakai tuple buat mengembalikan beberapa nilai, dan slice `&[T]` biar parameter bisa menerima array ukuran apa pun.
+- Function ditulis `fn nama(param: Tipe) -> TipeBalik { ... }`, dan setiap parameter wajib bertipe. Parameter default dan overloading nggak ada.
+- Nilai balik diambil dari expression terakhir tanpa `;`. Function tanpa `->` mengembalikan `()`.
+- `return` biasanya dipakai sebagai guard untuk keluar lebih awal.
+- Beberapa nilai bisa dikembalikan sekaligus lewat tuple, dan parameter slice `&[T]` menerima array ukuran apa pun.
