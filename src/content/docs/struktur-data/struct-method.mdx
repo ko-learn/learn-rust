@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-`struct` adalah cara kamu membuat tipe data sendiri: beberapa nilai yang saling terkait dibungkus jadi satu dan diberi nama. Ditambah blok `impl`, struct bisa punya fungsi dan method sendiri, mirip class di bahasa lain tapi tanpa inheritance.
+Dengan `struct`, kamu bisa membungkus beberapa nilai yang saling terkait jadi satu tipe baru yang punya nama sendiri. Tambahkan blok `impl`, dan struct itu bisa punya fungsi dan method sendiri. Mirip class di bahasa lain, cuma tanpa inheritance.
 
 ## Struct biasa
 
-Deklarasikan nama field beserta tipenya, lalu buat instance dengan mengisi semua field. Akses field pakai titik. Kalau mau mengubah field, binding-nya harus `mut` (seluruh instance, tidak bisa per field).
+Deklarasikan nama field beserta tipenya, lalu buat instance dengan mengisi semua field. Akses field pakai titik. Untuk mengubah field, binding-nya harus `mut`. Yang jadi mutable seluruh instance, kamu tidak bisa memilih per field.
 
 ```rust
 struct Produk {
@@ -81,12 +81,12 @@ volume bawaan: 70
 ```
 
 <Aside type="caution">
-Update syntax itu sebuah *move*. Field `bahasa` bertipe `String` sudah pindah ke `custom`, jadi `bawaan.bahasa` tidak bisa dipakai lagi. Field bertipe `Copy` seperti `volume` masih aman diakses.
+Update syntax melakukan *move*. Field `bahasa` bertipe `String` sudah pindah ke `custom`, jadi `bawaan.bahasa` tidak bisa dipakai lagi. Field bertipe `Copy` seperti `volume` masih boleh diakses.
 </Aside>
 
 ## Tuple struct & unit struct
 
-Tuple struct punya tipe sendiri tapi field-nya tanpa nama; diakses lewat `.0`, `.1`, dan seterusnya. Cocok untuk membungkus nilai supaya tidak tertukar, misalnya `Meter` dan `Kilogram` sama-sama `f64` tapi beda tipe. Unit struct sama sekali tidak punya field, ukurannya nol byte, dan biasanya dipakai sebagai penanda atau tempat menempelkan trait.
+Tuple struct punya tipe sendiri, tapi field-nya tanpa nama dan diakses lewat `.0`, `.1`, dan seterusnya. Ini berguna untuk membungkus nilai supaya tidak tertukar. Misalnya `Meter` dan `Kilogram` isinya sama-sama `f64`, tapi tipenya beda. Unit struct tidak punya field sama sekali dan ukurannya nol byte. Biasanya dipakai sebagai penanda atau tempat menempelkan trait.
 
 ```rust
 struct Rgb(u8, u8, u8);
@@ -123,7 +123,7 @@ Fungsi yang parameter pertamanya `self` disebut *method* dan dipanggil dengan ti
 
 - `&self`: cuma membaca data.
 - `&mut self`: boleh mengubah data, instance-nya harus `mut`.
-- `self`: mengambil alih (move) instance; setelah dipanggil, variabel aslinya tidak bisa dipakai lagi.
+- `self`: mengambil alih (move) instance. Setelah method dipanggil, variabel aslinya tidak bisa dipakai lagi.
 
 ```rust
 struct Rekening {
@@ -216,8 +216,8 @@ Pakai `self` untuk method yang memang "mengakhiri" atau mengubah wujud nilai, mi
 
 ## Ringkasan
 
-- `struct` mengelompokkan field bernama; tambahkan `mut` pada binding untuk mengubah field.
+- `struct` mengelompokkan field bernama. Untuk mengubah field, binding-nya perlu `mut`.
 - Field init shorthand dan update syntax `..lain` mempersingkat pembuatan instance, tapi update syntax bisa memindahkan field non-`Copy`.
-- Tuple struct (`Meter(f64)`) membuat tipe baru dari field tanpa nama; unit struct (`Penanda`) tidak punya field sama sekali.
-- Di `impl`, fungsi tanpa `self` dipanggil dengan `Tipe::fungsi()`; `new` adalah konvensi constructor.
+- Tuple struct (`Meter(f64)`) membuat tipe baru dari field tanpa nama, sedangkan unit struct (`Penanda`) tidak punya field sama sekali.
+- Di `impl`, fungsi tanpa `self` dipanggil dengan `Tipe::fungsi()`, dan constructor biasanya dinamai `new`.
 - Method memakai `&self` untuk membaca, `&mut self` untuk mengubah, dan `self` untuk mengambil alih instance.

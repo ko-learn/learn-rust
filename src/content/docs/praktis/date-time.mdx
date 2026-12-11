@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Standard library Rust hanya menyediakan alat dasar untuk waktu: mengukur durasi dan membaca jam sistem. Untuk urusan kalender seperti format tanggal, parsing, atau menambah hari, hampir semua proyek memakai crate `chrono`.
+Untuk urusan waktu, standard library Rust cuma menyediakan alat dasar, yaitu mengukur durasi dan membaca jam sistem. Begitu masuk ke urusan kalender seperti format tanggal, parsing, atau menambah hari, hampir semua proyek memakai crate `chrono`.
 
 ## `Duration`: panjang waktu
 
-`std::time::Duration` mewakili rentang waktu (bukan titik waktu). Ia bisa dibuat dari detik, milidetik, dan seterusnya, lalu dijumlahkan atau dikalikan seperti angka.
+`std::time::Duration` menyimpan panjang rentang waktu, misalnya "5 menit", tanpa tahu kapan rentang itu mulai. Kamu bisa membuatnya dari detik, milidetik, dan seterusnya, lalu menjumlahkan atau mengalikannya seperti angka.
 
 ```rust
 use std::time::Duration;
@@ -35,7 +35,7 @@ Dalam menit: 65.02
 
 ## `Instant`: stopwatch
 
-`Instant::now()` mencatat titik waktu dari jam monotonic, yaitu jam yang tidak pernah mundur meskipun jam sistem diubah. Cocok untuk mengukur berapa lama sebuah proses berjalan.
+`Instant::now()` mencatat titik waktu dari jam monotonic, yaitu jam yang tidak pernah mundur walaupun jam sistem diubah. Ini yang kamu pakai untuk mengukur berapa lama sebuah proses berjalan.
 
 ```rust title="main.rs"
 use std::time::Instant;
@@ -59,11 +59,11 @@ Jumlah 14999995, selesai dalam 31.2521ms
 Atau 31 milidetik
 ```
 
-Waktunya tergantung kecepatan komputer, jadi angkamu akan berbeda.
+Waktunya tergantung kecepatan komputer, jadi angka di komputermu akan berbeda.
 
 ## `SystemTime`: jam dinding
 
-`SystemTime::now()` membaca jam sistem. Biasanya dipakai untuk mendapat Unix timestamp, yaitu jumlah detik sejak 1 Januari 1970 UTC. `duration_since` mengembalikan `Result` karena jam sistem bisa saja disetel ke masa lalu.
+`SystemTime::now()` membaca jam sistem. Biasanya ini dipakai untuk mengambil Unix timestamp, yaitu jumlah detik sejak 1 Januari 1970 UTC. `duration_since` mengembalikan `Result` karena jam sistem bisa saja disetel ke masa lalu.
 
 ```rust title="main.rs"
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -81,7 +81,7 @@ fn main() {
 Unix timestamp: 1796942450
 ```
 
-Nilainya terus bertambah setiap detik. `SystemTime` tidak tahu soal tanggal, bulan, atau zona waktu. Untuk itu, pakai `chrono`.
+Nilainya bertambah setiap detik. `SystemTime` tidak mengenal tanggal, bulan, atau zona waktu, dan untuk itu kamu perlu `chrono`.
 
 ## Menambahkan `chrono`
 
@@ -100,7 +100,7 @@ chrono = "0.4"
 
 ## Waktu sekarang dan format
 
-`Local::now()` memberi tanggal dan jam sesuai zona waktu komputer. Method `format` menerima pola: `%Y` tahun, `%m` bulan, `%d` tanggal, `%H:%M:%S` jam, `%A` nama hari, `%B` nama bulan. Trait `Datelike` dan `Timelike` menyediakan method seperti `year()` dan `hour()`.
+`Local::now()` memberi tanggal dan jam menurut zona waktu komputer. Method `format` menerima pola: `%Y` tahun, `%m` bulan, `%d` tanggal, `%H:%M:%S` jam, `%A` nama hari, `%B` nama bulan. Kalau butuh angkanya saja, trait `Datelike` dan `Timelike` menyediakan method seperti `year()` dan `hour()`.
 
 ```rust title="src/main.rs"
 use chrono::{Datelike, Local, Timelike};
@@ -124,11 +124,11 @@ Lengkap   : Friday, 11 December 2026 05:40
 Tahun 2026 bulan 12 jam 5
 ```
 
-Output di atas hanya contoh; kamu akan melihat waktu saat program dijalankan. Nama hari dan bulan dari `chrono` selalu dalam bahasa Inggris.
+Output di atas cuma contoh. Yang muncul di layarmu adalah waktu saat program dijalankan. Nama hari dan bulan dari `chrono` selalu dalam bahasa Inggris.
 
 ## Parsing teks jadi tanggal
 
-`NaiveDate` adalah tanggal tanpa zona waktu, `NaiveDateTime` tanggal plus jam. Keduanya punya `parse_from_str` yang memakai pola format yang sama, dan mengembalikan `Result` karena teks bisa saja tidak valid.
+`NaiveDate` adalah tanggal tanpa zona waktu, dan `NaiveDateTime` adalah tanggal plus jam. Keduanya punya `parse_from_str` dengan pola format yang sama. Hasilnya `Result`, karena teks yang di-parse bisa saja tidak valid.
 
 ```rust title="src/main.rs"
 use chrono::{Datelike, NaiveDate, NaiveDateTime};
@@ -155,11 +155,11 @@ Konser: 01 Mar 2025 pukul 19.30
 Gagal parse: input is out of range
 ```
 
-Tanggal 31 Februari ditolak karena memang tidak ada.
+31 Februari ditolak karena tanggal itu memang tidak ada.
 
 ## Durasi dan menambah hari
 
-Tambahkan `Days::new(n)` ke tanggal untuk maju n hari (bulan dan tahun ikut menyesuaikan). Selisih dua tanggal didapat dengan `signed_duration_since`, hasilnya `TimeDelta` yang bisa dibaca lewat `num_days()`, `num_hours()`, dan sejenisnya.
+Untuk maju n hari, tambahkan `Days::new(n)` ke tanggal. Bulan dan tahunnya ikut menyesuaikan. Selisih dua tanggal dihitung dengan `signed_duration_since`, yang menghasilkan `TimeDelta`. Nilainya bisa dibaca lewat `num_days()`, `num_hours()`, dan sejenisnya.
 
 ```rust title="src/main.rs"
 use chrono::{Days, NaiveDate, TimeDelta};
@@ -189,12 +189,12 @@ Film 2 jam 15 menit
 ```
 
 <Aside type="caution">
-`from_ymd_opt` mengembalikan `Option` karena tanggal seperti 2025-02-30 tidak valid. Untuk input dari pengguna, tangani `None`/`Err` dengan benar, jangan langsung `unwrap()`. Dan jangan pakai `SystemTime` untuk mengukur lama proses: jam sistem bisa berubah (sinkronisasi NTP, diubah manual). Untuk itu ada `Instant`.
+`from_ymd_opt` mengembalikan `Option` karena tanggal seperti 2025-02-30 tidak valid. Kalau datanya dari input pengguna, tangani `None`/`Err` dengan benar dan jangan langsung `unwrap()`. Satu lagi, jangan pakai `SystemTime` untuk mengukur lama proses karena jam sistem bisa berubah (sinkronisasi NTP atau diubah manual). Pakai `Instant`.
 </Aside>
 
 ## Ringkasan
 
-- `Duration` = rentang waktu; `Instant` = stopwatch monotonic; `SystemTime` = jam sistem untuk timestamp.
+- `Duration` menyimpan rentang waktu, `Instant` jadi stopwatch monotonic, dan `SystemTime` membaca jam sistem untuk timestamp.
 - Untuk kalender, pasang `chrono` lewat `cargo add chrono`.
 - `Local::now()` untuk waktu sekarang, `format("%d/%m/%Y")` untuk menampilkannya.
 - `NaiveDate::parse_from_str` mengubah teks jadi tanggal dan mengembalikan `Result`.

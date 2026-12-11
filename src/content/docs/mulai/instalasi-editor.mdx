@@ -11,7 +11,7 @@ Cara resmi memasang Rust adalah lewat **rustup**, installer sekaligus pengelola 
 
 ## Instalasi di Windows
 
-Rust di Windows butuh linker dari **Microsoft C++ Build Tools**. Pasang dulu Visual Studio Build Tools dan centang workload *Desktop development with C++*.
+Di Windows, Rust butuh linker dari Microsoft C++ Build Tools. Pasang dulu Visual Studio Build Tools dan centang workload *Desktop development with C++*.
 
 Setelah itu, unduh `rustup-init.exe` dari [rustup.rs](https://rustup.rs) lalu jalankan dan pilih opsi default. Kalau kamu memakai winget, bisa juga lewat terminal:
 
@@ -41,7 +41,7 @@ Di macOS, pastikan Xcode Command Line Tools terpasang (`xcode-select --install`)
 
 ## Cek instalasi
 
-Jalankan perintah berikut. Kalau masing-masing menampilkan nomor versi, berarti Rust siap dipakai.
+Jalankan tiga perintah ini. Kalau semuanya menampilkan nomor versi, Rust sudah siap dipakai.
 
 ```bash
 rustc --version
@@ -75,20 +75,20 @@ rustup self uninstall    # hapus Rust beserta rustup
 
 ## Editor: VS Code + rust-analyzer
 
-Kamu bebas memakai editor apa pun, tapi kombinasi paling populer adalah **Visual Studio Code** dengan extension **rust-analyzer** (ID: `rust-lang.rust-analyzer`). Buka tab Extensions di VS Code, cari "rust-analyzer", lalu klik Install.
+Editor apa pun bisa dipakai. Yang paling populer adalah Visual Studio Code dengan extension rust-analyzer (ID: `rust-lang.rust-analyzer`). Buka tab Extensions di VS Code, cari "rust-analyzer", lalu klik Install.
 
-rust-analyzer memberi kamu:
+Fitur yang kamu dapat dari rust-analyzer:
 
 - Autocomplete dan *go to definition*.
 - Error dan warning langsung muncul saat mengetik, tanpa perlu compile manual.
 - *Inlay hints*: tipe data yang ditebak compiler ditampilkan samar di samping variabel.
-- Tombol **Run** dan **Debug** di atas `fn main`.
+- Tombol Run dan Debug di atas `fn main`.
 - Format otomatis memakai `rustfmt` (aktifkan *Format On Save* di pengaturan VS Code).
 
-Untuk debugging dengan breakpoint, tambahkan extension **CodeLLDB** (Linux/macOS) atau **C/C++** dari Microsoft (Windows).
+Kalau mau debugging dengan breakpoint, tambahkan extension CodeLLDB (Linux/macOS) atau C/C++ dari Microsoft (Windows).
 
 <Aside>
-Alternatif lain: **RustRover** dari JetBrains, **Zed**, atau Neovim/Helix yang juga bisa memakai rust-analyzer lewat LSP.
+Selain VS Code, kamu bisa pakai RustRover dari JetBrains, Zed, atau Neovim/Helix yang juga bisa memakai rust-analyzer lewat LSP.
 </Aside>
 
 ## Uji coba pertama
@@ -110,7 +110,7 @@ Penjelasan lengkap soal `fn main`, `println!`, dan Cargo ada di bab berikutnya.
 
 ## Ringkasan
 
-- Pasang Rust lewat rustup; di Windows siapkan C++ Build Tools, di macOS/Linux cukup skrip `curl`.
+- Pasang Rust lewat rustup. Di Windows siapkan dulu C++ Build Tools, di macOS/Linux cukup jalankan skrip `curl`.
 - Cek dengan `rustc --version` dan `cargo --version`.
 - Perbarui dengan `rustup update`, hapus dengan `rustup self uninstall`.
 - Pakai VS Code + rust-analyzer untuk autocomplete, error real-time, dan tombol Run/Debug.

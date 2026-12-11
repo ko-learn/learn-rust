@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Generics membuat kamu bisa menulis satu fungsi atau struct untuk banyak tipe, alih-alih menyalin kode yang sama untuk `i32`, `f64`, `char`, dan seterusnya. Kamu sebenarnya sudah memakainya: `Vec<T>`, `Option<T>`, dan `Result<T, E>` semuanya generic.
+Dengan generics, kamu cukup menulis satu fungsi atau struct untuk banyak tipe, tanpa menyalin kode yang sama untuk `i32`, `f64`, `char`, dan seterusnya. Sebenarnya kamu sudah sering memakainya, karena `Vec<T>`, `Option<T>`, dan `Result<T, E>` semuanya generic.
 
 ## Fungsi generic
 
-Parameter tipe ditulis di dalam `<...>` setelah nama fungsi. Biasanya diberi trait bound supaya compiler tahu operasi apa yang boleh dilakukan pada `T`.
+Parameter tipe ditulis di dalam `<...>` setelah nama fungsi. Biasanya kamu juga memberi trait bound supaya compiler tahu operasi apa saja yang boleh dilakukan pada `T`.
 
 ```rust
 fn terbesar<T: PartialOrd + Copy>(data: &[T]) -> T {
@@ -41,7 +41,7 @@ Nilai tertinggi: 92
 Huruf terbesar: x
 ```
 
-`PartialOrd` dibutuhkan untuk `>`, sedangkan `Copy` dibutuhkan karena kita menyalin nilai keluar dari slice. Tanpa bound, compiler menolak:
+`PartialOrd` dibutuhkan untuk `>`. `Copy` dibutuhkan karena nilainya disalin keluar dari slice. Kalau bound-nya dihapus, compiler menolak:
 
 ```rust title="error"
 fn terbesar<T>(data: &[T]) -> &T {
@@ -65,7 +65,7 @@ error[E0369]: binary operation `>` cannot be applied to type `&T`
 
 ## Struct generic
 
-Struct bisa punya satu atau lebih parameter tipe. Tiap parameter boleh diisi tipe yang berbeda.
+Struct boleh punya satu parameter tipe atau lebih, dan tiap parameter boleh diisi tipe yang berbeda.
 
 ```rust
 struct Catatan<T> {
@@ -144,7 +144,7 @@ Bacaan sensor: normal
 
 ## Enum generic
 
-`Option<T>` dan `Result<T, E>` hanyalah enum generic biasa. Kamu bisa membuat versimu sendiri dengan cara yang sama.
+`Option<T>` dan `Result<T, E>` sebenarnya enum generic biasa, dan kamu bisa membuat enum sejenis dengan cara yang sama.
 
 ```rust
 enum Prakiraan<T> {
@@ -194,13 +194,13 @@ fn main() {
 ```
 
 <Aside>
-Generics di Rust tidak memperlambat program. Saat compile, Rust membuat salinan kode khusus untuk setiap tipe yang benar-benar dipakai (monomorphization), jadi `terbesar::<i32>` dan `terbesar::<f64>` menjadi dua fungsi terpisah yang sama cepatnya dengan kalau kamu menulisnya manual.
+Generics di Rust tidak memperlambat program. Saat compile, Rust membuat salinan kode untuk setiap tipe yang benar-benar dipakai (monomorphization). Hasilnya, `terbesar::<i32>` dan `terbesar::<f64>` jadi dua fungsi terpisah, sama cepatnya dengan kalau kamu menulis keduanya sendiri.
 </Aside>
 
 ## Ringkasan
 
 - Parameter tipe ditulis di `<T>` dan bisa dipakai di fungsi, struct, enum, dan `impl`.
 - Trait bound (`T: PartialOrd + Copy`) menentukan operasi apa yang boleh dilakukan pada `T`.
-- `impl<T>` untuk semua tipe, `impl Tipe<f64>` untuk tipe tertentu saja.
+- `impl<T>` berlaku untuk semua tipe, sedangkan `impl Tipe<f64>` hanya untuk tipe tertentu.
 - Pakai anotasi atau turbofish `::<T>` kalau compiler tidak bisa menebak tipenya.
-- Generics diselesaikan saat compile (monomorphization), jadi tanpa biaya runtime.
+- Generics diselesaikan saat compile (monomorphization), jadi tidak ada biaya runtime.
