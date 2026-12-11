@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Function membungkus beberapa langkah di bawah satu nama supaya bisa dipanggil berulang kali. Sebenarnya kamu sudah pakai satu sejak awal, yaitu `main`, titik masuk setiap program Rust.
+Function membungkus beberapa langkah di bawah satu nama biar bisa dipanggil berulang kali. Sebenarnya dari awal kamu udah pakai satu function, namanya `main`, titik masuk tiap program Rust.
 
 ## Mendefinisikan dan memanggil
 
-Function dibuat dengan `fn`, dan namanya ditulis dalam `snake_case`. Setiap parameter wajib diberi tipe. Urutan definisi bebas, jadi function boleh ditulis di bawah pemanggilnya.
+Function dibikin pakai `fn`, dan namanya ditulis dalam `snake_case`. Tiap parameter wajib diberi tipe. Urutan definisinya bebas, jadi function boleh aja ditulis di bawah pemanggilnya.
 
 ```rust
 fn main() {
@@ -29,11 +29,11 @@ Halo Rina, silakan duduk di meja 2.
 Halo Dodi, silakan duduk di meja 1.
 ```
 
-Rust tidak punya parameter default maupun overloading (dua function dengan nama sama). Kalau butuh variasi, bikin saja function dengan nama lain.
+Rust nggak punya parameter default, dan juga nggak punya overloading (dua function dengan nama sama). Kalau butuh variasi, bikin aja function dengan nama lain.
 
 ## Nilai balik
 
-Tipe nilai balik ditulis setelah `->`. Badan function adalah block expression, jadi expression terakhir yang tidak diberi titik koma otomatis jadi nilai yang dikembalikan.
+Tipe nilai balik ditulis sesudah `->`. Badan function itu block expression, jadi expression terakhir yang nggak diberi titik koma otomatis jadi nilai yang dikembalikan.
 
 ```rust
 fn luas_kamar(panjang: f64, lebar: f64) -> f64 {
@@ -56,11 +56,11 @@ Luas kamar: 14 m2
 Harga jaket: 200000
 ```
 
-Function tanpa `->` sebenarnya mengembalikan `()`, contohnya `sapa_pelanggan` di atas.
+Function tanpa `->` sebenarnya tetap mengembalikan `()`. Contohnya `sapa_pelanggan` di atas.
 
 ### Jebakan titik koma
 
-Seperti di blok biasa, titik koma di baris terakhir membuat nilai baliknya jadi `()`.
+Sama kayak di blok biasa, titik koma di baris terakhir bikin nilai baliknya jadi `()`.
 
 ```rust title="error"
 fn kuadrat(x: i32) -> i32 {
@@ -80,7 +80,7 @@ Di pesan lengkapnya, compiler bilang function ini "implicitly returns `()`" dan 
 
 ## return lebih awal
 
-Keyword `return` menghentikan function saat itu juga. Biasanya `return` dipakai untuk menangani kasus khusus di awal (guard), sedangkan jalur normal tetap memakai expression di akhir.
+Keyword `return` menghentikan function saat itu juga. Biasanya `return` dipakai buat menangani kasus khusus di awal (guard). Jalur normalnya tetap pakai expression di akhir.
 
 ```rust
 fn huruf_mutu(nilai: u32) -> char {
@@ -114,7 +114,7 @@ fn main() {
 
 ## Mengembalikan beberapa nilai
 
-Function cuma punya satu nilai balik, tapi nilai itu boleh berupa tuple, dan pemanggil tinggal membongkarnya dengan destructuring. Parameter `&[i32]` di bawah adalah slice, jadi function ini bisa menerima array berukuran berapa pun.
+Function cuma punya satu nilai balik, tapi nilai itu boleh berupa tuple. Pemanggilnya tinggal membongkar tuple itu lewat destructuring. Parameter `&[i32]` di bawah itu slice, jadi function ini bisa menerima array ukuran berapa pun.
 
 ```rust
 fn statistik(nilai: &[i32]) -> (i32, i32, f64) {
@@ -144,15 +144,15 @@ fn main() {
 Terendah 60, tertinggi 95, rata-rata 79.2
 ```
 
-`for &n in nilai` langsung mengambil angka dari setiap elemen slice, jadi `n` bertipe `i32` biasa.
+`for &n in nilai` langsung mengambil angka dari tiap elemen slice, jadi `n` bertipe `i32` biasa.
 
 <Aside type="caution">
-`nilai[0]` akan panic kalau slice-nya kosong. Di kode sungguhan, cek dulu dengan `nilai.is_empty()` atau kembalikan `Option` (ada bab sendiri untuk ini).
+`nilai[0]` bakal panic kalau slice-nya kosong. Di kode sungguhan, cek dulu pakai `nilai.is_empty()`, atau kembalikan `Option` (nanti ada bab sendiri buat ini).
 </Aside>
 
 ## Ringkasan
 
 - Bentuknya `fn nama(param: Tipe) -> TipeBalik { ... }`, dan tipe parameter wajib ditulis.
 - Expression terakhir tanpa `;` jadi nilai balik. Function tanpa `->` mengembalikan `()`.
-- `return` dipakai untuk keluar lebih awal, biasanya sebagai guard di awal function.
-- Pakai tuple untuk mengembalikan beberapa nilai, dan slice `&[T]` supaya parameter bisa menerima array ukuran apa pun.
+- `return` dipakai buat keluar lebih awal, biasanya sebagai guard di awal function.
+- Pakai tuple buat mengembalikan beberapa nilai, dan slice `&[T]` biar parameter bisa menerima array ukuran apa pun.

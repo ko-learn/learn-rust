@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Rust memakai static typing, jadi tipe setiap nilai harus sudah jelas saat compile. Di bab ini kamu kenalan dengan tipe scalar (satu nilai tunggal) yang paling sering dipakai, ditambah string literal, type alias, dan cara mengonversi tipe.
+Rust pakai static typing, jadi tipe tiap nilai harus udah jelas saat compile. Di bab ini kamu kenalan sama tipe scalar (satu nilai tunggal) yang paling sering dipakai, plus string literal, type alias, dan cara mengonversi tipe.
 
 ## Integer
 
-Integer terbagi dua. Yang bertanda (`i8`, `i16`, `i32`, `i64`, `i128`) bisa negatif, sedangkan yang tak bertanda (`u8` sampai `u128`) hanya nol ke atas. Angka di belakangnya adalah jumlah bit. Ada juga `isize`/`usize` yang ukurannya mengikuti arsitektur CPU dan dipakai untuk index serta panjang koleksi. Kalau tidak ditulis, default-nya `i32`.
+Integer terbagi dua. Yang bertanda (`i8`, `i16`, `i32`, `i64`, `i128`) bisa negatif. Yang tak bertanda (`u8` sampai `u128`) cuma nol ke atas. Angka di belakangnya itu jumlah bit. Ada juga `isize`/`usize` yang ukurannya mengikuti arsitektur CPU dan dipakai buat index dan panjang koleksi. Kalau tipenya nggak ditulis, default-nya `i32`.
 
 ```rust
 fn main() {
@@ -38,17 +38,17 @@ i8: -128 s/d 127
 u16: 0 s/d 65535
 ```
 
-Underscore di `8_100_000_000` hanya pemisah agar mudah dibaca. Tipe juga bisa ditempel langsung di literal sebagai suffix, misalnya `255u8` atau `3_i64`.
+Underscore di `8_100_000_000` cuma pemisah biar gampang dibaca. Tipe juga bisa ditempel langsung di literal sebagai suffix, misalnya `255u8` atau `3_i64`.
 
 <Aside type="caution">
-Melebihi batas tipe (overflow), misalnya `u8` bernilai 255 lalu ditambah 1, akan membuat program panic di mode debug. Di mode release, nilainya diam-diam berputar kembali ke 0. Jadi pilih tipe yang cukup besar untuk datamu.
+Kalau nilai melewati batas tipenya (overflow), misalnya `u8` bernilai 255 lalu ditambah 1, program bakal panic di mode debug. Di mode release, nilainya diam-diam berputar balik ke 0. Jadi pilih tipe yang cukup besar buat datamu.
 </Aside>
 
 ## Float, bool, dan char
 
 - Float ada dua, `f32` dan `f64`. Default-nya `f64` karena presisinya lebih tinggi, dan di CPU modern kecepatannya hampir sama.
 - bool cuma punya dua nilai, `true` atau `false`.
-- char berisi satu karakter Unicode dalam tanda kutip tunggal. Ukurannya 4 byte, jadi huruf non-Latin dan emoji pun muat.
+- char isinya satu karakter Unicode dalam tanda kutip tunggal. Ukurannya 4 byte, jadi huruf non-Latin dan emoji juga muat.
 
 ```rust
 fn main() {
@@ -76,7 +76,7 @@ Rata-rata: 28.75
 
 ## String literal (`&str`)
 
-Teks dalam tanda kutip ganda bertipe `&str`. Isinya tersimpan langsung di dalam program dan tidak bisa diubah. Escape seperti `\n` dan `\"` berlaku. Kalau teksnya banyak mengandung backslash atau kutip, pakai raw string `r"..."` atau `r#"..."#`.
+Teks dalam tanda kutip ganda bertipe `&str`. Isinya tersimpan langsung di dalam program dan nggak bisa diubah. Escape kayak `\n` dan `\"` berlaku. Kalau teksnya banyak backslash atau kutip, pakai raw string `r"..."` atau `r#"..."#`.
 
 ```rust
 fn main() {
@@ -100,11 +100,11 @@ C:\data\laporan.txt
 Byte: 5, karakter: 4
 ```
 
-String di Rust disimpan sebagai UTF-8, makanya `len()` menghitung byte dan hasilnya bisa beda dengan jumlah huruf. Di contoh tadi, `é` memakan 2 byte. String yang bisa bertambah panjang (`String`) dibahas di bab tersendiri.
+String di Rust disimpan sebagai UTF-8. Makanya `len()` menghitung byte, dan hasilnya bisa beda dengan jumlah huruf. Di contoh tadi, `é` makan 2 byte. String yang bisa bertambah panjang (`String`) dibahas di bab tersendiri.
 
 ## Type alias
 
-`type` memberi nama lain untuk tipe yang sudah ada. Di contoh ini, `Rupiah` tetap `u64` biasa. Alias cuma label supaya kode lebih mudah dibaca.
+`type` memberi nama lain buat tipe yang udah ada. Di contoh ini, `Rupiah` tetap `u64` biasa. Alias cuma label biar kode lebih gampang dibaca.
 
 ```rust
 type Rupiah = u64;
@@ -124,7 +124,7 @@ Total: Rp30000
 
 ## Casting dengan `as`
 
-Rust tidak pernah mengonversi tipe angka secara otomatis, jadi kamu harus melakukannya sendiri dengan `as`. Hati-hati, `as` tidak pernah gagal, tapi hasilnya bisa terpotong:
+Rust nggak pernah mengonversi tipe angka secara otomatis, jadi kamu harus mengonversinya sendiri pakai `as`. Hati-hati, `as` nggak pernah gagal, tapi hasilnya bisa terpotong:
 
 ```rust
 fn main() {
@@ -147,11 +147,11 @@ B
 1
 ```
 
-Float ke integer dibulatkan ke arah nol dan "mentok" di batas tipe tujuan. Integer ke integer yang lebih kecil membuang bit atas, jadi 300 berubah menjadi 44 (300 - 256).
+Float ke integer dibulatkan ke arah nol dan "mentok" di batas tipe tujuan. Integer ke integer yang lebih kecil membuang bit atasnya, jadi 300 berubah jadi 44 (300 - 256).
 
 ## Ringkasan
 
 - Integer bertanda ada `i8` sampai `i128`, yang tak bertanda `u8` sampai `u128`, plus `isize`/`usize`. Default-nya `i32`.
-- Float default-nya `f64`. `char` adalah satu karakter Unicode 4 byte, dan `bool` hanya `true`/`false`.
+- Float default-nya `f64`. `char` itu satu karakter Unicode 4 byte, dan `bool` cuma `true`/`false`.
 - String literal bertipe `&str`, disimpan sebagai UTF-8, dan `len()` menghitung byte.
-- `type` hanya membuat alias. `as` mengonversi tipe secara eksplisit dan bisa memotong nilai.
+- `type` cuma bikin alias. Konversi tipe harus kamu tulis sendiri pakai `as`, dan hasilnya bisa memotong nilai.

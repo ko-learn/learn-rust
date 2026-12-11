@@ -1,17 +1,17 @@
 ---
 title: String vs &str
-description: Perbedaan String dan &str, konsep slice, konversi, dan method String yang sering dipakai.
+description: Beda String dan &str, konsep slice, cara konversi, dan method String yang sering dipakai.
 sidebar:
   order: 4
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Rust punya dua tipe teks utama: `String` yang memiliki datanya, dan `&str` yang hanya meminjam. Dua-duanya berangkat dari konsep slice, jadi kita mulai dari situ.
+Rust punya dua tipe teks utama: `String` yang punya datanya sendiri, dan `&str` yang cuma meminjam. Dua-duanya berangkat dari konsep slice, jadi kita mulai dari situ.
 
 ## Slice
 
-**Slice** itu reference ke sebagian elemen yang berurutan di memori. Bentuknya `&data[awal..akhir]`, dengan `akhir` tidak ikut. Slice tidak menyalin data. Isinya cuma pointer ke elemen pertama dan panjangnya.
+**Slice** itu reference ke sebagian elemen yang berurutan di memori. Bentuknya `&data[awal..akhir]`, dan `akhir` sendiri nggak ikut. Slice nggak menyalin data. Isinya cuma pointer ke elemen pertama plus panjangnya.
 
 ```rust
 fn rata_rata(nilai: &[u32]) -> f64 {
@@ -37,17 +37,17 @@ rata-rata slice: 81.67
 dua pertama: [78, 92], sisanya: [65, 88, 70]
 ```
 
-Fungsi yang menerima `&[u32]` bisa dipanggil dengan `&Vec<u32>`, array, atau slice lain. Parameter `&Vec<u32>` cuma bisa menerima yang pertama.
+Fungsi yang menerima `&[u32]` bisa dipanggil pakai `&Vec<u32>`, array, atau slice lain. Kalau parameternya `&Vec<u32>`, yang bisa masuk cuma yang pertama.
 
 ## `&str` dan `String`
 
-`&str` (string slice) adalah slice ke teks UTF-8. String literal seperti `"halo"` bertipe `&'static str`. Teksnya tertanam di binary dan tidak bisa diubah. Sementara itu `String` menyimpan teksnya di heap, punya ownership atas teks itu, dan bisa bertambah panjang.
+`&str` (string slice) itu slice ke teks UTF-8. String literal kayak `"halo"` bertipe `&'static str`. Teksnya tertanam di binary dan nggak bisa diubah. Lain cerita sama `String`. Teksnya disimpan di heap, dia punya ownership atas teks itu, dan panjangnya bisa bertambah.
 
 | | `&str` | `String` |
 |---|---|---|
-| Ownership | meminjam | memiliki |
-| Lokasi teks | di mana saja (binary, heap, stack) | heap |
-| Bisa diubah | tidak | ya (kalau `mut`) |
+| Ownership | meminjam | punya sendiri |
+| Lokasi teks | di mana aja (binary, heap, stack) | heap |
+| Bisa diubah | nggak | bisa (kalau `mut`) |
 | Ukuran di stack | 16 byte (pointer + len) | 24 byte (pointer + len + capacity) |
 
 ```rust
@@ -98,7 +98,7 @@ fn main() {
 > air mineral
 ```
 
-Baris `cetak(&c)` jalan karena **deref coercion**, yang otomatis mengonversi `&String` ke `&str`. Jadi parameter fungsi yang hanya membaca teks sebaiknya bertipe `&str`, bukan `&String`, supaya bisa menerima keduanya.
+Baris `cetak(&c)` bisa jalan berkat **deref coercion**, yang otomatis mengonversi `&String` ke `&str`. Jadi kalau fungsinya cuma baca teks, kasih parameter bertipe `&str` aja (jangan `&String`), biar dua-duanya bisa masuk.
 
 ## Method `String` yang sering dipakai
 
@@ -138,11 +138,11 @@ kapital: NASI GORENG, ES JERUK
 mie ayam x2 & teh manis
 ```
 
-Operator `+` mengambil ownership `String` di sisi kiri dan meminjam `&str` di sisi kanan. Akibatnya `pesanan` tidak bisa dipakai lagi setelah baris itu. Kalau bagian yang mau digabung banyak, `format!` biasanya lebih enak dibaca.
+Operator `+` mengambil ownership `String` di sebelah kiri dan meminjam `&str` di sebelah kanan. Makanya `pesanan` udah nggak bisa dipakai lagi setelah baris itu. Kalau yang mau digabung banyak, `format!` biasanya lebih enak dibaca.
 
 ## Byte bukan karakter
 
-`len()` menghitung byte, bukan karakter. Huruf di luar ASCII bisa memakan 2 sampai 4 byte, jadi pakai `.chars()` untuk menghitung atau mengambil karakter.
+`len()` menghitung byte, bukan karakter. Huruf di luar ASCII bisa makan 2 sampai 4 byte, jadi pakai `.chars()` buat menghitung atau mengambil karakter.
 
 ```rust
 fn main() {
@@ -160,13 +160,13 @@ tiga huruf pertama: Caf
 ```
 
 <Aside type="caution">
-Slicing teks seperti `&kota[0..4]` memakai indeks byte. Kalau batasnya jatuh di tengah karakter multi-byte (misalnya di tengah `é`), program panic saat runtime. Pakai `.chars()` atau `char_indices()` kalau teksnya mungkin berisi karakter non-ASCII.
+Slicing teks kayak `&kota[0..4]` pakai indeks byte. Kalau batasnya jatuh di tengah karakter multi-byte (misalnya di tengah `é`), program bakal panic saat runtime. Pakai `.chars()` atau `char_indices()` kalau teksnya mungkin berisi karakter non-ASCII.
 </Aside>
 
 ## Ringkasan
 
 - Slice (`&[T]`, `&str`) meminjam sebagian data berurutan tanpa menyalin.
-- `String` memiliki teks di heap dan bisa diubah, sedangkan `&str` hanya meminjam teks.
-- `String::from`, `.to_string()`, dan `.to_owned()` membuat `String`. Untuk mendapat `&str`, pakai `&s` atau `.as_str()`.
-- Pakai `&str` untuk parameter yang hanya membaca teks.
+- `String` punya teksnya sendiri di heap dan bisa diubah. `&str` cuma meminjam teks.
+- `String::from`, `.to_string()`, dan `.to_owned()` bikin `String`. Buat dapat `&str`, pakai `&s` atau `.as_str()`.
+- Pakai `&str` buat parameter yang cuma baca teks.
 - `len()` dan indeks slice dihitung dalam byte, bukan karakter.

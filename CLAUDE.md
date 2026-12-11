@@ -9,6 +9,7 @@ Situs belajar dasar Rust berbahasa Indonesia (Astro + Starlight), untuk portofol
 - Cakupan topik mengikuti kurikulum Rust dasar yang umum, tetapi setiap penjelasan, skenario, dan contoh kode ditulis sendiri. Situs lain boleh dipakai sebagai referensi cakupan saja. Kalimat dan kode tetap harus buatan sendiri.
 - Situs ini tidak mencantumkan sumber, kredit, atau link ke tutorial Rust lain. Ini keputusan pemilik proyek. Kalau sebuah materi hanya bisa ditulis dengan menyadur, tanyakan dulu ke pemilik proyek.
 - Gaya bahasanya santai dan memakai sapaan "kamu". Istilah teknis tetap dalam bahasa Inggris. Isinya ringkas: satu bab sekitar 300–600 kata, belum termasuk kode.
+- Santainya di tingkat tengah, seperti blog teknis yang ramah. Kata ringan boleh dipakai (nggak, udah, aja, cuma, pakai, bikin, kayak, biar, buat). Kata kerja tetap bentuk baku (meminjam, menyalin, dibebaskan), bukan bentuk ng-/ny- atau akhiran -in (minjem, nyalin, dibebasin). Hindari partikel sih/deh/dong/tuh/lho.
 
 ## Bab
 

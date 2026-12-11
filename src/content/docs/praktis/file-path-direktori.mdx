@@ -1,19 +1,19 @@
 ---
 title: File, Path & Direktori
-description: Membaca dan menulis file, mengolah path, serta membuat, membaca, dan menghapus direktori dengan std::fs.
+description: Membaca dan menulis file, mengolah path, plus membuat, membaca, dan menghapus direktori pakai std::fs.
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Program sungguhan hampir selalu berurusan dengan filesystem, entah untuk membaca konfigurasi atau menulis log. Di Rust, alatnya ada di modul `std::fs` dan `std::path`. Setiap operasinya mengembalikan `Result`, jadi materi error handling langsung terpakai di sini.
+Program beneran hampir selalu berurusan dengan filesystem, entah buat membaca konfigurasi atau menulis log. Di Rust, alatnya ada di modul `std::fs` dan `std::path`. Tiap operasinya mengembalikan `Result`, jadi materi error handling langsung terpakai di sini.
 
-Contoh di bab ini memakai path relatif, jadi file dibuat di folder tempat program dijalankan. Setiap contoh juga menghapus file buatannya sendiri di akhir.
+Contoh di bab ini pakai path relatif, jadi file dibikin di folder tempat program dijalankan. Tiap contoh juga menghapus file buatannya sendiri di akhir.
 
 ## Tulis dan baca sekaligus
 
-`fs::write` membuat file (atau menimpa isinya kalau file sudah ada). `fs::read_to_string` membaca seluruh isi file jadi `String`. Karena `main` mengembalikan `std::io::Result<()>`, kamu bisa memakai `?` di setiap langkah.
+`fs::write` bikin file (atau menimpa isinya kalau file-nya udah ada). `fs::read_to_string` membaca seluruh isi file jadi `String`. Karena `main` mengembalikan `std::io::Result<()>`, kamu bisa pakai `?` di tiap langkah.
 
 ```rust
 use std::fs;
@@ -38,11 +38,11 @@ fn main() -> std::io::Result<()> {
 3. Servis motor
 ```
 
-Kalau file yang dibaca tidak ada, `read_to_string` mengembalikan `Err` dengan `ErrorKind::NotFound`, dan `?` akan meneruskannya keluar dari `main`.
+Kalau file yang dibaca nggak ada, `read_to_string` mengembalikan `Err` dengan `ErrorKind::NotFound`, dan `?` bakal meneruskannya keluar dari `main`.
 
 ## Menambah isi dengan `OpenOptions`
 
-`fs::write` selalu menimpa. Kalau mau menambah baris di akhir file (misalnya log), buka file dengan `OpenOptions`. `create(true)` membuat file kalau belum ada, dan `append(true)` membuat tulisan baru masuk di ujung file. Setelah itu tulis dengan `writeln!` dari trait `Write`.
+`fs::write` selalu menimpa. Kalau mau menambah baris di akhir file (misalnya log), buka file pakai `OpenOptions`. `create(true)` bikin file kalau belum ada, dan `append(true)` bikin tulisan baru masuk di ujung file. Setelah itu tulis pakai `writeln!` dari trait `Write`.
 
 ```rust
 use std::fs::{self, OpenOptions};
@@ -77,7 +77,7 @@ fn main() -> std::io::Result<()> {
 
 ## `Path` dan `PathBuf`
 
-`Path` adalah path pinjaman (mirip `&str`), sedangkan `PathBuf` adalah versi yang dimiliki dan bisa diubah (mirip `String`). Keduanya paham pemisah folder, jadi kamu bisa mengambil nama file, ekstensi, atau folder induk tanpa memotong string sendiri.
+`Path` itu path pinjaman (mirip `&str`). `PathBuf` versi yang dimiliki dan bisa diubah (mirip `String`). Dua-duanya paham pemisah folder, jadi kamu bisa mengambil nama file, ekstensi, atau folder induk tanpa memotong string sendiri.
 
 ```rust
 use std::path::Path;
@@ -103,7 +103,7 @@ Relatif?  : true
 Ada?      : false
 ```
 
-Untuk menyusun path, pakai `join` (menghasilkan `PathBuf` baru) atau `push` (mengubah `PathBuf` yang sudah ada). `set_extension` mengganti ekstensi, dan `display()` dipakai waktu mencetak.
+Buat menyusun path, pakai `join` (menghasilkan `PathBuf` baru) atau `push` (mengubah `PathBuf` yang udah ada). `set_extension` mengganti ekstensi, dan `display()` dipakai waktu mencetak.
 
 ```rust title="main.rs"
 use std::path::PathBuf;
@@ -128,11 +128,11 @@ backup/2025/nilai_siswa.json
 aset/ikon.png
 ```
 
-Output di atas dari Linux/macOS. Di Windows pemisahnya `\`, misalnya `backup\2025\nilai_siswa.txt`. Karena itu path sebaiknya disusun dengan `join`. Kalau kamu menggabung string dengan `/`, pemisahnya tidak ikut menyesuaikan.
+Output di atas dari Linux/macOS. Di Windows pemisahnya `\`, misalnya `backup\2025\nilai_siswa.txt`. Karena itu path sebaiknya disusun pakai `join`. Kalau kamu menggabung string pakai `/`, pemisahnya nggak ikut menyesuaikan.
 
 ## Direktori: buat, isi, baca, hapus
 
-`fs::create_dir_all` membuat folder beserta semua induknya yang belum ada (seperti `mkdir -p`). `fs::read_dir` mengembalikan iterator berisi entri folder. Tiap entri berupa `Result`, jadi perlu `?` juga. Untuk menghapus, pakai `fs::remove_file` untuk file, `fs::remove_dir` untuk folder kosong, dan `fs::remove_dir_all` untuk folder beserta isinya.
+`fs::create_dir_all` bikin folder sekalian semua induknya yang belum ada (kayak `mkdir -p`). `fs::read_dir` mengembalikan iterator berisi entri folder. Tiap entri berupa `Result`, jadi perlu `?` juga. Buat menghapus, pakai `fs::remove_file` untuk file, `fs::remove_dir` untuk folder kosong, dan `fs::remove_dir_all` untuk folder beserta isinya.
 
 ```rust
 use std::fs;
@@ -174,16 +174,16 @@ roti.txt ada? false
 toko_demo ada? false
 ```
 
-Kalau kamu perlu membedakan file dan folder, misalnya saat menelusuri folder secara rekursif, pakai `is_file()` dan `is_dir()`.
+Kalau kamu perlu membedakan file dan folder, misalnya waktu menelusuri folder secara rekursif, pakai `is_file()` dan `is_dir()`.
 
 <Aside type="caution">
-`remove_dir_all` menghapus permanen tanpa lewat Recycle Bin/Trash, jadi cek dulu path-nya sebelum program dijalankan. Path relatif juga dihitung dari *current working directory*, yaitu folder tempat kamu menjalankan `cargo run`, bukan folder file `.rs`-nya.
+`remove_dir_all` menghapus permanen tanpa lewat Recycle Bin/Trash, jadi cek dulu path-nya sebelum program dijalankan. Path relatif juga dihitung dari *current working directory*, alias folder tempat kamu menjalankan `cargo run`, bukan folder file `.rs`-nya.
 </Aside>
 
 ## Ringkasan
 
-- `fs::write` membuat/menimpa file dan `fs::read_to_string` membaca isinya. Semuanya mengembalikan `Result`.
-- `OpenOptions::new().create(true).append(true)` dipakai untuk menambah isi di akhir file.
-- `Path` (pinjaman) dan `PathBuf` (dimiliki) dipakai untuk mengolah path. Susun path dengan `join`/`push`, jangan dengan string.
-- `create_dir_all`, `read_dir`, `remove_file`, `remove_dir_all`, dan `exists()` dipakai untuk mengelola direktori.
-- Urutan `read_dir` tidak dijamin, jadi urutkan sendiri kalau perlu.
+- `fs::write` bikin/menimpa file dan `fs::read_to_string` membaca isinya. Semuanya mengembalikan `Result`.
+- `OpenOptions::new().create(true).append(true)` dipakai buat menambah isi di akhir file.
+- `Path` (pinjaman) dan `PathBuf` (dimiliki) dipakai buat mengolah path. Susun path pakai `join`/`push`, jangan pakai string.
+- `create_dir_all`, `read_dir`, `remove_file`, `remove_dir_all`, dan `exists()` dipakai buat mengelola direktori.
+- Urutan `read_dir` nggak dijamin, jadi urutkan sendiri kalau perlu.
