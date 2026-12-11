@@ -21,11 +21,11 @@ fn rata_rata(nilai: &[u32]) -> f64 {
 
 fn main() {
     let nilai_siswa = vec![78, 92, 65, 88, 70];
-    let tiga_teratas = &nilai_siswa[1..4];
+    let tiga_tengah = &nilai_siswa[1..4];
 
-    println!("slice: {tiga_teratas:?}");
+    println!("slice: {tiga_tengah:?}");
     println!("rata-rata semua: {}", rata_rata(&nilai_siswa));
-    println!("rata-rata slice: {:.2}", rata_rata(tiga_teratas));
+    println!("rata-rata slice: {:.2}", rata_rata(tiga_tengah));
     println!("dua pertama: {:?}, sisanya: {:?}", &nilai_siswa[..2], &nilai_siswa[2..]);
 }
 ```
@@ -37,7 +37,7 @@ rata-rata slice: 81.67
 dua pertama: [78, 92], sisanya: [65, 88, 70]
 ```
 
-Range `1..4` mengambil indeks 1, 2, dan 3, jadi nilai 70 di indeks 4 nggak ikut. Parameter `rata_rata` juga patut diperhatikan. Karena tipenya `&[u32]`, fungsi itu bisa menerima `&Vec<u32>`, array, maupun slice lain. Seandainya parameternya `&Vec<u32>`, slice `tiga_teratas` nggak bakal bisa masuk.
+Range `1..4` mengambil indeks 1, 2, dan 3, jadi nilai 70 di indeks 4 nggak ikut. Parameter `rata_rata` juga patut diperhatikan. Karena tipenya `&[u32]`, fungsi itu bisa menerima `&Vec<u32>`, array, maupun slice lain. Seandainya parameternya `&Vec<u32>`, slice `tiga_tengah` nggak bakal bisa masuk.
 
 ## `&str` dan `String`
 
