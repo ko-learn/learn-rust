@@ -7,14 +7,14 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Attribute adalah metadata yang ditempel ke kode dengan sintaks `#[...]`. Dengan attribute, kamu bisa menyuruh compiler membuatkan kode otomatis, mematikan warning tertentu, menandai test, atau memperingatkan pemakai bahwa sebuah fungsi sudah usang.
+Attribute itu metadata yang ditempel ke kode pakai sintaks `#[...]`. Lewat attribute, kamu bisa menyuruh compiler bikin kode otomatis, mematikan warning tertentu, menandai test, atau memperingatkan pemakai kalau sebuah fungsi udah usang.
 
 ## Outer dan inner attribute
 
 Attribute punya dua bentuk:
 
-- Outer attribute `#[...]` berlaku untuk item tepat di bawahnya (fungsi, struct, module, bahkan statement `let`).
-- Inner attribute `#![...]` berlaku untuk item yang membungkusnya. Kalau ditulis di baris paling atas `main.rs` atau `lib.rs`, attribute itu berlaku untuk seluruh crate.
+- Outer attribute `#[...]` berlaku buat item tepat di bawahnya (fungsi, struct, module, bahkan statement `let`).
+- Inner attribute `#![...]` berlaku buat item yang membungkusnya. Kalau ditulis di baris paling atas `main.rs` atau `lib.rs`, attribute itu berlaku buat seluruh crate.
 
 ```rust
 #![allow(dead_code)]
@@ -37,11 +37,11 @@ fn main() {
 Enum dan fungsi yang belum dipakai tidak memicu warning
 ```
 
-Kalau baris `#![allow(dead_code)]` dihapus, compiler akan memberi warning karena `Musim` dan `ramalan_besok` tidak pernah dipakai.
+Coba hapus baris `#![allow(dead_code)]`. Compiler bakal memberi warning karena `Musim` dan `ramalan_besok` nggak pernah dipakai.
 
 ## `#[derive]`
 
-`derive` menyuruh compiler mengimplementasikan trait tertentu secara otomatis. Yang paling sering kamu temui adalah `Debug` (supaya bisa dicetak dengan `{:?}`), `Clone` (supaya bisa diduplikasi dengan `.clone()`), dan `PartialEq` (supaya bisa dibandingkan dengan `==`).
+`derive` menyuruh compiler mengimplementasikan trait tertentu secara otomatis. Yang paling sering kamu temui: `Debug` (biar bisa dicetak pakai `{:?}`), `Clone` (biar bisa diduplikasi pakai `.clone()`), dan `PartialEq` (biar bisa dibandingkan pakai `==`).
 
 ```rust
 #[derive(Debug, Clone, PartialEq)]
@@ -64,11 +64,11 @@ Nilai { siswa: "Budi", skor: 88 }
 Sama persis? true
 ```
 
-Trait punya bab sendiri nanti. Untuk sekarang, cukup tahu bahwa `derive` menghemat banyak kode yang isinya itu-itu saja.
+Trait nanti punya bab sendiri. Buat sekarang, cukup tahu kalau `derive` menghemat banyak kode yang isinya itu-itu aja.
 
 ## `#[allow]`
 
-`allow` mematikan lint (warning) tertentu, khusus untuk item yang ditempelinya. Ini berguna kalau kamu sengaja menyimpan kode yang belum dipakai, misalnya waktu masih prototyping.
+`allow` mematikan lint (warning) tertentu, khusus buat item yang ditempelinya. Berguna kalau kamu sengaja menyimpan kode yang belum dipakai, misalnya waktu masih prototyping.
 
 ```rust
 #[allow(dead_code)]
@@ -88,11 +88,11 @@ fn main() {
 Kompilasi bersih tanpa warning
 ```
 
-Arah sebaliknya juga ada: `#[warn(...)]` menyalakan lint sebagai warning, dan `#[deny(...)]` menjadikannya error.
+Kebalikannya juga ada: `#[warn(...)]` menyalakan lint sebagai warning, dan `#[deny(...)]` menjadikannya error.
 
 ## `#[deprecated]`
 
-Punya fungsi lama yang mau diganti tapi belum bisa dihapus? Tandai dengan `deprecated`. Kode yang masih memanggilnya tetap jalan, tapi compiler memunculkan warning berisi catatanmu.
+Punya fungsi lama yang mau diganti tapi belum bisa dihapus? Tandai pakai `deprecated`. Kode yang masih memanggilnya tetap jalan, tapi compiler memunculkan warning berisi catatanmu.
 
 ```rust
 #[deprecated(since = "1.2.0", note = "pakai `rata_rata` saja")]
@@ -110,7 +110,7 @@ fn main() {
 }
 ```
 
-Saat di-compile, muncul warning seperti ini:
+Waktu di-compile, muncul warning kayak gini:
 
 ```text
 warning: use of deprecated function `rerata`: pakai `rata_rata` saja
@@ -120,7 +120,7 @@ warning: use of deprecated function `rerata`: pakai `rata_rata` saja
    |                               ^^^^^^
 ```
 
-Program tetap berjalan:
+Programnya tetap jalan:
 
 ```text
 Rata-rata: 82
@@ -128,7 +128,7 @@ Rata-rata: 82
 
 ## `#[cfg(test)]` dan `#[test]`
 
-`#[test]` menandai fungsi sebagai unit test. `#[cfg(test)]` termasuk *conditional compilation*: module `tests` cuma ikut di-compile saat kamu menjalankan `cargo test`, jadi tidak ikut masuk ke program hasil `cargo build`.
+`#[test]` menandai fungsi sebagai unit test. `#[cfg(test)]` termasuk *conditional compilation*: module `tests` cuma ikut di-compile waktu kamu menjalankan `cargo test`, jadi nggak masuk ke program hasil `cargo build`.
 
 ```rust
 fn lulus(skor: u8) -> bool {
@@ -155,7 +155,7 @@ mod tests {
 Skor 80 lulus? true
 ```
 
-`cargo test` akan menjalankan semua fungsi bertanda `#[test]`:
+`cargo test` bakal menjalankan semua fungsi yang bertanda `#[test]`:
 
 ```text
 running 1 test
@@ -164,16 +164,16 @@ test tests::batas_kelulusan ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ```
 
-`use super::*;` membawa semua item dari module induk (termasuk fungsi private `lulus`) ke dalam module test.
+`use super::*;` membawa semua item dari module induk (termasuk fungsi private `lulus`) ke module test.
 
 <Aside type="caution">
-Outer attribute cuma menempel ke satu item tepat di bawahnya. `#[allow(dead_code)]` di atas sebuah fungsi tidak berpengaruh ke fungsi berikutnya. Kalau mau berlaku untuk satu file atau crate, pakai bentuk inner `#![...]` di baris paling atas.
+Outer attribute cuma menempel ke satu item tepat di bawahnya. `#[allow(dead_code)]` di atas sebuah fungsi nggak berpengaruh ke fungsi berikutnya. Kalau mau berlaku buat satu file atau crate, pakai bentuk inner `#![...]` di baris paling atas.
 </Aside>
 
 ## Ringkasan
 
-- `#[...]` (outer) berlaku untuk item di bawahnya. `#![...]` (inner) berlaku untuk item yang membungkusnya, misalnya seluruh crate.
-- `#[derive(Debug, Clone, PartialEq)]` membuat implementasi trait otomatis.
+- `#[...]` (outer) berlaku buat item di bawahnya. `#![...]` (inner) berlaku buat item yang membungkusnya, misalnya seluruh crate.
+- `#[derive(Debug, Clone, PartialEq)]` bikin implementasi trait otomatis.
 - `#[allow(...)]` mematikan warning tertentu secara lokal.
-- `#[deprecated]` menandai API lama dan memunculkan warning saat dipakai.
+- `#[deprecated]` menandai API lama dan memunculkan warning waktu dipakai.
 - `#[cfg(test)]` dan `#[test]` memisahkan kode test dari program utama.

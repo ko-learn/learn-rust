@@ -1,19 +1,19 @@
 ---
 title: Pengenalan Rust
-description: Apa itu Rust, kenapa banyak dipakai, dan proyek apa saja yang cocok ditulis pakai Rust.
+description: Rust itu apa, kenapa banyak dipakai, dan proyek apa aja yang cocok ditulis pakai Rust.
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Rust adalah bahasa pemrograman sistem yang secepat C/C++, tapi keamanan memorinya sudah dicek sejak compile. Sebelum mulai menulis kode, kenali dulu apa yang membuat Rust beda, supaya aturan-aturannya nanti tidak terasa aneh.
+Rust itu bahasa pemrograman sistem yang secepat C/C++, tapi keamanan memorinya udah dicek sejak compile. Sebelum mulai menulis kode, kenalan dulu sama hal-hal yang bikin Rust beda, biar aturan-aturannya nanti nggak terasa aneh.
 
 ## Sekilas tentang Rust
 
-Rust awalnya proyek riset di Mozilla, lalu versi stabil 1.0 rilis tahun 2015. Sekarang pengembangannya dipegang Rust Foundation bersama komunitas open source. Rilis baru keluar tiap 6 minggu, dan kode lama tetap bisa di-compile berkat sistem **edition** (2015, 2018, 2021, 2024).
+Rust awalnya proyek riset di Mozilla, terus versi stabil 1.0-nya rilis tahun 2015. Sekarang pengembangannya dipegang Rust Foundation bersama komunitas open source. Rilis baru keluar tiap 6 minggu, dan kode lama tetap bisa di-compile berkat sistem **edition** (2015, 2018, 2021, 2024).
 
-Rust termasuk bahasa *compiled*. Kode kamu diterjemahkan jadi file executable native, jadi saat dijalankan tidak perlu interpreter atau virtual machine.
+Rust termasuk bahasa *compiled*. Kode kamu diterjemahkan jadi file executable native, jadi saat dijalankan nggak butuh interpreter atau virtual machine.
 
 ```rust
 fn main() {
@@ -32,9 +32,9 @@ Rata-rata nilai: 83.75
 
 ### Memory safety tanpa garbage collector
 
-Java, Go, dan Python membersihkan memori dengan *garbage collector* (GC) yang jalan di latar belakang. C dan C++ menyerahkan urusan itu ke programmer, makanya gampang muncul bug seperti *use-after-free* atau *double free*. Rust ambil jalan lain: compiler mengecek aturan ownership dan borrowing, lalu memori dibebaskan otomatis di titik yang sudah pasti, tanpa GC.
+Java, Go, dan Python membersihkan memori pakai *garbage collector* (GC) yang jalan di belakang layar. C dan C++ menyerahkan urusan itu ke programmer, makanya gampang muncul bug kayak *use-after-free* atau *double free*. Rust ambil jalan lain. Compiler mengecek aturan ownership dan borrowing, lalu memori dibebaskan otomatis di titik yang udah pasti, tanpa GC.
 
-Kalau aturan itu dilanggar, program tidak akan lolos compile:
+Kalau aturannya dilanggar, program kamu nggak bakal lolos compile:
 
 ```rust title="error"
 fn main() {
@@ -56,36 +56,36 @@ error[E0382]: borrow of moved value: `pesanan`
   |                ^^^^^^^ value borrowed here after move
 ```
 
-Soal *move* dibahas lengkap di bagian memori. Untuk sekarang, cukup perhatikan bahwa kesalahan seperti ini, yang di bahasa lain baru ketahuan saat runtime, di Rust sudah tertangkap sebelum program jalan.
+Soal *move* nanti dibahas lengkap di bagian memori. Buat sekarang, perhatikan aja kalau kesalahan kayak gini di bahasa lain baru ketahuan saat runtime. Di Rust, kesalahannya udah tertangkap sebelum program jalan.
 
 ### Performa
 
-Karena tidak ada GC dan runtime yang besar, performa Rust setara C/C++. Iterator, generic, dan closure termasuk **zero-cost abstraction**: kode high-level yang kamu tulis di-compile jadi kode mesin yang sama efisiennya dengan versi yang ditulis manual.
+Karena nggak ada GC dan runtime yang besar, performa Rust setara C/C++. Iterator, generic, dan closure termasuk **zero-cost abstraction**. Artinya, kode high-level yang kamu tulis di-compile jadi kode mesin yang sama efisiennya dengan versi yang ditulis manual.
 
 ### Concurrency yang aman
 
-Aturan ownership tadi juga mencegah *data race*. Kalau ada dua thread yang bisa mengubah data yang sama tanpa sinkronisasi, compiler menolak kodenya.
+Aturan ownership tadi juga mencegah *data race*. Kalau ada dua thread yang bisa mengubah data yang sama tanpa sinkronisasi, compiler bakal menolak kodenya.
 
 ### Tooling yang lengkap
 
-Instalasi Rust sudah membawa **Cargo**, satu alat untuk membuat proyek, mengelola dependency (di Rust disebut *crate*, diambil dari [crates.io](https://crates.io)), build, test, sampai membuat dokumentasi. Ada juga `rustfmt` untuk merapikan kode dan `clippy` yang memberi saran perbaikan. Pesan error compiler-nya pun terkenal jelas.
+Begitu Rust terpasang, kamu langsung dapat **Cargo**. Satu alat ini mengurus pembuatan proyek, pengelolaan dependency (di Rust namanya *crate*, diambil dari [crates.io](https://crates.io)), build, test, sampai bikin dokumentasi. Ada juga `rustfmt` buat merapikan kode dan `clippy` yang memberi saran perbaikan. Pesan error compiler-nya juga terkenal jelas.
 
 ## Cocok untuk apa?
 
-- CLI tool seperti `ripgrep` dan `bat`. Jalannya cepat dan cukup dibagikan sebagai satu file binary.
+- CLI tool kayak `ripgrep` dan `bat`. Jalannya cepat, dan cukup dibagikan sebagai satu file binary.
 - Backend dan web service, misalnya pakai framework Axum atau Actix Web.
-- WebAssembly, supaya kode Rust bisa jalan di browser.
-- Sistem dan embedded: komponen OS, driver, firmware mikrokontroler. Rust sudah masuk ke kernel Linux dan Windows.
-- Infrastruktur seperti database, proxy, runtime, dan tooling bahasa lain. Banyak tool JavaScript dan Python modern ditulis dengan Rust.
+- WebAssembly, biar kode Rust bisa jalan di browser.
+- Sistem dan embedded: komponen OS, driver, firmware mikrokontroler. Rust udah masuk ke kernel Linux dan Windows.
+- Infrastruktur kayak database, proxy, runtime, dan tooling bahasa lain. Banyak tool JavaScript dan Python modern ditulis pakai Rust.
 
 <Aside type="caution">
-Di awal, belajar Rust memang lebih berat, terutama soal ownership dan borrow checker. Wajar kalau kamu beberapa kali "berantem" dengan compiler. Baca pesan error-nya pelan-pelan, karena biasanya compiler sudah menyertakan saran perbaikannya.
+Di awal, belajar Rust memang lebih berat, apalagi soal ownership dan borrow checker. Wajar kok kalau kamu beberapa kali "berantem" sama compiler. Baca pesan error-nya pelan-pelan, karena compiler biasanya udah menyertakan saran perbaikannya.
 </Aside>
 
 ## Ringkasan
 
-- Rust adalah bahasa compiled yang cepat dan aman memori. Edition terbarunya 2024.
+- Rust itu bahasa compiled yang cepat dan aman memori. Edition terbarunya 2024.
 - Compiler menjaga keamanan memori lewat aturan ownership dan borrowing, tanpa garbage collector.
 - Performanya setara C/C++ berkat zero-cost abstraction.
-- Cargo menyatukan pembuatan proyek, dependency, build, test, dan dokumentasi.
-- Rust dipakai untuk CLI, backend, WebAssembly, embedded, sampai kernel sistem operasi.
+- Cargo mengurus pembuatan proyek, dependency, build, test, dan dokumentasi sekaligus.
+- Rust dipakai buat CLI, backend, WebAssembly, embedded, sampai kernel sistem operasi.

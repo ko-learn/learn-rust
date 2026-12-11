@@ -1,17 +1,17 @@
 ---
 title: Generics
-description: Menulis fungsi, struct, dan enum yang bekerja untuk banyak tipe tanpa duplikasi kode.
+description: Menulis fungsi, struct, dan enum yang jalan buat banyak tipe tanpa duplikasi kode.
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Dengan generics, kamu cukup menulis satu fungsi atau struct untuk banyak tipe, tanpa menyalin kode yang sama untuk `i32`, `f64`, `char`, dan seterusnya. Sebenarnya kamu sudah sering memakainya, karena `Vec<T>`, `Option<T>`, dan `Result<T, E>` semuanya generic.
+Pakai generics, kamu cukup menulis satu fungsi atau struct buat banyak tipe, tanpa menyalin kode yang sama untuk `i32`, `f64`, `char`, dan seterusnya. Sebenarnya kamu udah sering memakainya kok, karena `Vec<T>`, `Option<T>`, dan `Result<T, E>` semuanya generic.
 
 ## Fungsi generic
 
-Parameter tipe ditulis di dalam `<...>` setelah nama fungsi. Biasanya kamu juga memberi trait bound supaya compiler tahu operasi apa saja yang boleh dilakukan pada `T`.
+Parameter tipe ditulis di dalam `<...>` setelah nama fungsi. Biasanya kamu juga perlu kasih trait bound, biar compiler tahu operasi apa aja yang boleh dijalankan pada `T`.
 
 ```rust
 fn terbesar<T: PartialOrd + Copy>(data: &[T]) -> T {
@@ -41,7 +41,7 @@ Nilai tertinggi: 92
 Huruf terbesar: x
 ```
 
-`PartialOrd` dibutuhkan untuk `>`. `Copy` dibutuhkan karena nilainya disalin keluar dari slice. Kalau bound-nya dihapus, compiler menolak:
+`PartialOrd` dibutuhkan buat `>`. `Copy` dibutuhkan karena nilainya disalin keluar dari slice. Kalau bound-nya dihapus, compiler bakal menolak:
 
 ```rust title="error"
 fn terbesar<T>(data: &[T]) -> &T {
@@ -65,7 +65,7 @@ error[E0369]: binary operation `>` cannot be applied to type `&T`
 
 ## Struct generic
 
-Struct boleh punya satu parameter tipe atau lebih, dan tiap parameter boleh diisi tipe yang berbeda.
+Struct boleh punya satu parameter tipe atau lebih, dan tiap parameter boleh diisi tipe yang beda.
 
 ```rust
 struct Catatan<T> {
@@ -97,7 +97,7 @@ kelembapan = 80
 
 ## Method pada tipe generic
 
-Tulis `impl<T>` untuk method yang berlaku bagi semua `T`. Kamu juga bisa menulis `impl` khusus untuk satu tipe konkret, atau `impl<T: Trait>` untuk tipe yang memenuhi bound tertentu saja.
+Tulis `impl<T>` buat method yang berlaku bagi semua `T`. Kamu juga bisa menulis `impl` khusus buat satu tipe konkret, atau `impl<T: Trait>` buat tipe yang memenuhi bound tertentu aja.
 
 ```rust
 use std::fmt::Display;
@@ -140,11 +140,11 @@ Dibulatkan: 13
 Bacaan sensor: normal
 ```
 
-`status.bulatkan()` tidak akan compile, karena method itu hanya ada untuk `Sensor<f64>`.
+`status.bulatkan()` nggak bakal compile, karena method itu cuma ada buat `Sensor<f64>`.
 
 ## Enum generic
 
-`Option<T>` dan `Result<T, E>` sebenarnya enum generic biasa, dan kamu bisa membuat enum sejenis dengan cara yang sama.
+`Option<T>` dan `Result<T, E>` sebenarnya cuma enum generic biasa, dan kamu bisa bikin enum sejenis dengan cara yang sama.
 
 ```rust
 enum Prakiraan<T> {
@@ -176,7 +176,7 @@ Data belum tersedia
 
 ## Menyebut tipe secara eksplisit (turbofish)
 
-Biasanya compiler bisa menebak `T` dari argumen. Kalau tidak bisa, sebutkan tipenya dengan anotasi variabel atau sintaks turbofish `::<>`.
+Biasanya compiler bisa menebak `T` dari argumen. Kalau nggak bisa, sebutkan tipenya lewat anotasi variabel atau sintaks turbofish `::<>`.
 
 ```rust
 fn main() {
@@ -194,13 +194,13 @@ fn main() {
 ```
 
 <Aside>
-Generics di Rust tidak memperlambat program. Saat compile, Rust membuat salinan kode untuk setiap tipe yang benar-benar dipakai (monomorphization). Hasilnya, `terbesar::<i32>` dan `terbesar::<f64>` jadi dua fungsi terpisah, sama cepatnya dengan kalau kamu menulis keduanya sendiri.
+Generics di Rust nggak bikin program jadi lebih lambat. Saat compile, Rust bikin salinan kode buat tiap tipe yang benar-benar dipakai (monomorphization). Hasilnya, `terbesar::<i32>` dan `terbesar::<f64>` jadi dua fungsi terpisah, sama cepatnya kayak kalau kamu menulis keduanya sendiri.
 </Aside>
 
 ## Ringkasan
 
 - Parameter tipe ditulis di `<T>` dan bisa dipakai di fungsi, struct, enum, dan `impl`.
-- Trait bound (`T: PartialOrd + Copy`) menentukan operasi apa yang boleh dilakukan pada `T`.
-- `impl<T>` berlaku untuk semua tipe, sedangkan `impl Tipe<f64>` hanya untuk tipe tertentu.
-- Pakai anotasi atau turbofish `::<T>` kalau compiler tidak bisa menebak tipenya.
-- Generics diselesaikan saat compile (monomorphization), jadi tidak ada biaya runtime.
+- Trait bound (`T: PartialOrd + Copy`) menentukan operasi apa aja yang boleh dijalankan pada `T`.
+- `impl<T>` berlaku buat semua tipe. `impl Tipe<f64>` cuma berlaku buat tipe tertentu.
+- Pakai anotasi atau turbofish `::<T>` kalau compiler nggak bisa menebak tipenya.
+- Generics diselesaikan saat compile (monomorphization), jadi nggak ada biaya runtime.

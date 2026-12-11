@@ -1,17 +1,17 @@
 ---
 title: Lifetime
-description: Bagaimana Rust memastikan reference tidak pernah hidup lebih lama dari datanya.
+description: Gimana Rust memastikan reference nggak pernah hidup lebih lama dari datanya.
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-**Lifetime** itu rentang waktu selama sebuah reference valid. Compiler memakainya untuk memastikan tidak ada dangling reference, yaitu reference yang menunjuk ke data yang sudah di-drop.
+**Lifetime** itu rentang waktu selama sebuah reference valid. Compiler memakainya buat memastikan nggak ada dangling reference, alias reference yang menunjuk ke data yang udah di-drop.
 
 ## Masalah yang dicegah
 
-Reference tidak boleh hidup lebih lama daripada data yang dipinjamnya. Contoh berikut ditolak karena `cuaca` sudah di-drop di akhir blok, padahal `laporan` masih dipakai sesudahnya.
+Reference nggak boleh hidup lebih lama daripada data yang dipinjamnya. Contoh di bawah ditolak karena `cuaca` udah di-drop di akhir blok, padahal `laporan` masih dipakai sesudahnya.
 
 ```rust title="error"
 fn main() {
@@ -38,11 +38,11 @@ error[E0597]: `cuaca` does not live long enough
   |                                ------- borrow later used here
 ```
 
-Biasanya compiler bisa menghitung lifetime sendiri. Kamu baru perlu menulisnya kalau compiler tidak bisa menebak hubungan antar-reference, dan itu paling sering terjadi di signature fungsi dan struct.
+Biasanya compiler bisa menghitung lifetime sendiri. Kamu baru perlu menulisnya kalau compiler nggak bisa menebak hubungan antar-reference, dan itu paling sering muncul di signature fungsi dan struct.
 
 ## Anotasi lifetime di fungsi
 
-Fungsi berikut menerima dua reference dan mengembalikan salah satunya. Compiler tidak tahu hasilnya meminjam dari `a` atau `b`. Karena itu kita beri nama lifetime `'a`, yang artinya "hasil valid selama kedua input masih valid".
+Fungsi di bawah menerima dua reference dan mengembalikan salah satunya. Compiler nggak tahu hasilnya meminjam dari `a` atau `b`. Jadi kita kasih nama lifetime `'a`, yang artinya "hasil valid selama kedua input masih valid".
 
 ```rust
 fn lebih_panas<'a>(kota_a: &'a str, suhu_a: i32, kota_b: &'a str, suhu_b: i32) -> &'a str {
@@ -61,7 +61,7 @@ fn main() {
 lebih panas: Surabaya
 ```
 
-Anotasi lifetime tidak mengubah berapa lama data hidup. Anotasi cuma menjelaskan hubungan antar-reference, lalu compiler memakai keterangan itu untuk mengecek kode pemanggilnya. Kalau salah satu input keburu di-drop padahal hasilnya masih dipakai, compiler menolak:
+Anotasi lifetime nggak mengubah berapa lama data hidup. Anotasi cuma menjelaskan hubungan antar-reference, lalu compiler memakai keterangan itu buat mengecek kode pemanggilnya. Kalau salah satu input keburu di-drop padahal hasilnya masih dipakai, compiler bakal menolak:
 
 ```rust title="error"
 fn lebih_panas<'a>(kota_a: &'a str, suhu_a: i32, kota_b: &'a str, suhu_b: i32) -> &'a str {
@@ -93,21 +93,21 @@ error[E0597]: `malang` does not live long enough
    |                             ----- borrow later used here
 ```
 
-Saat runtime hasilnya pasti `surabaya`, tapi compiler hanya melihat signature, dan menurut signature hasilnya bisa saja berasal dari `malang`.
+Waktu runtime hasilnya pasti `surabaya`, tapi compiler cuma melihat signature, dan menurut signature hasilnya bisa aja berasal dari `malang`.
 
 ## Lifetime elision
 
-Kebanyakan fungsi tidak butuh anotasi karena ada aturan **elision**:
+Kebanyakan fungsi nggak butuh anotasi berkat aturan **elision**:
 
-1. Setiap parameter reference mendapat lifetime sendiri.
-2. Kalau hanya ada satu parameter reference, lifetime-nya dipakai untuk hasil.
-3. Kalau salah satu parameter adalah `&self` atau `&mut self`, lifetime `self` dipakai untuk hasil.
+1. Tiap parameter reference dapat lifetime sendiri.
+2. Kalau cuma ada satu parameter reference, lifetime-nya dipakai buat hasil.
+3. Kalau salah satu parameternya `&self` atau `&mut self`, lifetime `self` yang dipakai buat hasil.
 
-Karena itu fungsi seperti `fn kata_pertama(s: &str) -> &str` tidak perlu ditulis `<'a>`.
+Makanya fungsi kayak `fn kata_pertama(s: &str) -> &str` nggak perlu ditulis pakai `<'a>`.
 
 ## Lifetime di struct
 
-Struct yang menyimpan reference wajib diberi parameter lifetime. Dengan begitu, instance struct tidak boleh hidup lebih lama dari data yang dipinjamnya.
+Struct yang menyimpan reference wajib dikasih parameter lifetime. Dengan begitu, instance struct nggak boleh hidup lebih lama dari data yang dipinjamnya.
 
 ```rust
 struct Prakiraan<'a> {
@@ -135,7 +135,7 @@ Bogor: hujan sore
 
 ## Lifetime `'static`
 
-`'static` berarti reference valid sepanjang program berjalan. Semua string literal bertipe `&'static str` karena teksnya tertanam di binary.
+`'static` artinya reference valid sepanjang program berjalan. Semua string literal bertipe `&'static str` karena teksnya tertanam di binary.
 
 ```rust
 fn salam() -> &'static str {
@@ -153,13 +153,13 @@ Selamat pagi
 ```
 
 <Aside type="caution">
-Kalau compiler menyarankan `'static`, jangan langsung menurut. Sering kali masalahnya ada di fungsi yang mengembalikan reference ke variabel lokal. Untuk kasus itu, kembalikan nilai yang dimiliki (misalnya `String`) sebagai ganti reference.
+Kalau compiler menyarankan `'static`, jangan buru-buru diikuti. Sering kali masalahnya ada di fungsi yang mengembalikan reference ke variabel lokal. Buat kasus kayak gitu, kembalikan nilai yang punya datanya sendiri (misalnya `String`) sebagai ganti reference.
 </Aside>
 
 ## Ringkasan
 
-- Lifetime memastikan reference tidak hidup lebih lama dari data yang dipinjam.
-- Anotasi seperti `'a` hanya mendeskripsikan hubungan antar-reference, tidak memperpanjang umur data.
-- Aturan elision membuat sebagian besar fungsi tidak perlu anotasi.
+- Lifetime memastikan reference nggak hidup lebih lama dari data yang dipinjam.
+- Anotasi kayak `'a` cuma menjelaskan hubungan antar-reference. Umur datanya nggak jadi lebih panjang.
+- Berkat aturan elision, sebagian besar fungsi nggak perlu anotasi.
 - Struct yang menyimpan reference wajib punya parameter lifetime.
 - `'static` berlaku sepanjang program, dan semua string literal bertipe `&'static str`.

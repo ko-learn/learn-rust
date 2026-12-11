@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Data suhu seminggu atau isi keranjang belanja tidak mungkin disimpan satu-satu di variabel terpisah. Untuk menampung banyak nilai sekaligus, Rust punya empat alat dasar: array, slice, tuple, dan vector.
+Data suhu seminggu atau isi keranjang belanja nggak mungkin disimpan satu-satu di variabel terpisah. Buat menampung banyak nilai sekaligus, Rust punya empat alat dasar: array, slice, tuple, dan vector.
 
 ## Array
 
@@ -38,9 +38,9 @@ Kursi: [true, true, false, true, true]
 Rata-rata: 83
 ```
 
-`{:?}` itu format Debug, cara cepat untuk mencetak isi koleksi.
+`{:?}` itu format Debug, cara cepat buat mencetak isi koleksi.
 
-Akses index di luar batas tidak akan pernah membaca memori sembarangan. Kalau index-nya sudah ketahuan salah saat compile, compiler langsung menolak programnya.
+Akses index di luar batas nggak akan pernah membaca memori sembarangan. Kalau index-nya udah ketahuan salah saat compile, compiler langsung menolak programnya.
 
 ```rust title="error"
 fn main() {
@@ -53,11 +53,11 @@ fn main() {
 error: this operation will panic at runtime
 ```
 
-Kalau index-nya baru ketahuan saat program berjalan, program berhenti dengan panic `index out of bounds`.
+Kalau salahnya baru ketahuan waktu program berjalan, program berhenti dengan panic `index out of bounds`.
 
 ## Slice
 
-Slice itu semacam "jendela" ke sebagian elemen berurutan dari array (atau vector), dan datanya tidak disalin. Tipenya `&[T]`, dan cara membuatnya pakai range: `&data[awal..akhir]`. String literal `&str` sebenarnya juga slice, hanya saja isinya teks.
+Slice itu semacam "jendela" ke sebagian elemen berurutan dari array (atau vector), dan datanya nggak disalin. Tipenya `&[T]`, dan cara bikinnya pakai range: `&data[awal..akhir]`. String literal `&str` sebenarnya juga slice, cuma isinya teks.
 
 ```rust
 fn main() {
@@ -84,15 +84,15 @@ Sabtu: 26
 Singkatan: Yogy
 ```
 
-Simbol `&` artinya "meminjam" data tanpa memilikinya. Detailnya ada di bagian ownership dan borrowing.
+Simbol `&` artinya "meminjam" data tanpa jadi pemiliknya. Detailnya dibahas di bagian ownership dan borrowing.
 
 <Aside type="caution">
-Range pada `&str` dihitung per byte, padahal satu huruf bisa lebih dari satu byte. Kalau potongannya jatuh di tengah karakter multi-byte (misalnya `é` atau emoji), program akan panic.
+Range di `&str` dihitung per byte, padahal satu huruf bisa lebih dari satu byte. Kalau potongannya jatuh di tengah karakter multi-byte (misalnya `é` atau emoji), program bakal panic.
 </Aside>
 
 ## Tuple
 
-Tuple mengelompokkan beberapa nilai dalam jumlah tetap, dan tipenya boleh beda-beda. Elemennya diakses dengan `.0`, `.1`, dan seterusnya, atau dibongkar sekaligus lewat destructuring. Tuple kosong `()` adalah tipe unit yang sudah kamu temui di bab sebelumnya.
+Tuple mengelompokkan beberapa nilai dalam jumlah tetap, dan tipenya boleh beda-beda. Elemennya diakses pakai `.0`, `.1`, dan seterusnya, atau dibongkar sekaligus lewat destructuring. Tuple kosong `()` itu tipe unit yang udah kamu temui di bab sebelumnya.
 
 ```rust
 fn main() {
@@ -115,11 +115,11 @@ Kopi Susu -> 18000
 Posisi pemain: (3, -2)
 ```
 
-`_` saat destructuring berarti "abaikan nilai ini".
+Waktu destructuring, `_` artinya "abaikan nilai ini".
 
 ## Vector
 
-`Vec<T>` mirip array, tapi ukurannya bisa bertambah dan berkurang saat program berjalan. Buat dengan `Vec::new()` atau macro `vec![...]`, tambah elemen dengan `push`, dan ambil elemen terakhir dengan `pop`.
+`Vec<T>` mirip array, tapi ukurannya bisa bertambah dan berkurang selama program berjalan. Bikin pakai `Vec::new()` atau macro `vec![...]`, tambah elemen lewat `push`, dan ambil elemen terakhir lewat `pop`.
 
 ```rust
 fn main() {
@@ -150,7 +150,7 @@ Dikeluarkan: Some("susu")
 Barang ke-10: None
 ```
 
-`pop()` dan `get()` mengembalikan `Option`: `Some(nilai)` kalau ada, `None` kalau kosong atau di luar batas. Jadi kamu bisa mengecek hasilnya tanpa risiko panic. `Option` punya bab sendiri nanti. Lihat juga `for h in &harga`. Karena ada `&`, vector-nya cuma dipinjam, dan `harga` masih bisa dipakai setelah perulangan.
+`pop()` dan `get()` mengembalikan `Option`: `Some(nilai)` kalau ada, `None` kalau kosong atau di luar batas. Jadi kamu bisa mengecek hasilnya tanpa risiko panic. `Option` nanti punya bab sendiri. Perhatikan juga `for h in &harga`. Karena ada `&`, vector-nya cuma dipinjam, dan `harga` masih bisa dipakai sesudah perulangan.
 
 ## Kapan pakai yang mana?
 
@@ -163,7 +163,7 @@ Barang ke-10: None
 
 ## Ringkasan
 
-- Array `[T; N]` ukurannya tetap. Akses di luar batas akan ditolak compiler atau berakhir panic.
+- Array `[T; N]` ukurannya tetap. Akses di luar batas bakal ditolak compiler atau berakhir panic.
 - Slice `&data[a..b]` menunjuk ke sebagian data tanpa menyalinnya. `&str` juga termasuk slice.
-- Tuple bisa menampung tipe campuran. Isinya diakses dengan `.0`, `.1`, atau lewat destructuring.
+- Tuple bisa menampung tipe campuran. Isinya diakses pakai `.0`, `.1`, atau lewat destructuring.
 - `Vec<T>` bisa tumbuh lewat `push` dan menyusut lewat `pop`. `get` lebih aman daripada `[i]`.

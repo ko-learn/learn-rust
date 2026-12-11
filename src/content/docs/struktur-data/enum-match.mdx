@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Struct artinya "punya field A dan B", sedangkan enum artinya "nilainya A atau B". Pakai enum bareng pattern matching, dan kamu menangani setiap kemungkinan satu per satu. Kalau ada yang terlewat, compiler akan menegur.
+Struct artinya "punya field A dan B". Enum artinya "nilainya A atau B". Kalau enum dipadukan dengan pattern matching, kamu menangani tiap kemungkinan satu per satu, dan compiler bakal menegur kalau ada yang terlewat.
 
 ## Enum dengan data & method
 
-Varian enum boleh kosong, membawa data seperti tuple, atau membawa field bernama seperti struct. Enum juga bisa punya blok `impl` sendiri.
+Varian enum boleh kosong, membawa data kayak tuple, atau membawa field bernama kayak struct. Enum juga bisa punya blok `impl` sendiri.
 
 ```rust
 enum Cuaca {
@@ -53,7 +53,7 @@ Angin 30 km/jam dari barat, pakai jaket.
 
 ## `match`: literal, range, `|`, guard, dan `@`
 
-`match` mencocokkan nilai ke pola dari atas ke bawah dan menjalankan arm pertama yang cocok. Pola bisa berupa literal, range (`70..=84`), beberapa alternatif (`6 | 7`), atau `_` sebagai penampung sisanya. *Match guard* (`if ...` setelah pola) menambah syarat, dan `nama @ pola` mengikat nilai yang cocok ke variabel.
+`match` mencocokkan nilai ke pola dari atas ke bawah, lalu menjalankan arm pertama yang cocok. Polanya bisa berupa literal, range (`70..=84`), beberapa alternatif (`6 | 7`), atau `_` buat menampung sisanya. *Match guard* (`if ...` sesudah pola) menambah syarat, dan `nama @ pola` mengikat nilai yang cocok ke variabel.
 
 ```rust
 fn predikat(nilai: u8) -> String {
@@ -96,7 +96,7 @@ akhir pekan
 libur
 ```
 
-`match` wajib *exhaustive*, artinya semua kemungkinan nilai harus tertangani.
+`match` wajib *exhaustive*, jadi semua kemungkinan nilai harus ditangani.
 
 ```rust title="error"
 enum Lampu {
@@ -123,12 +123,12 @@ error[E0004]: non-exhaustive patterns: `Lampu::Kuning` not covered
 ```
 
 <Aside type="caution">
-Arm `_` memang praktis, tapi untuk enum buatanmu sendiri lebih baik tulis semua varian. Nanti kalau kamu menambah varian baru, compiler langsung menunjukkan setiap `match` yang perlu diperbarui.
+Arm `_` memang praktis, tapi buat enum bikinanmu sendiri, mending tulis semua variannya. Nanti kalau kamu menambah varian baru, compiler langsung menunjukkan tiap `match` yang perlu diperbarui.
 </Aside>
 
 ## Destructuring
 
-Pola bisa membongkar tuple, struct, array, dan enum bersarang, di `let` maupun di `match`. Pakai `..` untuk mengabaikan sisa field atau elemen, dan `nama_field: variabel` untuk mengganti nama.
+Pola bisa membongkar tuple, struct, array, dan enum bersarang, baik di `let` maupun di `match`. Pakai `..` buat mengabaikan sisa field atau elemen, dan `nama_field: variabel` buat mengganti nama.
 
 ```rust
 struct Titik {
@@ -183,13 +183,13 @@ teriak: serang!
 
 ## `if let`, `while let`, dan `let else`
 
-Kalau kamu cuma peduli pada satu pola, menulis `match` lengkap terasa bertele-tele. Untuk itu ada tiga jalan pintas:
+Kalau kamu cuma peduli sama satu pola, menulis `match` lengkap jadi bertele-tele. Buat kasus kayak gitu, ada tiga jalan pintas:
 
 - `if let`: jalankan blok kalau pola cocok (boleh ditambah `else`).
 - `while let`: ulangi loop selama pola masih cocok.
-- `let else`: ikat variabel kalau pola cocok. Kalau tidak cocok, blok `else` wajib keluar (`return`, `break`, `continue`, atau panic).
+- `let else`: ikat variabel kalau pola cocok. Kalau nggak cocok, blok `else` wajib keluar (`return`, `break`, `continue`, atau panic).
 
-Contoh di bawah memakai `Some`, varian dari `Option` yang dibahas lebih dalam di bab berikutnya.
+Contoh di bawah pakai `Some`, varian dari `Option` yang dibahas lebih dalam di bab berikutnya.
 
 ```rust
 enum Akun {
@@ -237,11 +237,11 @@ Sari menukar 120 poin
 tamu tidak punya poin
 ```
 
-`let else` enak dipakai untuk pola "keluar lebih awal". Kasus gagal ditangani di atas, lalu sisa fungsi berjalan dengan variabel yang sudah pasti ada, tanpa nesting.
+`let else` enak dipakai buat pola "keluar lebih awal". Kasus gagalnya ditangani di atas, lalu sisa fungsi berjalan dengan variabel yang udah pasti ada, tanpa nesting.
 
 ## Ringkasan
 
 - Varian enum bisa kosong, membawa data tuple, atau membawa field bernama. Enum juga bisa punya `impl`.
 - `match` wajib exhaustive dan mendukung literal, range, `|`, `_`, guard `if`, serta binding `@`.
-- Pola bisa membongkar tuple, struct, array, dan enum bersarang, dengan `..` untuk mengabaikan sisanya.
-- `if let` dan `while let` dipakai kalau kamu cuma butuh satu pola, sedangkan `let else` mengikat variabel atau keluar lebih awal.
+- Pola bisa membongkar tuple, struct, array, dan enum bersarang, dengan `..` buat mengabaikan sisanya.
+- `if let` dan `while let` dipakai kalau kamu cuma butuh satu pola. `let else` mengikat variabel atau keluar lebih awal.

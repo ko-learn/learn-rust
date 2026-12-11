@@ -1,17 +1,17 @@
 ---
 title: Operator
-description: Operator aritmatika, perbandingan, logika, dan bitwise di Rust.
+description: Operator aritmatika, perbandingan, logika, dan bitwise di Rust, plus urutan prioritasnya.
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Sebagian besar operator di Rust sama seperti di bahasa lain. Bedanya, Rust lebih ketat soal tipe nilai di kiri dan kanan operator.
+Kebanyakan operator di Rust sama kayak di bahasa lain. Bedanya, Rust lebih ketat soal tipe nilai di kiri dan kanan operator.
 
 ## Aritmatika dan assignment
 
-Operator dasarnya `+`, `-`, `*`, `/`, dan `%` (sisa bagi). Pembagian dua integer selalu menghasilkan integer, dan pecahannya dibuang ke arah nol. Untuk mengubah variabel `mut`, ada versi singkatnya: `+=`, `-=`, `*=`, `/=`, `%=`.
+Operator dasarnya `+`, `-`, `*`, `/`, dan `%` (sisa bagi). Pembagian dua integer selalu menghasilkan integer, dan pecahannya dibuang ke arah nol. Buat mengubah variabel `mut`, ada versi singkatnya: `+=`, `-=`, `*=`, `/=`, `%=`.
 
 ```rust
 fn main() {
@@ -38,11 +38,11 @@ Pembagian tepat: 9.4
 HP: 160
 ```
 
-Rust tidak punya `++` dan `--`. Pakai `x += 1` atau `x -= 1`.
+Rust nggak punya `++` dan `--`. Pakai aja `x += 1` atau `x -= 1`.
 
 ### Tipe kedua sisi harus sama
 
-Rust tidak mau mencampur tipe secara otomatis, termasuk `i32` dengan `f64`.
+Rust nggak mau mencampur tipe secara otomatis, termasuk `i32` dengan `f64`.
 
 ```rust title="error"
 fn main() {
@@ -57,11 +57,11 @@ fn main() {
 error[E0277]: cannot multiply `i32` by `f64`
 ```
 
-Samakan dulu tipenya dengan `as`: `level as f64 * pengali`.
+Samakan dulu tipenya pakai `as`: `level as f64 * pengali`.
 
 ## Perbandingan dan logika
 
-Operator perbandingan (`==`, `!=`, `<`, `>`, `<=`, `>=`) menghasilkan `bool`. Kondisi digabung dengan `&&` (dan), `||` (atau), dan `!` (bukan). `&&` dan `||` bersifat short-circuit: sisi kanan tidak dievaluasi kalau hasilnya sudah pasti dari sisi kiri.
+Operator perbandingan (`==`, `!=`, `<`, `>`, `<=`, `>=`) menghasilkan `bool`. Kondisi digabung pakai `&&` (dan), `||` (atau), dan `!` (bukan). `&&` dan `||` bersifat short-circuit. Artinya, sisi kanan nggak dievaluasi kalau hasilnya udah pasti dari sisi kiri.
 
 ```rust
 fn main() {
@@ -86,11 +86,11 @@ Tanpa tiket: false
 "apel" == "apel": true
 ```
 
-Perbandingan juga berlaku untuk `char` dan string, selama tipe kedua sisinya sama.
+Perbandingan juga berlaku buat `char` dan string, selama tipe kedua sisinya sama.
 
 ## Bitwise
 
-Operator bitwise bekerja di level bit pada integer: `&` (AND), `|` (OR), `^` (XOR), `!` (NOT), `<<` dan `>>` (geser bit). Pemakaian yang sering ditemui: menyimpan beberapa izin dalam satu angka.
+Operator bitwise bekerja di level bit pada integer: `&` (AND), `|` (OR), `^` (XOR), `!` (NOT), `<<` dan `>>` (geser bit). Contoh pemakaian yang sering kamu temui itu menyimpan beberapa izin dalam satu angka.
 
 ```rust
 fn main() {
@@ -118,16 +118,16 @@ toggle tulis = 100
 `{:03b}` mencetak angka dalam bentuk biner dengan lebar 3 digit.
 
 <Aside>
-Di Rust, operator bitwise `&`, `^`, `|` lebih kuat daripada perbandingan, kebalikan dari C. Jadi `izin & tulis != 0` dibaca `(izin & tulis) != 0`. Kalau ragu, tambahkan kurung saja.
+Di Rust, operator bitwise `&`, `^`, `|` lebih kuat daripada perbandingan. Ini kebalikan dari C. Jadi `izin & tulis != 0` dibaca `(izin & tulis) != 0`. Kalau ragu, tambahkan kurung aja.
 </Aside>
 
 ## Urutan prioritas
 
-Dari yang paling kuat: unary (`-x`, `!x`), `as`, lalu `* / %`, `+ -`, `<< >>`, `&`, `^`, `|`, perbandingan, `&&`, `||`, dan terakhir assignment (`=`, `+=`, dan seterusnya). Perbandingan tidak bisa dirantai: `1 < x < 5` ditolak compiler, jadi tulis `1 < x && x < 5`.
+Dari yang paling kuat: unary (`-x`, `!x`), `as`, lalu `* / %`, `+ -`, `<< >>`, `&`, `^`, `|`, perbandingan, `&&`, `||`, dan terakhir assignment (`=`, `+=`, dan seterusnya). Perbandingan nggak bisa dirantai. `1 < x < 5` bakal ditolak compiler, jadi tulis `1 < x && x < 5`.
 
 ## Ringkasan
 
-- Pembagian integer membuang pecahan, dan `%` memberi sisa bagi. Tidak ada `++`/`--`.
-- Kedua sisi operator harus bertipe sama. Konversi dulu dengan `as`.
+- Pembagian integer membuang pecahan, dan `%` memberi sisa bagi. Nggak ada `++`/`--`.
+- Kedua sisi operator harus bertipe sama. Konversi dulu pakai `as`.
 - `&&` dan `||` bersifat short-circuit, dan `!` membalik `bool`.
 - Bitwise (`& | ^ ! << >>`) lebih kuat prioritasnya daripada perbandingan.
