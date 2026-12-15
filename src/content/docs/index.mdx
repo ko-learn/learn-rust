@@ -36,11 +36,16 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Apa yang bikin Rust beda, cara memasang rustup dan VS Code, lalu proyek pertama dari cargo new sampai cargo run.</p>
 <p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 3 bab</summary>
+
 <ol class="chap__list">
 <li><a href="getting-started/introduction/" title="Asal-usul Rust, apa yang bikin bahasanya aman sekaligus cepat, dan proyek yang cocok ditulis pakai Rust.">Pengenalan Rust</a><small>4 mnt</small></li>
 <li><a href="getting-started/installation-editor/" title="Memasang Rust lewat rustup di Windows, macOS, atau Linux, mengecek hasilnya, lalu menyiapkan VS Code dengan rust-analyzer.">Instalasi & Editor</a><small>3 mnt</small></li>
 <li><a href="getting-started/hello-world/" title="Proyek Rust pertama dari cargo new sampai cargo run, isi folder proyeknya, build release, dan empat jenis komentar.">Hello World, Cargo & Komentar</a><small>4 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -52,6 +57,9 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Hal yang dipakai di hampir tiap program: variabel, tipe data, operator, if, perulangan, koleksi, dan function.</p>
 <p class="chap__meta">7 bab · sekitar 20 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 7 bab</summary>
+
 <ol class="chap__list">
 <li><a href="basics/variables-constants/" title="Menyimpan nilai pakai let dan mut, nilai tetap pakai const dan static, dan memakai ulang nama variabel lewat shadowing.">Variabel, Konstanta & Shadowing</a><small>4 mnt</small></li>
 <li><a href="basics/data-types/" title="Memilih tipe angka yang cocok buat datamu, plus bool, char, string literal, type alias, dan konversi tipe pakai as.">Tipe Data Dasar</a><small>3 mnt</small></li>
@@ -61,6 +69,8 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <li><a href="basics/collections/" title="Empat cara dasar mengelompokkan banyak nilai di Rust dan kapan memakai masing-masing.">Array, Slice, Tuple & Vector</a><small>3 mnt</small></li>
 <li><a href="basics/function/" title="Membuat function dengan parameter, nilai balik, return lebih awal, dan tuple sebagai hasil.">Function</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -72,11 +82,16 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Bikin tipe sendiri pakai struct dan enum, kasih method, lalu bongkar isinya dengan pattern matching. Option dan Result juga dibahas di sini.</p>
 <p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 3 bab</summary>
+
 <ol class="chap__list">
 <li><a href="data-structures/struct-method/" title="Mengelompokkan data jadi tipe sendiri dengan struct, lalu menempelkan perilaku lewat impl.">Struct, Associated Function & Method</a><small>3 mnt</small></li>
 <li><a href="data-structures/enum-match/" title="Memodelkan nilai yang bisa berupa salah satu dari beberapa varian, lalu membongkarnya dengan match dan kawan-kawan.">Enum & Pattern Matching</a><small>3 mnt</small></li>
 <li><a href="data-structures/option-result/" title="Cara Rust menyatakan nilai mungkin nggak ada dan operasi mungkin gagal tanpa null dan tanpa exception.">Option, Result & Operator ?</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -88,12 +103,17 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Bagian yang paling sering bikin pemula tersandung: ownership, borrowing, reference, lifetime, dan kapan pakai String atau &str.</p>
 <p class="chap__meta">4 bab · sekitar 15 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 4 bab</summary>
+
 <ol class="chap__list">
 <li><a href="memory/pointer-reference/" title="Cara Rust menyimpan data di memori, dan cara meminjam data itu lewat reference.">Stack, Heap, Pointer & Reference</a><small>3 mnt</small></li>
 <li><a href="memory/ownership-borrowing/" title="Aturan kepemilikan data di Rust, plus cara meminjamnya dengan aman.">Ownership & Borrowing</a><small>3 mnt</small></li>
 <li><a href="memory/lifetime/" title="Cara Rust memastikan reference nggak pernah hidup lebih lama dari datanya.">Lifetime</a><small>3 mnt</small></li>
 <li><a href="memory/string-vs-str/" title="Beda String dan &str, konsep slice, cara konversi, dan method String yang sering dipakai.">String vs &str</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -105,12 +125,17 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Trait dan generics buat kode yang bisa dipakai ulang, plus closure dan iterator buat mengolah data.</p>
 <p class="chap__meta">4 bab · sekitar 15 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 4 bab</summary>
+
 <ol class="chap__list">
 <li><a href="abstractions/traits/" title="Mendefinisikan perilaku yang bisa diterapkan ke banyak tipe sekaligus.">Traits</a><small>3 mnt</small></li>
 <li><a href="abstractions/generics/" title="Menulis fungsi, struct, dan enum yang jalan buat banyak tipe tanpa duplikasi kode.">Generics</a><small>3 mnt</small></li>
 <li><a href="abstractions/closures/" title="Fungsi anonim yang bisa menangkap variabel di sekitarnya, plus tiga trait yang mengaturnya.">Closure & Trait Fn, FnMut, FnOnce</a><small>3 mnt</small></li>
 <li><a href="abstractions/iterator/" title="Memproses deretan data pakai iter, map, filter, collect, dan bikin iterator sendiri.">Iterator</a><small>4 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -122,10 +147,15 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Memecah program ke beberapa module dan memakai attribute.</p>
 <p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 2 bab</summary>
+
 <ol class="chap__list">
 <li><a href="code-organization/module/" title="Cara Rust mengelompokkan kode lewat package, crate, dan module, plus aturan visibilitas dan use.">Module System</a><small>3 mnt</small></li>
 <li><a href="code-organization/attributes/" title="Metadata #[...] yang mengubah cara compiler memperlakukan kode, dari derive sampai test.">Attributes</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -137,11 +167,16 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Menangani error, mengolah tanggal dan waktu, serta membaca dan menulis file.</p>
 <p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 3 bab</summary>
+
 <ol class="chap__list">
 <li><a href="practical/error-handling/" title="Cara Rust menangani kegagalan, dari panic yang menghentikan program sampai Result yang bisa dipulihkan.">Error Handling</a><small>3 mnt</small></li>
 <li><a href="practical/date-time/" title="Mengukur durasi pakai std::time, lalu mengolah tanggal dan jam kalender pakai crate chrono.">Tanggal & Waktu</a><small>3 mnt</small></li>
 <li><a href="practical/file-path-directory/" title="Membaca dan menulis file, mengolah path, plus membuat, membaca, dan menghapus direktori pakai std::fs.">File, Path & Direktori</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -160,17 +195,7 @@ Tiap bab pendek dan berisi contoh yang bisa kamu jalankan sendiri, lengkap denga
 
 </div>
 
-<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>main.rs</span></div><pre>fn main() &#123;
-    let mut seconds = 3;
-    while seconds &gt; 0 &#123;
-        println!("&#123;seconds&#125;...");
-        seconds -= 1;
-    &#125;
-    println!("Liftoff!");
-&#125;</pre><pre>3...
-2...
-1...
-Liftoff!</pre><a class="hero-term__link" href="basics/loops/">Dari bab Perulangan</a></div>
+<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>main.rs</span></div><pre>{"fn main() {\n    let mut seconds = 3;\n    while seconds > 0 {\n        println!(\"{seconds}...\");\n        seconds -= 1;\n    }\n    println!(\"Liftoff!\");\n}"}</pre><pre>{"3...\n2...\n1...\nLiftoff!"}</pre><a class="hero-term__link" href="basics/loops/">Dari bab Perulangan</a></div>
 
 </div>
 
