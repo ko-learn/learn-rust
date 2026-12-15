@@ -4,6 +4,8 @@ description: Materi dasar Rust dalam bahasa Indonesia, dari program pertama samp
 template: splash
 hero:
   tagline: Belajar Rust dari nol dalam bahasa Indonesia. Babnya pendek, dan hampir tiap contoh kode disertai output yang bisa kamu cocokkan.
+  image:
+    html: "<div class=\"hero-term\" aria-hidden=\"true\"><div class=\"hero-term__bar\"><i></i><i></i><i></i><span>main.rs</span></div><pre>fn main() {\n    let name = String::from(\"Rust\");\n    let borrowed = &amp;name;\n    println!(\"Hello, {borrowed}!\");\n}</pre></div>"
   actions:
     - text: Mulai belajar
       link: getting-started/introduction/
@@ -14,6 +16,12 @@ hero:
 ---
 
 import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+<div class="home-stats">
+	<div><strong>26</strong><span>bab pendek</span></div>
+	<div><strong>7</strong><span>bagian materi</span></div>
+	<div><strong>153</strong><span>blok kode untuk dicoba</span></div>
+</div>
 
 ## Isi materi
 
