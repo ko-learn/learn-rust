@@ -13,7 +13,7 @@ hero:
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
 ## Isi materi
 
@@ -38,8 +38,101 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 	</Card>
 </CardGrid>
 
+## Setelah belajar di sini
+
+- Menulis, mengompilasi, dan menjalankan program Rust dengan Cargo.
+- Membaca pesan error compiler soal ownership dan borrowing tanpa panik.
+- Memodelkan data dan kegagalan dengan struct, enum, Option, dan Result.
+- Menulis kode generik yang rapi memakai trait, closure, dan iterator.
+
+## Jalur belajar
+
+Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberapa bab, jadi bisa dicicil.
+
+<Steps>
+
+1. Pasang toolchain di [Instalasi dan Editor](getting-started/installation-editor/), lalu jalankan program pertamamu di [Hello World](getting-started/hello-world/).
+2. Biasakan diri dengan [Variabel dan Konstanta](basics/variables-constants/), [Tipe Data](basics/data-types/), dan [Perulangan](basics/loops/).
+3. Bikin tipe sendiri lewat [Struct dan Method](data-structures/struct-method/), lalu tangani kemungkinan gagal dengan [Option dan Result](data-structures/option-result/).
+4. Masuk ke bagian yang bikin Rust terasa beda: [Ownership dan Borrowing](memory/ownership-borrowing/), disusul [Lifetime](memory/lifetime/).
+5. Tutup dengan [Trait](abstractions/traits/), [Iterator](abstractions/iterator/), dan [Error Handling](practical/error-handling/).
+
+</Steps>
+
+## Semua bab
+
+### Mulai
+
+- [Pengenalan Rust](getting-started/introduction/): Asal-usul Rust, apa yang bikin bahasanya aman sekaligus cepat, dan proyek yang cocok ditulis pakai Rust.
+- [Instalasi & Editor](getting-started/installation-editor/): Memasang Rust lewat rustup di Windows, macOS, atau Linux, mengecek hasilnya, lalu menyiapkan VS Code dengan rust-analyzer.
+- [Hello World, Cargo & Komentar](getting-started/hello-world/): Proyek Rust pertama dari cargo new sampai cargo run, isi folder proyeknya, build release, dan empat jenis komentar.
+
+### Dasar
+
+- [Variabel, Konstanta & Shadowing](basics/variables-constants/): Menyimpan nilai pakai let dan mut, nilai tetap pakai const dan static, dan memakai ulang nama variabel lewat shadowing.
+- [Tipe Data Dasar](basics/data-types/): Memilih tipe angka yang cocok buat datamu, plus bool, char, string literal, type alias, dan konversi tipe pakai as.
+- [Operator](basics/operator/): Operator aritmatika, perbandingan, logika, dan bitwise, beserta bagian-bagian yang beda dari bahasa lain dan urutan prioritasnya.
+- [if, else & Block Expression](basics/conditionals/): Percabangan dengan if/else dan cara Rust memperlakukan blok kode sebagai expression.
+- [Perulangan](basics/loops/): while, loop dengan break bernilai, for in dengan range, continue, dan label.
+- [Array, Slice, Tuple & Vector](basics/collections/): Empat cara dasar mengelompokkan banyak nilai di Rust dan kapan memakai masing-masing.
+- [Function](basics/function/): Membuat function dengan parameter, nilai balik, return lebih awal, dan tuple sebagai hasil.
+
+### Struktur Data
+
+- [Struct, Associated Function & Method](data-structures/struct-method/): Mengelompokkan data jadi tipe sendiri dengan struct, lalu menempelkan perilaku lewat impl.
+- [Enum & Pattern Matching](data-structures/enum-match/): Memodelkan nilai yang bisa berupa salah satu dari beberapa varian, lalu membongkarnya dengan match dan kawan-kawan.
+- [Option, Result & Operator ?](data-structures/option-result/): Cara Rust menyatakan "nilai mungkin nggak ada" dan "operasi mungkin gagal" tanpa null dan tanpa exception.
+
+### Memori
+
+- [Stack, Heap, Pointer & Reference](memory/pointer-reference/): Cara Rust menyimpan data di memori, dan cara meminjam data itu lewat reference.
+- [Ownership & Borrowing](memory/ownership-borrowing/): Aturan kepemilikan data di Rust, plus cara meminjamnya dengan aman.
+- [Lifetime](memory/lifetime/): Gimana Rust memastikan reference nggak pernah hidup lebih lama dari datanya.
+- [String vs &str](memory/string-vs-str/): Beda String dan &str, konsep slice, cara konversi, dan method String yang sering dipakai.
+
+### Abstraksi
+
+- [Traits](abstractions/traits/): Mendefinisikan perilaku yang bisa diterapkan ke banyak tipe sekaligus.
+- [Generics](abstractions/generics/): Menulis fungsi, struct, dan enum yang jalan buat banyak tipe tanpa duplikasi kode.
+- [Closure & Trait Fn, FnMut, FnOnce](abstractions/closures/): Fungsi anonim yang bisa menangkap variabel di sekitarnya, plus tiga trait yang mengaturnya.
+- [Iterator](abstractions/iterator/): Memproses deretan data pakai iter, map, filter, collect, dan bikin iterator sendiri.
+
+### Organisasi Kode
+
+- [Module System](code-organization/module/): Cara Rust mengelompokkan kode lewat package, crate, dan module, plus aturan visibilitas dan `use`.
+- [Attributes](code-organization/attributes/): Metadata `#[...]` yang mengubah cara compiler memperlakukan kode, dari derive sampai test.
+
+### Praktis
+
+- [Error Handling](practical/error-handling/): Cara Rust menangani kegagalan, dari panic yang menghentikan program sampai Result yang bisa dipulihkan.
+- [Tanggal & Waktu](practical/date-time/): Mengukur durasi pakai std::time, lalu mengolah tanggal dan jam kalender pakai crate chrono.
+- [File, Path & Direktori](practical/file-path-directory/): Membaca dan menulis file, mengolah path, plus membuat, membaca, dan menghapus direktori pakai std::fs.
+
 ## Cara pakai situs ini
 
 Penjelasan di tiap bab sengaja dibuat pendek, karena sebagian besar isinya contoh kode. Di bawah contoh biasanya ada output yang seharusnya muncul di terminalmu, jadi kamu bisa mencocokkan hasilnya. Contoh yang kamu ketik ulang sendiri biasanya lebih gampang diingat daripada yang cuma dibaca, apalagi kalau sempat salah ketik dan melihat sendiri pesan error dari compiler. Ringkasan di akhir bab bisa kamu pakai buat mengulang.
+
+## Pertanyaan umum
+
+<details>
+<summary>Perlu pengalaman bahasa lain dulu?</summary>
+
+Sedikit pengalaman menulis program membantu, misalnya soal variabel, kondisi, dan fungsi. Bab dasar tetap menjelaskan semuanya dari awal.
+
+</details>
+
+<details>
+<summary>Kenapa contohnya pendek-pendek?</summary>
+
+Setiap bab fokus ke satu konsep dengan satu program kecil, jadi kamu bisa menyalin, menjalankan, lalu mengubahnya sendiri.
+
+</details>
+
+<details>
+<summary>Harus dibaca urut?</summary>
+
+Bagian Mulai sampai Memori sebaiknya urut karena konsepnya saling bergantung. Sesudah itu kamu bebas memilih bab sesuai kebutuhan.
+
+</details>
 
 <LinkCard title="Bab 1: Pengenalan Rust" href="getting-started/introduction/" description="Asal-usul Rust, kelebihannya dibanding C++ dan bahasa ber-GC, dan proyek yang cocok ditulis pakai Rust." />
