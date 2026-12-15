@@ -11,16 +11,16 @@ Menghitung mundur peluncuran, menabung sampai target, membersihkan meja satu per
 
 ## while
 
-Di hitung mundur berikut, `detik` dikurangi satu di setiap putaran. `while` mengecek `detik > 0` sebelum putaran dimulai, dan begitu hasilnya `false`, perulangan selesai.
+Di hitung mundur berikut, `seconds` dikurangi satu di setiap putaran. `while` mengecek `seconds > 0` sebelum putaran dimulai, dan begitu hasilnya `false`, perulangan selesai.
 
 ```rust
 fn main() {
-    let mut detik = 3;
-    while detik > 0 {
-        println!("{detik}...");
-        detik -= 1;
+    let mut seconds = 3;
+    while seconds > 0 {
+        println!("{seconds}...");
+        seconds -= 1;
     }
-    println!("Meluncur!");
+    println!("Liftoff!");
 }
 ```
 
@@ -28,34 +28,32 @@ fn main() {
 3...
 2...
 1...
-Meluncur!
+Liftoff!
 ```
-
-Karena pengecekannya terjadi di awal, badan `while` bisa saja nggak jalan sama sekali. Coba ganti nilai awal `detik` jadi 0: yang tercetak cuma `Meluncur!`.
+Karena pengecekannya terjadi di awal, badan `while` bisa saja nggak jalan sama sekali. Coba ganti nilai awal `seconds` jadi 0: yang tercetak cuma `Meluncur!`.
 
 ## loop dan break bernilai
 
-Berapa bulan sampai tabungan tembus satu juta? Jawabannya baru ketahuan di tengah putaran, setelah saldo ditambah. Untuk kasus kayak gini, `loop` lebih cocok. Ia berulang terus sampai bertemu `break`, dan karena `loop` juga expression, `break bulan` membuat seluruh `loop` menghasilkan nilai `bulan`. Nilai itu langsung masuk ke `lama`.
+Berapa bulan sampai tabungan tembus satu juta? Jawabannya baru ketahuan di tengah putaran, setelah saldo ditambah. Untuk kasus kayak gini, `loop` lebih cocok. Ia berulang terus sampai bertemu `break`, dan karena `loop` juga expression, `break month` membuat seluruh `loop` menghasilkan nilai `month`. Nilai itu langsung masuk ke `taken`.
 
 ```rust
 fn main() {
-    let mut tabungan = 0;
-    let mut bulan = 0;
-    let lama = loop {
-        bulan += 1;
-        tabungan += 350_000;
-        if tabungan >= 1_000_000 {
-            break bulan;
+    let mut savings = 0;
+    let mut month = 0;
+    let taken = loop {
+        month += 1;
+        savings += 350_000;
+        if savings >= 1_000_000 {
+            break month;
         }
     };
-    println!("Target tercapai di bulan ke-{lama}, saldo {tabungan}");
+    println!("Target reached in month {taken}, balance {savings}");
 }
 ```
 
 ```text
-Target tercapai di bulan ke-3, saldo 1050000
+Target reached in month 3, balance 1050000
 ```
-
 Di bulan ketiga saldonya 1050000, sudah melewati target, jadi `break` membawa angka 3 keluar. Pola yang sama sering dipakai saat mencoba ulang koneksi atau membaca input sampai valid.
 
 ## for in dan range
@@ -64,38 +62,37 @@ Di bulan ketiga saldonya 1050000, sudah melewati target, jadi `break` membawa an
 
 ```rust
 fn main() {
-    for meja in 1..4 {
-        println!("Membersihkan meja {meja}");
+    for table in 1..4 {
+        println!("Cleaning table {table}");
     }
-    for sisa in (1..=3).rev() {
-        println!("Sisa nyawa: {sisa}");
+    for remaining in (1..=3).rev() {
+        println!("Lives left: {remaining}");
     }
-    for jam in (8..=20).step_by(6) {
-        println!("Jadwal ronda {jam}:00");
+    for hour in (8..=20).step_by(6) {
+        println!("Patrol schedule {hour}:00");
     }
 
-    let menu = ["nasi goreng", "mie ayam", "soto"];
-    for (i, makanan) in menu.iter().enumerate() {
-        println!("{}. {makanan}", i + 1);
+    let menu = ["fried rice", "chicken noodles", "soto"];
+    for (i, food) in menu.iter().enumerate() {
+        println!("{}. {food}", i + 1);
     }
 }
 ```
 
 ```text
-Membersihkan meja 1
-Membersihkan meja 2
-Membersihkan meja 3
-Sisa nyawa: 3
-Sisa nyawa: 2
-Sisa nyawa: 1
-Jadwal ronda 8:00
-Jadwal ronda 14:00
-Jadwal ronda 20:00
-1. nasi goreng
-2. mie ayam
+Cleaning table 1
+Cleaning table 2
+Cleaning table 3
+Lives left: 3
+Lives left: 2
+Lives left: 1
+Patrol schedule 8:00
+Patrol schedule 14:00
+Patrol schedule 20:00
+1. fried rice
+2. chicken noodles
 3. soto
 ```
-
 Jadwal ronda melompat dari 8 ke 14 ke 20 karena `.step_by(n)` maju per `n` langkah. `.rev()` membalik urutan, dan `.enumerate()` memberi pasangan (index, elemen). Index-nya mulai dari 0, makanya menu dicetak dengan `i + 1`.
 
 Kalau kamu biasa menelusuri array pakai `while` dan index manual, di Rust sebaiknya pakai `for` aja. Index manual gampang salah hitung sampai keluar batas, sementara `for` nggak pernah meminta elemen yang nggak ada.
@@ -106,56 +103,54 @@ Misalnya hadiah cuma dibagikan ke kursi kelipatan 3. Kursi lain cukup dilewati p
 
 ```rust
 fn main() {
-    for kursi in 1..=10 {
-        if kursi % 3 != 0 {
+    for seat in 1..=10 {
+        if seat % 3 != 0 {
             continue;
         }
-        println!("Kursi {kursi} dapat hadiah");
+        println!("Seat {seat} gets a prize");
     }
 }
 ```
 
 ```text
-Kursi 3 dapat hadiah
-Kursi 6 dapat hadiah
-Kursi 9 dapat hadiah
+Seat 3 gets a prize
+Seat 6 gets a prize
+Seat 9 gets a prize
 ```
-
 ## Label pada perulangan bersarang
 
-Bayangkan gudang dengan beberapa rak, dan tiap rak punya beberapa slot. Begitu barangnya ketemu, kedua perulangan harus berhenti. `break` dan `continue` biasa cuma berlaku buat perulangan paling dalam, jadi perulangan luar perlu diberi label yang diawali petik tunggal, misalnya `'cari:`. Setelah itu, `break 'cari` langsung keluar dari keduanya.
+Bayangkan gudang dengan beberapa rak, dan tiap rak punya beberapa slot. Begitu barangnya ketemu, kedua perulangan harus berhenti. `break` dan `continue` biasa cuma berlaku buat perulangan paling dalam, jadi perulangan luar perlu diberi label yang diawali petik tunggal, misalnya `'search:`. Setelah itu, `break 'search` langsung keluar dari keduanya.
 
 ```rust
 fn main() {
-    let dicari = 7;
-    let mut nomor = 0;
-    'cari: for rak in 1..=3 {
+    let searched = 7;
+    let mut number = 0;
+    'search: for shelf in 1..=3 {
         for slot in 1..=4 {
-            nomor += 1;
-            if nomor == dicari {
-                println!("Barang ditemukan di rak {rak}, slot {slot}");
-                break 'cari;
+            number += 1;
+            if number == searched {
+                println!("Item found on shelf {shelf}, slot {slot}");
+                break 'search;
             }
         }
     }
-    println!("Pencarian selesai setelah memeriksa {nomor} slot");
+    println!("Search finished after checking {number} slots");
 }
 ```
 
 ```text
-Barang ditemukan di rak 2, slot 3
-Pencarian selesai setelah memeriksa 7 slot
+Item found on shelf 2, slot 3
+Search finished after checking 7 slots
 ```
-
-Barang ke-7 ada di rak 2 slot 3, dan pencarian berhenti di situ. Rak 3 nggak pernah diperiksa. Tanpa label, `break` cuma keluar dari `for slot`, lalu `for rak` lanjut ke rak berikutnya. Label juga bisa dipakai dengan `continue 'label`, dan bisa dipasang di `loop` atau `while`.
+Barang ke-7 ada di rak 2 slot 3, dan pencarian berhenti di situ. Rak 3 nggak pernah diperiksa. Tanpa label, `break` cuma keluar dari `for slot`, lalu `for shelf` lanjut ke rak berikutnya. Label juga bisa dipakai dengan `continue 'label`, dan bisa dipasang di `loop` atau `while`.
 
 <Aside type="caution">
-`loop` yang `break`-nya nggak pernah tercapai bakal berjalan selamanya. Hal yang sama terjadi di `while` kalau kamu lupa mengubah variabel yang dicek di kondisinya, misalnya baris `detik -= 1` terhapus.
+`loop` yang `break`-nya nggak pernah tercapai bakal berjalan selamanya. Hal yang sama terjadi di `while` kalau kamu lupa mengubah variabel yang dicek di kondisinya, misalnya baris `seconds -= 1` terhapus.
 </Aside>
 
 ## Ringkasan
 
-- `while` mengecek kondisi sebelum tiap putaran. `loop` jalan terus sampai `break`, dan nilai yang ikut di `break nilai` jadi hasil `loop`.
+- `while` mengecek kondisi sebelum tiap putaran. `loop` jalan terus sampai `break`, dan nilai yang ikut di `break score` jadi hasil `loop`.
 - Range `a..b` berhenti sebelum `b`, `a..=b` ikut menghitung `b`. Keduanya bisa dipadukan dengan `.rev()`, `.step_by()`, dan `.enumerate()`.
 - Untuk menelusuri koleksi, `for` lebih aman daripada index manual.
-- `continue` melompat ke putaran berikutnya, dan label `'nama:` membuat `break`/`continue` berlaku di perulangan luar.
+- `continue` melompat ke putaran berikutnya, dan label `'name:` membuat `break`/`continue` berlaku di perulangan luar.

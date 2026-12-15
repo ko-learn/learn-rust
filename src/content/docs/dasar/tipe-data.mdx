@@ -10,20 +10,20 @@ import { Aside } from '@astrojs/starlight/components';
 Skor game bisa negatif, jumlah penduduk dunia butuh angka yang sangat besar, dan suhu butuh pecahan. Rust punya tipe terpisah buat masing-masing, dan tipe tiap nilai harus udah jelas saat compile (*static typing*).
 ## Integer
 
-Angka di nama tipe integer menunjukkan jumlah bit, dan hurufnya menentukan boleh negatif atau nggak: tipe bertanda (`i8`, `i16`, `i32`, `i64`, `i128`) menerima nilai negatif kayak `skor` di bawah, sementara tipe tak bertanda (`u8` sampai `u128`) cuma menerima nol ke atas. Lalu ada `isize`/`usize`, yang ukurannya mengikuti arsitektur CPU dan dipakai buat index serta panjang koleksi. Integer yang tipenya nggak ditulis dan nggak bisa ditebak dari pemakaiannya dianggap `i32`.
+Angka di nama tipe integer menunjukkan jumlah bit, dan hurufnya menentukan boleh negatif atau nggak: tipe bertanda (`i8`, `i16`, `i32`, `i64`, `i128`) menerima nilai negatif kayak `score` di bawah, sementara tipe tak bertanda (`u8` sampai `u128`) cuma menerima nol ke atas. Lalu ada `isize`/`usize`, yang ukurannya mengikuti arsitektur CPU dan dipakai buat index serta panjang koleksi. Integer yang tipenya nggak ditulis dan nggak bisa ditebak dari pemakaiannya dianggap `i32`.
 
 ```rust
 fn main() {
-    let skor: i32 = -150;
+    let score: i32 = -150;
     let level: u8 = 255;
-    let populasi: u64 = 8_100_000_000;
-    println!("{skor} {level} {populasi}");
+    let population: u64 = 8_100_000_000;
+    println!("{score} {level} {population}");
 
-    let warna = 0xFF8800; // heksadesimal
-    let izin = 0o755; // oktal
-    let flag = 0b1010; // biner
-    let huruf = b'A'; // byte (u8)
-    println!("{warna} {izin} {flag} {huruf}");
+    let color = 0xFF8800; // hexadecimal
+    let permission = 0o755; // octal
+    let flag = 0b1010; // binary
+    let letter = b'A'; // byte (u8)
+    println!("{color} {permission} {flag} {letter}");
 
     println!("i8: {} s/d {}", i8::MIN, i8::MAX);
     println!("u16: {} s/d {}", u16::MIN, u16::MAX);
@@ -45,60 +45,58 @@ Literal heksadesimal, oktal, dan biner di baris kedua tetap dicetak sebagai desi
 
 ## Float, bool, dan char
 
-Buat angka pecahan ada `f32` dan `f64`. Default-nya `f64`, karena presisinya lebih tinggi dan di CPU modern kecepatannya hampir sama. `suhu` di bawah otomatis jadi `f64`, sementara `kelembapan` harus ditulis tipenya supaya jadi `f32`.
+Buat angka pecahan ada `f32` dan `f64`. Default-nya `f64`, karena presisinya lebih tinggi dan di CPU modern kecepatannya hampir sama. `temperature` di bawah otomatis jadi `f64`, sementara `humidity` harus ditulis tipenya supaya jadi `f32`.
 
 `bool` cuma punya dua nilai, `true` dan `false`. `char` menyimpan satu karakter Unicode dalam tanda kutip tunggal, dan karena ukurannya 4 byte, huruf non-Latin, simbol kayak `'☀'`, dan kebanyakan emoji tunggal juga muat.
 
 ```rust
 fn main() {
-    let suhu = 28.5; // f64
-    let kelembapan: f32 = 0.72;
-    let hujan = false;
-    let ikon = '☀';
-    let arah = 'U';
+    let temperature = 28.5; // f64
+    let humidity: f32 = 0.72;
+    let rain = false;
+    let icon = '☀';
+    let direction = 'U';
 
-    println!("Suhu {suhu}°C, kelembapan {kelembapan}");
-    println!("Hujan? {hujan}");
-    println!("Ikon {ikon}, angin dari arah {arah}");
-    println!("Rata-rata: {:.2}", (28.5 + 31.0 + 26.75) / 3.0);
+    println!("Temperature {temperature}°C, humidity {humidity}");
+    println!("Rain? {rain}");
+    println!("Icon {icon}, wind from direction {direction}");
+    println!("Average: {:.2}", (28.5 + 31.0 + 26.75) / 3.0);
 }
 ```
 
 ```text
-Suhu 28.5°C, kelembapan 0.72
-Hujan? false
-Ikon ☀, angin dari arah U
-Rata-rata: 28.75
+Temperature 28.5°C, humidity 0.72
+Rain? false
+Icon ☀, wind from direction U
+Average: 28.75
 ```
-
 `{:.2}` memformat float dengan dua angka di belakang koma. Rata-rata di contoh ini kebetulan tepat 28.75, tapi angka kayak 28.756 bakal dibulatkan jadi 28.76.
 
 ## String literal (`&str`)
 
-Teks dalam tanda kutip ganda bertipe `&str`. Isinya ikut tersimpan di dalam file program dan nggak bisa diubah. Di `sapaan`, `\"` dipakai buat menulis tanda kutip dan `\n` buat pindah baris. Path Windows lebih repot, karena tiap backslash harus ditulis dobel. Raw string `r"..."` membaca backslash apa adanya, dan buat teks yang mengandung tanda kutip kayak JSON, pakai `r#"..."#`.
+Teks dalam tanda kutip ganda bertipe `&str`. Isinya ikut tersimpan di dalam file program dan nggak bisa diubah. Di `greeting`, `\"` dipakai buat menulis tanda kutip dan `\n` buat pindah baris. Path Windows lebih repot, karena tiap backslash harus ditulis dobel. Raw string `r"..."` membaca backslash apa adanya, dan buat teks yang mengandung tanda kutip kayak JSON, pakai `r#"..."#`.
 
 ```rust
 fn main() {
-    let sapaan = "Halo, \"Budi\"!\nSelamat datang.";
-    let path = r"C:\data\laporan.txt";
-    let json = r#"{"kota": "Bandung"}"#;
-    println!("{sapaan}");
+    let greeting = "Hello, \"Budi\"!\nWelcome.";
+    let path = r"C:\data\report.txt";
+    let json = r#"{"city": "Bandung"}"#;
+    println!("{greeting}");
     println!("{path}");
     println!("{json}");
 
-    let kata = "kafé";
-    println!("Byte: {}, karakter: {}", kata.len(), kata.chars().count());
+    let word = "kafé";
+    println!("Bytes: {}, characters: {}", word.len(), word.chars().count());
 }
 ```
 
 ```text
-Halo, "Budi"!
-Selamat datang.
-C:\data\laporan.txt
-{"kota": "Bandung"}
-Byte: 5, karakter: 4
+Hello, "Budi"!
+Welcome.
+C:\data\report.txt
+{"city": "Bandung"}
+Bytes: 5, characters: 4
 ```
-
 Baris terakhir mungkin bikin bingung: "kafé" cuma 4 huruf, tapi `len()` menjawab 5. String di Rust disimpan sebagai UTF-8, dan `len()` menghitung byte, bukan huruf. Huruf `é` makan 2 byte. Jumlah karakter dihitung pakai `chars().count()`.
 ## Type alias
 
@@ -109,9 +107,9 @@ type Rupiah = u64;
 type Gram = f64;
 
 fn main() {
-    let harga_per_kg: Rupiah = 120_000;
-    let berat: Gram = 250.0;
-    let total = (harga_per_kg as f64 * berat / 1000.0) as Rupiah;
+    let price_per_kg: Rupiah = 120_000;
+    let weight: Gram = 250.0;
+    let total = (price_per_kg as f64 * weight / 1000.0) as Rupiah;
     println!("Total: Rp{total}");
 }
 ```
@@ -122,15 +120,15 @@ Total: Rp30000
 
 ## Casting dengan `as`
 
-Contoh type alias tadi udah memakai `as` buat mengubah `harga_per_kg` jadi `f64` sebelum dikalikan. Rust nggak pernah mengonversi tipe angka secara otomatis, jadi konversinya harus kamu tulis sendiri. Hati-hati, `as` nggak pernah gagal saat program berjalan. Kalau nilainya nggak muat, hasilnya dipotong atau mentok di batas tipe tujuan, tanpa error:
+Contoh type alias tadi udah memakai `as` buat mengubah `price_per_kg` jadi `f64` sebelum dikalikan. Rust nggak pernah mengonversi tipe angka secara otomatis, jadi konversinya harus kamu tulis sendiri. Hati-hati, `as` nggak pernah gagal saat program berjalan. Kalau nilainya nggak muat, hasilnya dipotong atau mentok di batas tipe tujuan, tanpa error:
 
 ```rust
 fn main() {
-    let nilai = 87.9_f64;
-    println!("{}", nilai as i32); // pecahan dibuang
-    println!("{}", -3.7_f64 as u8); // mentok di batas bawah u8
-    println!("{}", 300_i32 as u8); // hanya 8 bit terbawah yang tersisa
-    println!("{}", 'A' as u32); // kode Unicode
+    let score = 87.9_f64;
+    println!("{}", score as i32); // fraction discarded
+    println!("{}", -3.7_f64 as u8); // stops at the lower bound of u8
+    println!("{}", 300_i32 as u8); // only the lowest 8 bits remain
+    println!("{}", 'A' as u32); // Unicode code point
     println!("{}", 66_u8 as char);
     println!("{}", true as i32);
 }

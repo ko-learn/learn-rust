@@ -17,18 +17,17 @@ Beda dengan Python atau JavaScript, Rust termasuk bahasa *compiled*: kodemu dite
 
 ```rust
 fn main() {
-    let nilai = [80, 92, 75, 88];
-    let total: i32 = nilai.iter().sum();
-    let rata_rata = total as f64 / nilai.len() as f64;
-    println!("Rata-rata nilai: {rata_rata:.2}");
+    let score = [80, 92, 75, 88];
+    let total: i32 = score.iter().sum();
+    let average = total as f64 / score.len() as f64;
+    println!("Average score: {average:.2}");
 }
 ```
 
 ```text
-Rata-rata nilai: 83.75
+Average score: 83.75
 ```
-
-Perhatikan bagian `as f64`. Rust nggak mau membagi `i32` dengan `usize` begitu aja, jadi `total` dan `nilai.len()` sama-sama dikonversi ke `f64` dulu.
+Perhatikan bagian `as f64`. Rust nggak mau membagi `i32` dengan `usize` begitu aja, jadi `total` dan `score.len()` sama-sama dikonversi ke `f64` dulu.
 
 ## Keunggulan utama
 
@@ -36,25 +35,25 @@ Perhatikan bagian `as f64`. Rust nggak mau membagi `i32` dengan `usize` begitu a
 
 Java, Go, dan Python membersihkan memori lewat *garbage collector* (GC) yang berjalan di belakang layar, sementara C dan C++ menyerahkan urusan itu ke programmer. Cara kedua rawan bug kayak *use-after-free* atau *double free*. Di Rust, compiler yang mengecek aturan ownership dan borrowing, lalu memori dibebaskan otomatis di titik yang udah pasti, tanpa GC.
 
-Di contoh berikut, isi `pesanan` dipindahkan ke `dikirim`, lalu `pesanan` masih dipakai lagi di `println!`. Compiler menolaknya:
+Di contoh berikut, isi `order` dipindahkan ke `shipped`, lalu `order` masih dipakai lagi di `println!`. Compiler menolaknya:
 
 ```rust title="error"
 fn main() {
-    let pesanan = String::from("kopi susu");
-    let dikirim = pesanan;
-    println!("{pesanan} {dikirim}");
+    let order = String::from("coffee milk");
+    let shipped = order;
+    println!("{order} {shipped}");
 }
 ```
 
 ```text
-error[E0382]: borrow of moved value: `pesanan`
+error[E0382]: borrow of moved value: `order`
  --> src/main.rs:4:16
   |
-2 |     let pesanan = String::from("kopi susu");
-  |         ------- move occurs because `pesanan` has type `String`, which does not implement the `Copy` trait
-3 |     let dikirim = pesanan;
+2 |     let order = String::from("coffee milk");
+  |         ------- move occurs because `order` has type `String`, which does not implement the `Copy` trait
+3 |     let shipped = order;
   |                   ------- value moved here
-4 |     println!("{pesanan} {dikirim}");
+4 |     println!("{order} {shipped}");
   |                ^^^^^^^ value borrowed here after move
 ```
 
@@ -62,7 +61,7 @@ Pesan error-nya menunjuk baris tempat nilai itu pindah (`value moved here`) dan 
 
 ### Performa
 
-Rust nggak membawa GC atau runtime yang besar, jadi performanya setara C/C++. Iterator, generic, dan closure juga termasuk **zero-cost abstraction**. `nilai.iter().sum()` di contoh rata-rata tadi, misalnya, setelah dioptimasi jadi kode mesin yang sama efisiennya dengan loop yang kamu tulis manual.
+Rust nggak membawa GC atau runtime yang besar, jadi performanya setara C/C++. Iterator, generic, dan closure juga termasuk **zero-cost abstraction**. `score.iter().sum()` di contoh rata-rata tadi, misalnya, setelah dioptimasi jadi kode mesin yang sama efisiennya dengan loop yang kamu tulis manual.
 
 ### Concurrency yang aman
 
@@ -70,7 +69,7 @@ Bug concurrency terkenal susah dilacak karena sering cuma muncul sesekali. Atura
 
 ### Tooling yang lengkap
 
-Di C atau C++, build tool dan pengelola library biasanya harus kamu pilih sendiri. Rust langsung datang bersama **Cargo**, dan satu alat itu mengurus pembuatan proyek, dependency (paket Rust yang disebut *crate*, diambil dari [crates.io](https://crates.io)), build, test, sampai dokumentasi. Buat merapikan kode ada `rustfmt`, dan `clippy` memberi saran perbaikan. Pesan error compiler-nya juga terkenal jelas, kayak di contoh `pesanan` tadi.
+Di C atau C++, build tool dan pengelola library biasanya harus kamu pilih sendiri. Rust langsung datang bersama **Cargo**, dan satu alat itu mengurus pembuatan proyek, dependency (paket Rust yang disebut *crate*, diambil dari [crates.io](https://crates.io)), build, test, sampai dokumentasi. Buat merapikan kode ada `rustfmt`, dan `clippy` memberi saran perbaikan. Pesan error compiler-nya juga terkenal jelas, kayak di contoh `order` tadi.
 
 ## Cocok untuk apa?
 

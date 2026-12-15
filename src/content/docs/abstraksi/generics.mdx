@@ -11,51 +11,50 @@ Misalkan kamu butuh fungsi yang mencari nilai terbesar dari daftar nilai siswa, 
 
 ## Fungsi generic
 
-Parameter tipe ditulis di dalam `<...>` setelah nama fungsi. `terbesar` di bawah juga memasang trait bound, karena tanpa bound, compiler nggak tahu operasi apa aja yang boleh dijalankan pada `T`.
+Parameter tipe ditulis di dalam `<...>` setelah nama fungsi. `largest` di bawah juga memasang trait bound, karena tanpa bound, compiler nggak tahu operasi apa aja yang boleh dijalankan pada `T`.
 
 ```rust
-fn terbesar<T: PartialOrd + Copy>(data: &[T]) -> T {
-    let mut maks = data[0];
+fn largest<T: PartialOrd + Copy>(data: &[T]) -> T {
+    let mut max = data[0];
     for &x in data {
-        if x > maks {
-            maks = x;
+        if x > max {
+            max = x;
         }
     }
-    maks
+    max
 }
 
 fn main() {
-    let suhu = [28.5, 31.2, 29.8];
-    let nilai = [78, 92, 85];
-    let huruf = ['c', 'x', 'm'];
+    let temperature = [28.5, 31.2, 29.8];
+    let score = [78, 92, 85];
+    let letter = ['c', 'x', 'm'];
 
-    println!("Suhu tertinggi: {}", terbesar(&suhu));
-    println!("Nilai tertinggi: {}", terbesar(&nilai));
-    println!("Huruf terbesar: {}", terbesar(&huruf));
+    println!("Highest temperature: {}", largest(&temperature));
+    println!("Highest score: {}", largest(&score));
+    println!("Largest letter: {}", largest(&letter));
 }
 ```
 
 ```text
-Suhu tertinggi: 31.2
-Nilai tertinggi: 92
-Huruf terbesar: x
+Highest temperature: 31.2
+Highest score: 92
+Largest letter: x
 ```
-
 Bound `PartialOrd` dibutuhkan buat `>`, dan `Copy` dibutuhkan karena `data[0]` dan `&x` menyalin nilai keluar dari slice. Versi di bawah ditulis tanpa bound sama sekali. Kebutuhan `Copy` udah dihindari dengan mengembalikan `&T`, tapi kodenya tetap ditolak gara-gara `>`:
 
 ```rust title="error"
-fn terbesar<T>(data: &[T]) -> &T {
-    let mut maks = &data[0];
+fn largest<T>(data: &[T]) -> &T {
+    let mut max = &data[0];
     for x in data {
-        if x > maks {
-            maks = x;
+        if x > max {
+            max = x;
         }
     }
-    maks
+    max
 }
 
 fn main() {
-    println!("{}", terbesar(&[1, 2, 3]));
+    println!("{}", largest(&[1, 2, 3]));
 }
 ```
 
@@ -65,37 +64,37 @@ error[E0369]: binary operation `>` cannot be applied to type `&T`
 
 ## Struct generic
 
-Catatan cuaca kadang berisi suhu, kadang cuma keterangan hujan atau nggak. `Catatan<T>` menampung dua-duanya dengan satu definisi. `Pasangan<K, V>` menunjukkan bahwa struct juga boleh punya lebih dari satu parameter tipe, dan tiap parameter boleh diisi tipe yang beda.
+Catatan cuaca kadang berisi suhu, kadang cuma keterangan hujan atau nggak. `Record<T>` menampung dua-duanya dengan satu definisi. `Pair<K, V>` menunjukkan bahwa struct juga boleh punya lebih dari satu parameter tipe, dan tiap parameter boleh diisi tipe yang beda.
 
 ```rust
-struct Catatan<T> {
-    kota: String,
-    nilai: T,
+struct Record<T> {
+    city: String,
+    score: T,
 }
 
-struct Pasangan<K, V> {
-    kunci: K,
-    isi: V,
+struct Pair<K, V> {
+    key: K,
+    content: V,
 }
 
 fn main() {
-    let suhu = Catatan { kota: String::from("Bandung"), nilai: 22.5 };
-    let hujan = Catatan { kota: String::from("Bogor"), nilai: true };
-    let p = Pasangan { kunci: "kelembapan", isi: 80 };
+    let temperature = Record { city: String::from("Bandung"), score: 22.5 };
+    let rain = Record { city: String::from("Bogor"), score: true };
+    let p = Pair { key: "humidity", content: 80 };
 
-    println!("{}: {}", suhu.kota, suhu.nilai);
-    println!("{}: {}", hujan.kota, hujan.nilai);
-    println!("{} = {}", p.kunci, p.isi);
+    println!("{}: {}", temperature.city, temperature.score);
+    println!("{}: {}", rain.city, rain.score);
+    println!("{} = {}", p.key, p.content);
 }
 ```
 
 ```text
 Bandung: 22.5
 Bogor: true
-kelembapan = 80
+humidity = 80
 ```
 
-Walaupun struct-nya ditulis sekali, `suhu` bertipe `Catatan<f64>` dan `hujan` bertipe `Catatan<bool>`.
+Walaupun struct-nya ditulis sekali, `temperature` bertipe `Record<f64>` dan `rain` bertipe `Record<bool>`.
 
 ## Method pada tipe generic
 
@@ -105,98 +104,96 @@ Nggak semua method masuk akal buat semua tipe. Membulatkan bacaan sensor cuma be
 use std::fmt::Display;
 
 struct Sensor<T> {
-    bacaan: T,
+    reading: T,
 }
 
 impl<T> Sensor<T> {
-    fn new(bacaan: T) -> Self {
-        Sensor { bacaan }
+    fn new(reading: T) -> Self {
+        Sensor { reading }
     }
 }
 
 impl<T: Display> Sensor<T> {
-    fn laporan(&self) -> String {
-        format!("Bacaan sensor: {}", self.bacaan)
+    fn report(&self) -> String {
+        format!("Sensor reading: {}", self.reading)
     }
 }
 
 impl Sensor<f64> {
-    fn bulatkan(&self) -> i64 {
-        self.bacaan.round() as i64
+    fn rounded(&self) -> i64 {
+        self.reading.round() as i64
     }
 }
 
 fn main() {
-    let angin = Sensor::new(12.7);
+    let wind = Sensor::new(12.7);
     let status = Sensor::new("normal");
 
-    println!("{}", angin.laporan());
-    println!("Dibulatkan: {}", angin.bulatkan());
-    println!("{}", status.laporan());
+    println!("{}", wind.report());
+    println!("Rounded: {}", wind.rounded());
+    println!("{}", status.report());
 }
 ```
 
 ```text
-Bacaan sensor: 12.7
-Dibulatkan: 13
-Bacaan sensor: normal
+Sensor reading: 12.7
+Rounded: 13
+Sensor reading: normal
 ```
-
-`angin` bertipe `Sensor<f64>`, jadi ketiga blok `impl` berlaku buatnya. `status` cuma dapat `new` dan `laporan`, dan `status.bulatkan()` nggak bakal compile karena method itu cuma ada buat `Sensor<f64>`.
+`wind` bertipe `Sensor<f64>`, jadi ketiga blok `impl` berlaku buatnya. `status` cuma dapat `new` dan `report`, dan `status.rounded()` nggak bakal compile karena method itu cuma ada buat `Sensor<f64>`.
 
 ## Enum generic
 
-`Option<T>` dan `Result<T, E>` yang disebut di awal bab ternyata cuma enum generic biasa. `Prakiraan<T>` di bawah dibikin dengan cara yang sama, dengan varian yang membawa satu nilai, dua nilai, atau nggak membawa apa-apa.
+`Option<T>` dan `Result<T, E>` yang disebut di awal bab ternyata cuma enum generic biasa. `Forecast<T>` di bawah dibikin dengan cara yang sama, dengan varian yang membawa satu nilai, dua nilai, atau nggak membawa apa-apa.
 
 ```rust
-enum Prakiraan<T> {
-    Pasti(T),
-    Kisaran(T, T),
-    TidakAda,
+enum Forecast<T> {
+    Exact(T),
+    Range(T, T),
+    NotAvailable,
 }
 
-fn tampilkan(p: Prakiraan<i32>) {
+fn show(p: Forecast<i32>) {
     match p {
-        Prakiraan::Pasti(x) => println!("Suhu besok {x}°C"),
-        Prakiraan::Kisaran(a, b) => println!("Suhu besok {a}-{b}°C"),
-        Prakiraan::TidakAda => println!("Data belum tersedia"),
+        Forecast::Exact(x) => println!("Temperature tomorrow {x}°C"),
+        Forecast::Range(a, b) => println!("Temperature tomorrow {a}-{b}°C"),
+        Forecast::NotAvailable => println!("Data not available yet"),
     }
 }
 
 fn main() {
-    tampilkan(Prakiraan::Pasti(30));
-    tampilkan(Prakiraan::Kisaran(24, 29));
-    tampilkan(Prakiraan::TidakAda);
+    show(Forecast::Exact(30));
+    show(Forecast::Range(24, 29));
+    show(Forecast::NotAvailable);
 }
 ```
 
 ```text
-Suhu besok 30°C
-Suhu besok 24-29°C
-Data belum tersedia
+Temperature tomorrow 30°C
+Temperature tomorrow 24-29°C
+Data not available yet
 ```
-
 ## Menyebut tipe secara eksplisit (turbofish)
 
-Biasanya compiler bisa menebak `T` dari argumen. Method `parse` beda cerita, karena dari teks "42" aja compiler nggak bisa tahu kamu mau angka jenis apa. Di situasi kayak gini, sebutkan tipenya lewat anotasi variabel kayak di `a`, atau lewat sintaks turbofish `::<>` kayak di `b` dan `daftar`.
+Biasanya compiler bisa menebak `T` dari argumen. Method `parse` beda cerita, karena dari teks "42" aja compiler nggak bisa tahu kamu mau angka jenis apa. Di situasi kayak gini, sebutkan tipenya lewat anotasi variabel kayak di `a`, atau lewat sintaks turbofish `::<>` kayak di `b` dan `list`.
 
 ```rust
 fn main() {
     let a: i32 = "42".parse().unwrap();
     let b = "3.5".parse::<f64>().unwrap();
-    let mut daftar = Vec::<String>::new();
-    daftar.push(String::from("cerah"));
+    let mut list = Vec::<String>::new();
+    list.push(String::from("sunny"));
 
-    println!("{} {} {:?}", a, b, daftar);
+    println!("{} {} {:?}", a, b, list);
 }
 ```
 
 ```text
-42 3.5 ["cerah"]
+42 3.5 ["sunny"]
 ```
 
 <Aside>
-Saat compile, Rust bikin salinan kode buat tiap tipe yang benar-benar dipakai. Proses ini disebut monomorphization, dan hasilnya `terbesar::<i32>`, `terbesar::<f64>`, dan `terbesar::<char>` jadi tiga fungsi terpisah. Makanya generics nggak bikin program lebih lambat dibanding menulis ketiga fungsi itu sendiri.
+Saat compile, Rust bikin salinan kode buat tiap tipe yang benar-benar dipakai. Proses ini disebut monomorphization, dan hasilnya `largest::<i32>`, `largest::<f64>`, dan `largest::<char>` jadi tiga fungsi terpisah. Makanya generics nggak bikin program lebih lambat dibanding menulis ketiga fungsi itu sendiri.
 </Aside>
 
 ## Ringkasan

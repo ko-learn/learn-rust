@@ -11,79 +11,77 @@ Produk di toko punya nama, harga, dan stok. Ketiganya bisa saja disimpan di tupl
 
 ## Struct biasa
 
-Deklarasikan nama field beserta tipenya, lalu bikin instance dengan mengisi semua field. Field dibaca dan diubah pakai titik, misalnya `kopi.stok -= 2`. Baris itu cuma boleh karena `kopi` dideklarasikan dengan `let mut`, dan yang jadi mutable itu seluruh instance-nya. Rust nggak menyediakan cara untuk menandai satu field saja sebagai `mut`.
+Deklarasikan nama field beserta tipenya, lalu bikin instance dengan mengisi semua field. Field dibaca dan diubah pakai titik, misalnya `coffee.stock -= 2`. Baris itu cuma boleh karena `coffee` dideklarasikan dengan `let mut`, dan yang jadi mutable itu seluruh instance-nya. Rust nggak menyediakan cara untuk menandai satu field saja sebagai `mut`.
 
 ```rust
-struct Produk {
-    nama: String,
-    harga: u32,
-    stok: u32,
+struct Product {
+    name: String,
+    price: u32,
+    stock: u32,
 }
 
-fn produk_baru(nama: String, harga: u32) -> Produk {
-    // field init shorthand: `nama` sama dengan `nama: nama`
-    Produk { nama, harga, stok: 0 }
+fn product_fresh(name: String, price: u32) -> Product {
+    // field init shorthand: `name` is the same as `name: name`
+    Product { name, price, stock: 0 }
 }
 
 fn main() {
-    let mut kopi = Produk {
-        nama: String::from("Kopi Susu"),
-        harga: 18000,
-        stok: 12,
+    let mut coffee = Product {
+        name: String::from("Milk Coffee"),
+        price: 18000,
+        stock: 12,
     };
-    kopi.stok -= 2;
-    println!("{} seharga {} (sisa {})", kopi.nama, kopi.harga, kopi.stok);
+    coffee.stock -= 2;
+    println!("{} costs {} ({} left)", coffee.name, coffee.price, coffee.stock);
 
-    let teh = produk_baru(String::from("Teh Tarik"), 12000);
-    println!("{} seharga {} (sisa {})", teh.nama, teh.harga, teh.stok);
+    let tea = product_fresh(String::from("Pulled Tea"), 12000);
+    println!("{} costs {} ({} left)", tea.name, tea.price, tea.stock);
 }
 ```
 
 ```text
-Kopi Susu seharga 18000 (sisa 10)
-Teh Tarik seharga 12000 (sisa 0)
+Milk Coffee costs 18000 (10 left)
+Pulled Tea costs 12000 (0 left)
 ```
-
-`produk_baru` memakai field init shorthand. Nama parameternya sama dengan nama field, jadi cukup tulis `nama` tanpa `nama: nama`. Stok teh tercetak 0 karena function itu mengisi `stok` dengan 0.
+`product_fresh` memakai field init shorthand. Nama parameternya sama dengan nama field, jadi cukup tulis `name` tanpa `name: name`. Stok teh tercetak 0 karena function itu mengisi `stock` dengan 0.
 
 ## Update syntax & `#[derive(Debug)]`
 
-Di menu pengaturan game, pemain biasanya cuma mengubah satu atau dua opsi dan membiarkan sisanya seperti bawaan. Sintaks `..instance_lain` dibuat untuk kasus ini: field yang nggak kamu tulis diisi dari instance lain, di contoh ini `bawaan`. Supaya hasilnya bisa dicetak pakai `{:?}`, struct-nya perlu `#[derive(Debug)]`.
+Di menu pengaturan game, pemain biasanya cuma mengubah satu atau dua opsi dan membiarkan sisanya seperti bawaan. Sintaks `..instance_lain` dibuat untuk kasus ini: field yang nggak kamu tulis diisi dari instance lain, di contoh ini `default`. Supaya hasilnya bisa dicetak pakai `{:?}`, struct-nya perlu `#[derive(Debug)]`.
 
 ```rust
 #[derive(Debug)]
-struct Pengaturan {
+struct Settings {
     volume: u8,
     fullscreen: bool,
-    bahasa: String,
+    language: String,
 }
 
 fn main() {
-    let bawaan = Pengaturan {
+    let default = Settings {
         volume: 70,
         fullscreen: false,
-        bahasa: String::from("id"),
+        language: String::from("id"),
     };
 
-    let custom = Pengaturan {
+    let custom = Settings {
         fullscreen: true,
-        ..bawaan
+        ..default
     };
 
     println!("{:?}", custom);
-    println!("fullscreen: {}, bahasa: {}", custom.fullscreen, custom.bahasa);
-    println!("volume bawaan: {}", bawaan.volume);
+    println!("fullscreen: {}, language: {}", custom.fullscreen, custom.language);
+    println!("default volume: {}", default.volume);
 }
 ```
 
 ```text
-Pengaturan { volume: 70, fullscreen: true, bahasa: "id" }
-fullscreen: true, bahasa: id
-volume bawaan: 70
+Settings { volume: 70, fullscreen: true, language: "id" }
+fullscreen: true, language: id
+default volume: 70
 ```
-
 <Aside type="caution">
-Update syntax memindahkan (*move*) field. `bahasa` bertipe `String`, jadi nilainya udah pindah ke `custom` dan `bawaan.bahasa` nggak bisa dipakai lagi. `volume` bertipe `Copy`, makanya baris terakhir program masih bisa mencetak `bawaan.volume`.
+Update syntax memindahkan (*move*) field. `language` bertipe `String`, jadi nilainya udah pindah ke `custom` dan `default.language` nggak bisa dipakai lagi. `volume` bertipe `Copy`, makanya baris terakhir program masih bisa mencetak `default.volume`.
 </Aside>
 
 ## Tuple struct & unit struct
@@ -95,112 +93,110 @@ Unit struct bahkan sama sekali nggak punya field, dan ukurannya nol byte. Biasan
 ```rust
 struct Rgb(u8, u8, u8);
 struct Meter(f64);
-struct Penanda;
+struct Marker;
 
 fn main() {
-    let oranye = Rgb(255, 165, 0);
-    let jarak = Meter(42.5);
-    let _p = Penanda;
+    let orange = Rgb(255, 165, 0);
+    let distance = Meter(42.5);
+    let _p = Marker;
 
-    println!("R={} G={} B={}", oranye.0, oranye.1, oranye.2);
-    println!("jarak: {} m", jarak.0);
+    println!("R={} G={} B={}", orange.0, orange.1, orange.2);
+    println!("distance: {} m", distance.0);
 
-    // destructuring tuple struct
-    let Rgb(r, g, b) = oranye;
+    // destructuring a tuple struct
+    let Rgb(r, g, b) = orange;
     println!("total: {}", r as u32 + g as u32 + b as u32);
-    println!("ukuran Penanda: {} byte", std::mem::size_of::<Penanda>());
+    println!("size of Marker: {} bytes", std::mem::size_of::<Marker>());
 }
 ```
 
 ```text
 R=255 G=165 B=0
-jarak: 42.5 m
+distance: 42.5 m
 total: 420
-ukuran Penanda: 0 byte
+size of Marker: 0 bytes
 ```
-
 Komponen warna diubah ke `u32` dulu sebelum dijumlahkan, karena totalnya (420) melebihi batas `u8`.
 
 ## `impl`: associated function & method
 
-Rekening bank perlu dibuat, dilihat saldonya, ditambah, lalu suatu saat ditutup. Semua perilaku itu ditulis di blok `impl Rekening`. Semua fungsi di blok `impl` disebut *associated function*. Yang nggak punya parameter `self`, seperti `new`, dipanggil pakai `NamaStruct::fungsi()`, di sini `Rekening::new("Dina")`. Konvensinya, constructor dinamai `new` dan mengembalikan `Self` (alias buat tipe yang sedang di-`impl`).
+Rekening bank perlu dibuat, dilihat saldonya, ditambah, lalu suatu saat ditutup. Semua perilaku itu ditulis di blok `impl Account`. Semua fungsi di blok `impl` disebut *associated function*. Yang nggak punya parameter `self`, seperti `new`, dipanggil pakai `NamaStruct::fungsi()`, di sini `Account::new("Dina")`. Konvensinya, constructor dinamai `new` dan mengembalikan `Self` (alias buat tipe yang sedang di-`impl`).
 
 Fungsi yang parameter pertamanya `self` disebut *method*, dan dipanggil pakai titik. Bentuk `self` menentukan apa yang boleh dikerjakan method itu:
 
 - `&self` cuma membaca data. `info` cukup memakai ini.
-- `&mut self` boleh mengubah data, asal instance-nya `mut`. Contohnya `setor`.
-- `self` mengambil alih (move) instance, jadi variabel aslinya nggak bisa dipakai lagi sesudah `tutup` dipanggil.
+- `&mut self` boleh mengubah data, asal instance-nya `mut`. Contohnya `deposit`.
+- `self` mengambil alih (move) instance, jadi variabel aslinya nggak bisa dipakai lagi sesudah `close` dipanggil.
 
 ```rust
-struct Rekening {
-    pemilik: String,
-    saldo: i64,
+struct Account {
+    owner: String,
+    balance: i64,
 }
 
-impl Rekening {
-    fn new(pemilik: &str) -> Self {
+impl Account {
+    fn new(owner: &str) -> Self {
         Self {
-            pemilik: pemilik.to_string(),
-            saldo: 0,
+            owner: owner.to_string(),
+            balance: 0,
         }
     }
 
     fn info(&self) {
-        println!("{}: Rp{}", self.pemilik, self.saldo);
+        println!("{}: Rp{}", self.owner, self.balance);
     }
 
-    fn setor(&mut self, jumlah: i64) {
-        self.saldo += jumlah;
+    fn deposit(&mut self, count: i64) {
+        self.balance += count;
     }
 
-    fn tutup(self) -> i64 {
-        println!("rekening {} ditutup", self.pemilik);
-        self.saldo
+    fn close(self) -> i64 {
+        println!("account {} closed", self.owner);
+        self.balance
     }
 }
 
 fn main() {
-    let mut r = Rekening::new("Dina");
+    let mut r = Account::new("Dina");
     r.info();
-    r.setor(50000);
-    Rekening::setor(&mut r, 25000); // sama saja dengan r.setor(25000)
+    r.deposit(50000);
+    Account::deposit(&mut r, 25000); // the same as r.deposit(25000)
     r.info();
 
-    let sisa = r.tutup();
-    println!("uang dikembalikan: Rp{}", sisa);
+    let remaining = r.close();
+    println!("money returned: Rp{}", remaining);
 }
 ```
 
 ```text
 Dina: Rp0
 Dina: Rp75000
-rekening Dina ditutup
-uang dikembalikan: Rp75000
+account Dina closed
+money returned: Rp75000
 ```
+Setoran kedua sengaja ditulis `Account::deposit(&mut r, 25000)`, bentuk lengkap dari `r.deposit(25000)`. Saat kamu memakai titik, Rust otomatis menambahkan `&mut`, jadi kamu nggak perlu menulis `(&mut r).deposit(...)`. Satu struct juga boleh punya beberapa blok `impl`.
 
-Setoran kedua sengaja ditulis `Rekening::setor(&mut r, 25000)`, bentuk lengkap dari `r.setor(25000)`. Saat kamu memakai titik, Rust otomatis menambahkan `&mut`, jadi kamu nggak perlu menulis `(&mut r).setor(...)`. Satu struct juga boleh punya beberapa blok `impl`.
-
-Lalu bagaimana kalau `r` masih dipakai setelah `tutup`? Method itu menerima `self`, jadi `r` sudah pindah ke dalamnya, dan compiler menolak pemanggilan `info` berikutnya:
+Lalu bagaimana kalau `r` masih dipakai setelah `close`? Method itu menerima `self`, jadi `r` sudah pindah ke dalamnya, dan compiler menolak pemanggilan `info` berikutnya:
 
 ```rust title="error"
-struct Rekening {
-    saldo: i64,
+struct Account {
+    balance: i64,
 }
 
-impl Rekening {
-    fn tutup(self) -> i64 {
-        self.saldo
+impl Account {
+    fn close(self) -> i64 {
+        self.balance
     }
     fn info(&self) {
-        println!("saldo {}", self.saldo);
+        println!("balance {}", self.balance);
     }
 }
 
 fn main() {
-    let r = Rekening { saldo: 100 };
-    let sisa = r.tutup();
+    let r = Account { balance: 100 };
+    let remaining = r.close();
     r.info();
-    println!("{sisa}");
+    println!("{remaining}");
 }
 ```
 
@@ -208,22 +204,22 @@ fn main() {
 error[E0382]: borrow of moved value: `r`
   --> src/main.rs:17:5
    |
-15 |     let r = Rekening { saldo: 100 };
-   |         - move occurs because `r` has type `Rekening`, which does not implement the `Copy` trait
-16 |     let sisa = r.tutup();
+15 |     let r = Account { balance: 100 };
+   |         - move occurs because `r` has type `Account`, which does not implement the `Copy` trait
+16 |     let remaining = r.close();
    |                  ------- `r` moved due to this method call
 17 |     r.info();
    |     ^ value borrowed here after move
 ```
 
 <Aside>
-`self` cocok untuk method yang memang "mengakhiri" atau mengubah wujud nilai, misalnya `tutup`, `into_string`, atau builder yang mengembalikan versi barunya.
+`self` cocok untuk method yang memang "mengakhiri" atau mengubah wujud nilai, misalnya `close`, `into_string`, atau builder yang mengembalikan versi barunya.
 </Aside>
 
 ## Ringkasan
 
 - `struct` memberi nama pada setiap field, dan field cuma bisa diubah kalau binding-nya `mut`.
 - Field init shorthand dan update syntax `..lain` menyingkat pembuatan instance, tapi update syntax memindahkan field non-`Copy`.
-- Tuple struct seperti `Meter(f64)` mencegah nilai setipe tertukar, dan unit struct seperti `Penanda` nggak punya field sama sekali.
+- Tuple struct seperti `Meter(f64)` mencegah nilai setipe tertukar, dan unit struct seperti `Marker` nggak punya field sama sekali.
 - Di `impl`, fungsi tanpa `self` dipanggil lewat `Tipe::fungsi()`, dan constructor lazimnya bernama `new`.
 - Method membaca lewat `&self`, mengubah lewat `&mut self`, dan mengambil alih instance lewat `self`.

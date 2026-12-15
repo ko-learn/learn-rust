@@ -17,23 +17,22 @@ Variabel lokal biasanya ditaruh di stack. Area ini cepat karena data masuk dan k
 use std::mem::size_of;
 
 fn main() {
-    let suhu: i32 = 31; // seluruhnya di stack
-    let kota = String::from("Bandung"); // pointer, len, capacity di stack; teksnya di heap
-    let skor = Box::new(95_u8); // nilai 95 di heap; pointer-nya di stack
+    let temperature: i32 = 31; // entirely on the stack
+    let city = String::from("Bandung"); // pointer, len, capacity on the stack; the text on the heap
+    let score = Box::new(95_u8); // the value 95 on the heap; its pointer on the stack
 
-    println!("suhu = {suhu}, ukuran i32 = {} byte", size_of::<i32>());
-    println!("kota = {kota}, ukuran String = {} byte", size_of::<String>());
-    println!("skor = {skor}, ukuran Box<u8> = {} byte", size_of::<Box<u8>>());
+    println!("temperature = {temperature}, size of i32 = {} bytes", size_of::<i32>());
+    println!("city = {city}, size of String = {} bytes", size_of::<String>());
+    println!("score = {score}, size of Box<u8> = {} bytes", size_of::<Box<u8>>());
 }
 ```
 
 ```text
-suhu = 31, ukuran i32 = 4 byte
-kota = Bandung, ukuran String = 24 byte
-skor = 95, ukuran Box<u8> = 8 byte
+temperature = 31, size of i32 = 4 bytes
+city = Bandung, size of String = 24 bytes
+score = 95, size of Box<u8> = 8 bytes
 ```
-
-Perhatikan angka 24 di baris `kota`. Mau isinya "Bandung" atau satu paragraf penuh, bagian `String` di stack tetap 24 byte di mesin 64-bit, karena yang membesar cuma teks di heap. `skor` juga mirip: angka 95-nya ada di heap, dan stack cuma memegang pointer 8 byte. Kalau kamu mau menaruh satu nilai di heap, `Box<T>` cara yang paling sederhana.
+Perhatikan angka 24 di baris `city`. Mau isinya "Bandung" atau satu paragraf penuh, bagian `String` di stack tetap 24 byte di mesin 64-bit, karena yang membesar cuma teks di heap. `score` juga mirip: angka 95-nya ada di heap, dan stack cuma memegang pointer 8 byte. Kalau kamu mau menaruh satu nilai di heap, `Box<T>` cara yang paling sederhana.
 
 ## Reference: meminjam tanpa menyalin
 
@@ -41,58 +40,56 @@ Sering kali sebuah kode cuma perlu melihat atau mengubah data milik variabel lai
 
 ```rust
 fn main() {
-    let stok = 12;
-    let r = &stok;
-    println!("stok = {stok}, r = {r}, *r + 1 = {}", *r + 1);
+    let stock = 12;
+    let r = &stock;
+    println!("stock = {stock}, r = {r}, *r + 1 = {}", *r + 1);
 
-    let mut nyawa = 3;
-    let kena = &mut nyawa;
-    *kena -= 1; // ubah nilai asli lewat reference
-    println!("nyawa sisa {nyawa}");
+    let mut lives = 3;
+    let hit = &mut lives;
+    *hit -= 1; // change the original value through the reference
+    println!("lives left {lives}");
 }
 ```
 
 ```text
-stok = 12, r = 12, *r + 1 = 13
-nyawa sisa 2
+stock = 12, r = 12, *r + 1 = 13
+lives left 2
 ```
-
-`r` tercetak sebagai 12, sama persis dengan `stok`, karena `println!` menampilkan nilai yang ditunjuk reference. Baris `*kena -= 1` juga mengubah `nyawa` itu sendiri, makanya sisanya jadi 2. Alamatnya bisa kamu lihat pakai format `{:p}`, dan angkanya bakal beda tiap kali program dijalankan.
+`r` tercetak sebagai 12, sama persis dengan `stock`, karena `println!` menampilkan nilai yang ditunjuk reference. Baris `*hit -= 1` juga mengubah `lives` itu sendiri, makanya sisanya jadi 2. Alamatnya bisa kamu lihat pakai format `{:p}`, dan angkanya bakal beda tiap kali program dijalankan.
 
 ## Reference sebagai parameter fungsi
 
-Di kode sehari-hari, reference paling sering muncul di parameter fungsi. `total_belanja` cuma perlu menjumlahkan isi keranjang, jadi parameternya `&Vec<u32>`. `tambah_ongkir` perlu menambah elemen, jadi parameternya `&mut`. Keduanya meminjam `keranjang` tanpa menyalin atau mengambil alih isinya.
+Di kode sehari-hari, reference paling sering muncul di parameter fungsi. `total_shopping` cuma perlu menjumlahkan isi keranjang, jadi parameternya `&Vec<u32>`. `add_shipping` perlu menambah elemen, jadi parameternya `&mut`. Keduanya meminjam `cart` tanpa menyalin atau mengambil alih isinya.
 
 ```rust
-fn total_belanja(harga: &Vec<u32>) -> u32 {
+fn total_shopping(price: &Vec<u32>) -> u32 {
     let mut total = 0;
-    for h in harga {
-        total += h; // h bertipe &u32, operator += menerimanya langsung
+    for h in price {
+        total += h; // h has type &u32, and the += operator accepts it directly
     }
     total
 }
 
-fn tambah_ongkir(harga: &mut Vec<u32>, ongkir: u32) {
-    harga.push(ongkir);
+fn add_shipping(price: &mut Vec<u32>, shipping: u32) {
+    price.push(shipping);
 }
 
 fn main() {
-    let mut keranjang = vec![15_000, 22_500, 8_000];
-    println!("subtotal: {}", total_belanja(&keranjang));
+    let mut cart = vec![15_000, 22_500, 8_000];
+    println!("subtotal: {}", total_shopping(&cart));
 
-    tambah_ongkir(&mut keranjang, 10_000);
-    println!("total + ongkir: {}", total_belanja(&keranjang));
-    println!("isi keranjang: {keranjang:?}");
+    add_shipping(&mut cart, 10_000);
+    println!("total + shipping: {}", total_shopping(&cart));
+    println!("cart contents: {cart:?}");
 }
 ```
 
 ```text
 subtotal: 45500
-total + ongkir: 55500
-isi keranjang: [15000, 22500, 8000, 10000]
+total + shipping: 55500
+cart contents: [15000, 22500, 8000, 10000]
 ```
-
-Mungkin kamu heran kenapa `harga.push(...)` di `tambah_ongkir` ditulis tanpa `*`, padahal `harga` sebuah reference. Pemanggilan method di Rust otomatis melakukan auto-deref, jadi bentuk panjang `(*harga).push(...)` nggak perlu kamu tulis.
+Mungkin kamu heran kenapa `price.push(...)` di `add_shipping` ditulis tanpa `*`, padahal `price` sebuah reference. Pemanggilan method di Rust otomatis melakukan auto-deref, jadi bentuk panjang `(*price).push(...)` nggak perlu kamu tulis.
 
 ## Membandingkan reference
 
@@ -107,17 +104,16 @@ fn main() {
     let rb = &b;
 
     println!("ra == rb? {}", ra == rb);
-    println!("alamat ra sama dengan rb? {}", std::ptr::eq(ra, rb));
-    println!("alamat ra sama dengan ra2? {}", std::ptr::eq(ra, ra2));
+    println!("is the address of ra the same as rb? {}", std::ptr::eq(ra, rb));
+    println!("is the address of ra the same as ra2? {}", std::ptr::eq(ra, ra2));
 }
 ```
 
 ```text
 ra == rb? true
-alamat ra sama dengan rb? false
-alamat ra sama dengan ra2? true
+is the address of ra the same as rb? false
+is the address of ra the same as ra2? true
 ```
-
 `a` dan `b` sama-sama berisi 7, jadi `ra == rb` menghasilkan `true` walaupun keduanya tinggal di alamat berbeda. Cuma `ra` dan `ra2` yang benar-benar menunjuk ke variabel yang sama.
 
 <Aside type="note">

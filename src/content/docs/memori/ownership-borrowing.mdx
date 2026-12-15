@@ -17,205 +17,201 @@ Di C, memori yang kamu minta harus dikembalikan sendiri lewat `free`. Lupa sekal
 
 ## Move
 
-Buat tipe yang datanya di heap, kayak `String` dan `Vec`, `let b = a;` nggak menyalin isi heap-nya. Ownership-nya pindah ke `b`, dan sejak itu `a` nggak boleh dipakai lagi. Perpindahan ini disebut **move**. Contoh berikut mencoba mencetak `pemain` setelah namanya diserahkan ke `juara`:
+Buat tipe yang datanya di heap, kayak `String` dan `Vec`, `let b = a;` nggak menyalin isi heap-nya. Ownership-nya pindah ke `b`, dan sejak itu `a` nggak boleh dipakai lagi. Perpindahan ini disebut **move**. Contoh berikut mencoba mencetak `player` setelah namanya diserahkan ke `champion`:
 
 ```rust title="error"
 fn main() {
-    let pemain = String::from("Raka");
-    let juara = pemain; // ownership pindah ke juara
-    println!("{pemain} menang!");
+    let player = String::from("Raka");
+    let champion = player; // ownership moves to champion
+    println!("{player} wins!");
 }
 ```
 
 ```text
-error[E0382]: borrow of moved value: `pemain`
+error[E0382]: borrow of moved value: `player`
  --> src/main.rs:4:16
   |
-2 |     let pemain = String::from("Raka");
-  |         ------ move occurs because `pemain` has type `String`, which does not implement the `Copy` trait
-3 |     let juara = pemain; // ownership pindah ke juara
+2 |     let player = String::from("Raka");
+  |         ------ move occurs because `player` has type `String`, which does not implement the `Copy` trait
+3 |     let champion = player; // ownership moves to champion
   |                 ------ value moved here
-4 |     println!("{pemain} menang!");
+4 |     println!("{player} wins!");
   |                ^^^^^^ value borrowed here after move
 ```
 
-Pesan error-nya cukup terang: `pemain` udah pindah di baris 3, jadi baris 4 nggak boleh memakainya lagi. Mengoper `String` ke function juga memindahkan ownership, kali ini ke parameter. Kalau nilainya masih kamu butuhkan, function itu harus mengembalikannya, kayak `beri_gelar` di bawah.
+Pesan error-nya cukup terang: `player` udah pindah di baris 3, jadi baris 4 nggak boleh memakainya lagi. Mengoper `String` ke function juga memindahkan ownership, kali ini ke parameter. Kalau nilainya masih kamu butuhkan, function itu harus mengembalikannya, kayak `give_title` di bawah.
 
 ```rust
-fn beri_gelar(nama: String) -> String {
-    format!("{nama} sang Juara")
+fn give_title(name: String) -> String {
+    format!("{name} the Champion")
 }
 
 fn main() {
-    let pemain = String::from("Raka");
-    let pemain = beri_gelar(pemain); // pindah masuk, lalu pindah keluar lagi
-    println!("{pemain}");
+    let player = String::from("Raka");
+    let player = give_title(player); // moved in, then moved out again
+    println!("{player}");
 }
 ```
 
 ```text
-Raka sang Juara
+Raka the Champion
 ```
-
 ## Copy dan clone
 
-Kalau move berlaku buat semua tipe, angka biasa pun bakal repot dipakai. Untungnya, tipe sederhana yang seluruhnya ada di stack, kayak `i32`, `f64`, `bool`, `char`, dan tuple yang isinya tipe-tipe itu, punya trait `Copy`. Nilainya langsung disalin waktu assignment, jadi `skor` di bawah masih bisa dicetak setelah diberikan ke `skor_cadangan`. Data heap nggak pernah disalin otomatis, jadi salinannya harus kamu minta sendiri lewat `.clone()`.
+Kalau move berlaku buat semua tipe, angka biasa pun bakal repot dipakai. Untungnya, tipe sederhana yang seluruhnya ada di stack, kayak `i32`, `f64`, `bool`, `char`, dan tuple yang isinya tipe-tipe itu, punya trait `Copy`. Nilainya langsung disalin waktu assignment, jadi `score` di bawah masih bisa dicetak setelah diberikan ke `score_backup`. Data heap nggak pernah disalin otomatis, jadi salinannya harus kamu minta sendiri lewat `.clone()`.
 
 ```rust
 fn main() {
-    let skor = 80;
-    let skor_cadangan = skor; // Copy: dua-duanya tetap valid
-    println!("skor {skor}, cadangan {skor_cadangan}");
+    let score = 80;
+    let score_backup = score; // Copy: both stay valid
+    println!("score {score}, backup {score_backup}");
 
-    let inventori = vec!["pedang", "perisai"];
-    let mut salinan = inventori.clone(); // salinan isi heap yang baru
-    salinan.push("ramuan");
-    println!("asli: {inventori:?}");
-    println!("salinan: {salinan:?}");
+    let inventory = vec!["sword", "shield"];
+    let mut copy = inventory.clone(); // a new copy of the heap contents
+    copy.push("potion");
+    println!("original: {inventory:?}");
+    println!("copy: {copy:?}");
 }
 ```
 
 ```text
-skor 80, cadangan 80
-asli: ["pedang", "perisai"]
-salinan: ["pedang", "perisai", "ramuan"]
+score 80, backup 80
+original: ["sword", "shield"]
+copy: ["sword", "shield", "potion"]
 ```
 
-Ramuan yang ditambahkan ke `salinan` nggak ikut muncul di `inventori`, karena keduanya punya isi heap sendiri-sendiri.
+Ramuan yang ditambahkan ke `copy` nggak ikut muncul di `inventory`, karena keduanya punya isi heap sendiri-sendiri.
 
 ## Drop
 
-Saat owner keluar dari scope, Rust otomatis memanggil `drop`, dan biasanya proses ini nggak kelihatan sama sekali. Contoh di bawah memasang trait `Drop` sendiri pada `Tiket`, jadi tiap kali sebuah tiket dibuang, ada pesan yang tercetak.
+Saat owner keluar dari scope, Rust otomatis memanggil `drop`, dan biasanya proses ini nggak kelihatan sama sekali. Contoh di bawah memasang trait `Drop` sendiri pada `Ticket`, jadi tiap kali sebuah tiket dibuang, ada pesan yang tercetak.
 
 ```rust
-struct Tiket {
-    kode: String,
+struct Ticket {
+    code: String,
 }
 
-impl Drop for Tiket {
+impl Drop for Ticket {
     fn drop(&mut self) {
-        println!("tiket {} dibuang", self.kode);
+        println!("ticket {} dropped", self.code);
     }
 }
 
 fn main() {
-    let _a = Tiket { kode: String::from("A1") };
+    let _a = Ticket { code: String::from("A1") };
     {
-        let _b = Tiket { kode: String::from("B2") };
-        println!("akhir blok dalam");
+        let _b = Ticket { code: String::from("B2") };
+        println!("end of inner block");
     }
-    let c = Tiket { kode: String::from("C3") };
-    drop(c); // buang sekarang, tidak menunggu akhir main
-    println!("akhir main");
+    let c = Ticket { code: String::from("C3") };
+    drop(c); // drop now, without waiting for the end of main
+    println!("end of main");
 }
 ```
 
 ```text
-akhir blok dalam
-tiket B2 dibuang
-tiket C3 dibuang
-akhir main
-tiket A1 dibuang
+end of inner block
+ticket B2 dropped
+ticket C3 dropped
+end of main
+ticket A1 dropped
 ```
-
 Tiket B2 dibuang begitu blok dalam selesai, dan A1 baru dibuang setelah `main` berakhir. C3 keluar lebih awal karena dibuang manual lewat fungsi `drop()`, tanpa menunggu akhir scope.
 
 ## Borrowing
 
-Pola `beri_gelar` tadi cepat jadi merepotkan kalau fungsinya banyak. Biasanya fungsi cukup meminjam (borrow) lewat reference, `&T` buat membaca atau `&mut T` buat mengubah, dan ownership-nya tetap di pemilik asli.
+Pola `give_title` tadi cepat jadi merepotkan kalau fungsinya banyak. Biasanya fungsi cukup meminjam (borrow) lewat reference, `&T` buat membaca atau `&mut T` buat mengubah, dan ownership-nya tetap di pemilik asli.
 
 ```rust
-fn jumlah_huruf(nama: &String) -> usize {
-    nama.len()
+fn count_letter(name: &String) -> usize {
+    name.len()
 }
 
-fn tambah_bintang(nama: &mut String) {
-    nama.push_str(" *");
+fn add_star(name: &mut String) {
+    name.push_str(" *");
 }
 
 fn main() {
-    let mut pemain = String::from("Sari");
-    println!("{} huruf", jumlah_huruf(&pemain));
-    tambah_bintang(&mut pemain);
-    println!("{pemain}");
+    let mut player = String::from("Sari");
+    println!("{} letters", count_letter(&player));
+    add_star(&mut player);
+    println!("{player}");
 }
 ```
 
 ```text
-4 huruf
+4 letters
 Sari *
 ```
-
 ## Aturan satu `&mut`
 
 Bayangkan dua bagian program sama-sama memegang `&mut` ke daftar nilai yang sama, lalu menambah isinya bergantian. Rust menutup kemungkinan itu dengan satu aturan: dalam satu waktu, kamu boleh punya `&T` sebanyak apa pun atau tepat satu `&mut T`, tapi nggak dua-duanya sekaligus. Aturan ini yang bikin data race nggak mungkin terjadi, dan data nggak bisa diubah diam-diam selagi masih ada yang membacanya.
 
 ```rust title="error"
 fn main() {
-    let mut nilai = vec![70, 85];
-    let a = &mut nilai;
-    let b = &mut nilai;
+    let mut score = vec![70, 85];
+    let a = &mut score;
+    let b = &mut score;
     a.push(90);
     b.push(60);
 }
 ```
 
 ```text
-error[E0499]: cannot borrow `nilai` as mutable more than once at a time
+error[E0499]: cannot borrow `score` as mutable more than once at a time
  --> src/main.rs:4:13
   |
-3 |     let a = &mut nilai;
+3 |     let a = &mut score;
   |             ---------- first mutable borrow occurs here
-4 |     let b = &mut nilai;
+4 |     let b = &mut score;
   |             ^^^^^^^^^^ second mutable borrow occurs here
 5 |     a.push(90);
   |     - first borrow later used here
 ```
 
-Reference baca yang bercampur dengan reference tulis juga ditolak. Di contoh ini, `pertama` masih dipakai setelah `push`:
+Reference baca yang bercampur dengan reference tulis juga ditolak. Di contoh ini, `first` masih dipakai setelah `push`:
 
 ```rust title="error"
 fn main() {
-    let mut nilai = vec![70, 85];
-    let pertama = &nilai[0];
-    nilai.push(90); // bisa memindahkan isi Vec ke alamat baru
-    println!("nilai pertama: {pertama}");
+    let mut score = vec![70, 85];
+    let first = &score[0];
+    score.push(90); // may move the Vec contents to a new address
+    println!("first value: {first}");
 }
 ```
 
 ```text
-error[E0502]: cannot borrow `nilai` as mutable because it is also borrowed as immutable
+error[E0502]: cannot borrow `score` as mutable because it is also borrowed as immutable
  --> src/main.rs:4:5
   |
-3 |     let pertama = &nilai[0];
+3 |     let first = &score[0];
   |                    ----- immutable borrow occurs here
-4 |     nilai.push(90); // bisa memindahkan isi Vec ke alamat baru
+4 |     score.push(90); // may move the Vec contents to a new address
   |     ^^^^^^^^^^^^^^ mutable borrow occurs here
-5 |     println!("nilai pertama: {pertama}");
+5 |     println!("first value: {first}");
   |                               ------- immutable borrow later used here
 ```
 
-Kenapa ditolak? Saat kapasitasnya penuh, `push` bisa memindahkan isi `Vec` ke lokasi heap yang lebih besar, dan `pertama` bakal menunjuk ke memori yang udah dibebaskan.
+Kenapa ditolak? Saat kapasitasnya penuh, `push` bisa memindahkan isi `Vec` ke lokasi heap yang lebih besar, dan `first` bakal menunjuk ke memori yang udah dibebaskan.
 
-Perbaikannya cukup dengan menukar urutan. Borrow berakhir di pemakaian terakhirnya, nggak menunggu akhir scope, jadi begitu `pertama` selesai dicetak, `nilai` boleh dipinjam lagi buat diubah:
+Perbaikannya cukup dengan menukar urutan. Borrow berakhir di pemakaian terakhirnya, nggak menunggu akhir scope, jadi begitu `first` selesai dicetak, `score` boleh dipinjam lagi buat diubah:
 
 ```rust
 fn main() {
-    let mut nilai = vec![70, 85];
-    let pertama = &nilai[0];
-    println!("nilai pertama: {pertama}"); // borrow baca selesai di sini
+    let mut score = vec![70, 85];
+    let first = &score[0];
+    println!("first value: {first}"); // the read borrow ends here
 
-    let ubah = &mut nilai;
-    ubah.push(90);
-    println!("semua nilai: {nilai:?}");
+    let change = &mut score;
+    change.push(90);
+    println!("all values: {score:?}");
 }
 ```
 
 ```text
-nilai pertama: 70
-semua nilai: [70, 85, 90]
+first value: 70
+all values: [70, 85, 90]
 ```
-
 <Aside type="caution">
 Menambal error borrow checker pakai `.clone()` memang menggoda, tapi tiap clone menyalin seluruh data heap. Coba dulu ubah urutan kodenya kayak contoh terakhir, atau pinjam pakai `&`.
 </Aside>

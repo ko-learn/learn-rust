@@ -67,10 +67,10 @@ rustup update
 Perintah lain di bawah lebih jarang dipakai, tapi enak buat disimpan:
 
 ```bash
-rustup show              # lihat toolchain yang aktif
-rustup doc               # buka dokumentasi resmi secara offline
-rustup component add clippy rustfmt   # pastikan linter & formatter terpasang
-rustup self uninstall    # hapus Rust beserta rustup
+rustup show              # show the active toolchain
+rustup doc               # open the official documentation offline
+rustup component add clippy rustfmt   # make sure the linter and formatter are installed
+rustup self uninstall    # delete Rust together with rustup
 ```
 
 ## Editor: VS Code + rust-analyzer
@@ -91,19 +91,18 @@ Zed, Neovim, dan Helix juga bisa memakai rust-analyzer lewat LSP. RustRover dari
 
 ## Uji coba pertama
 
-Sekarang coba compile satu program kecil tanpa Cargo. Simpan kode ini sebagai `cek.rs`, jalankan `rustc cek.rs`, lalu jalankan file yang dihasilkan (`./cek` di macOS/Linux, `.\cek.exe` di Windows):
+Sekarang coba compile satu program kecil tanpa Cargo. Simpan kode ini sebagai `check.rs`, jalankan `rustc check.rs`, lalu jalankan file yang dihasilkan (`./check` di macOS/Linux, `.\check.exe` di Windows):
 
 ```rust
 fn main() {
-    let bahasa = "Rust";
-    println!("{bahasa} sudah terpasang dan siap dipakai!");
+    let language = "Rust";
+    println!("{language} is installed and ready to use!");
 }
 ```
 
 ```text
-Rust sudah terpasang dan siap dipakai!
+Rust is installed and ready to use!
 ```
-
 Kalau kalimat itu muncul, compiler dan linker-mu udah beres. Arti `fn main` dan `println!`, juga cara kerja Cargo, dibahas di bab berikutnya.
 
 ## Ringkasan

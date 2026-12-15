@@ -15,8 +15,8 @@ Cara kerja iterator paling gampang dilihat dengan memanggil `next` sendiri. Meth
 
 ```rust
 fn main() {
-    let antrean = vec!["Andi", "Budi", "Cici"];
-    let mut it = antrean.iter();
+    let queue = vec!["Andi", "Budi", "Cici"];
+    let mut it = queue.iter();
 
     println!("{:?}", it.next());
     println!("{:?}", it.next());
@@ -32,30 +32,30 @@ Some("Cici")
 None
 ```
 
-`antrean` cuma berisi tiga nama, jadi panggilan keempat menghasilkan `None`. Loop `for` melakukan hal yang sama di balik layar, yaitu memanggil `next` terus sampai ketemu `None`.
+`queue` cuma berisi tiga nama, jadi panggilan keempat menghasilkan `None`. Loop `for` melakukan hal yang sama di balik layar, yaitu memanggil `next` terus sampai ketemu `None`.
 
 ## `iter`, `iter_mut`, dan `into_iter`
 
 Ketiga method ini sama-sama membuat iterator dari koleksi, tapi isi yang kamu terima di tiap langkah berbeda.
 
-`iter()` memberi pinjaman `&T`, sehingga `nilai` di bawah masih utuh dan bisa dipakai lagi. Kalau elemennya mau diubah, pakai `iter_mut()` yang memberi `&mut T`. `into_iter()` mengambil ownership tiap elemen (`T`), jadi `nama` nggak bisa dipakai lagi setelah loop-nya selesai. Kalau kamu lebih sering menulis `for`, ketiganya setara dengan `for x in &v`, `for x in &mut v`, dan `for x in v`.
+`iter()` memberi pinjaman `&T`, sehingga `score` di bawah masih utuh dan bisa dipakai lagi. Kalau elemennya mau diubah, pakai `iter_mut()` yang memberi `&mut T`. `into_iter()` mengambil ownership tiap elemen (`T`), jadi `name` nggak bisa dipakai lagi setelah loop-nya selesai. Kalau kamu lebih sering menulis `for`, ketiganya setara dengan `for x in &v`, `for x in &mut v`, dan `for x in v`.
 
 ```rust
 fn main() {
-    let mut nilai = vec![70, 85, 60];
+    let mut score = vec![70, 85, 60];
 
-    for n in nilai.iter() {
+    for n in score.iter() {
         print!("{n} ");
     }
     println!();
 
-    for n in nilai.iter_mut() {
+    for n in score.iter_mut() {
         *n += 5;
     }
-    println!("{:?}", nilai);
+    println!("{:?}", score);
 
-    let nama = vec![String::from("rina"), String::from("dodi")];
-    for n in nama.into_iter() {
+    let name = vec![String::from("rina"), String::from("dodi")];
+    for n in name.into_iter() {
         println!("{}", n.to_uppercase());
     }
 }
@@ -68,7 +68,7 @@ RINA
 DODI
 ```
 
-Di loop kedua, `*n += 5` mengubah angka langsung di dalam vector, makanya `nilai` berubah jadi `[75, 90, 65]`.
+Di loop kedua, `*n += 5` mengubah angka langsung di dalam vector, makanya `score` berubah jadi `[75, 90, 65]`.
 
 ## Adapter dan consumer
 
@@ -76,54 +76,53 @@ Method di iterator kira-kira terbagi dua kelompok. **Adapter** kayak `map`, `fil
 
 ```rust
 fn main() {
-    let nilai = vec![78, 45, 92, 60, 88, 55];
+    let score = vec![78, 45, 92, 60, 88, 55];
 
-    let lulus: Vec<i32> = nilai.iter().copied().filter(|&n| n >= 60).collect();
-    let bonus: Vec<i32> = nilai.iter().map(|n| n + 5).collect();
-    let total: i32 = nilai.iter().sum();
-    let rata = total as f64 / nilai.len() as f64;
-    let ada_sempurna = nilai.iter().any(|&n| n == 100);
+    let pass: Vec<i32> = score.iter().copied().filter(|&n| n >= 60).collect();
+    let bonus: Vec<i32> = score.iter().map(|n| n + 5).collect();
+    let total: i32 = score.iter().sum();
+    let average = total as f64 / score.len() as f64;
+    let has_perfect = score.iter().any(|&n| n == 100);
 
-    println!("Lulus: {:?}", lulus);
+    println!("Passed: {:?}", pass);
     println!("Plus bonus: {:?}", bonus);
-    println!("Total: {total}, rata-rata: {rata:.1}");
-    println!("Ada nilai 100? {ada_sempurna}");
-    println!("Tertinggi: {:?}", nilai.iter().max());
+    println!("Total: {total}, average: {average:.1}");
+    println!("Any score of 100? {has_perfect}");
+    println!("Highest: {:?}", score.iter().max());
 }
 ```
 
 ```text
-Lulus: [78, 92, 60, 88]
+Passed: [78, 92, 60, 88]
 Plus bonus: [83, 50, 97, 65, 93, 60]
-Total: 418, rata-rata: 69.7
-Ada nilai 100? false
-Tertinggi: Some(92)
+Total: 418, average: 69.7
+Any score of 100? false
+Highest: Some(92)
 ```
-
-Nilai 45 dan 55 tersaring, sisanya masuk ke `lulus`. Di rantai itu, `.copied()` mengubah `&i32` jadi `i32` biar pola `|&n|` di `filter` tetap sederhana. Anotasi `Vec<i32>` dan `i32` juga perlu ditulis, karena `collect` dan `sum` nggak bisa menebak sendiri tipe hasil yang kamu mau.
+Nilai 45 dan 55 tersaring, sisanya masuk ke `pass`. Di rantai itu, `.copied()` mengubah `&i32` jadi `i32` biar pola `|&n|` di `filter` tetap sederhana. Anotasi `Vec<i32>` dan `i32` juga perlu ditulis, karena `collect` dan `sum` nggak bisa menebak sendiri tipe hasil yang kamu mau.
 
 Rantainya boleh sepanjang yang kamu perlukan. Di bawah ini `zip` memasangkan nama dengan skor, `enumerate` menambahkan nomor urut, lalu beberapa kombinasi lain dicoba:
 
 ```rust
 fn main() {
-    let siswa = ["Ani", "Bayu", "Citra", "Dedi"];
-    let skor = [88, 72, 95, 64];
+    let student = ["Ani", "Bayu", "Citra", "Dedi"];
+    let score = [88, 72, 95, 64];
 
-    for (i, (nama, s)) in siswa.iter().zip(skor.iter()).enumerate() {
-        println!("{}. {nama}: {s}", i + 1);
+    for (i, (name, s)) in student.iter().zip(score.iter()).enumerate() {
+        println!("{}. {name}: {s}", i + 1);
     }
 
-    let genap_kuadrat: Vec<u32> = (1..=10).filter(|x| x % 2 == 0).map(|x| x * x).take(3).collect();
-    println!("{:?}", genap_kuadrat);
+    let even_square: Vec<u32> = (1..=10).filter(|x| x % 2 == 0).map(|x| x * x).take(3).collect();
+    println!("{:?}", even_square);
 
-    let total_huruf = siswa.iter().fold(0, |acc, nama| acc + nama.len());
-    println!("Total huruf: {total_huruf}");
+    let total_letter = student.iter().fold(0, |acc, name| acc + name.len());
+    println!("Total letters: {total_letter}");
 
-    let pertama_di_atas_90 = siswa.iter().zip(skor).find(|(_, s)| *s > 90);
-    println!("{:?}", pertama_di_atas_90);
+    let first_di_top_90 = student.iter().zip(score).find(|(_, s)| *s > 90);
+    println!("{:?}", first_di_top_90);
 
-    let mundur: Vec<&str> = siswa.iter().rev().skip(1).copied().collect();
-    println!("{:?}", mundur);
+    let countdown: Vec<&str> = student.iter().rev().skip(1).copied().collect();
+    println!("{:?}", countdown);
 }
 ```
 
@@ -133,40 +132,38 @@ fn main() {
 3. Citra: 95
 4. Dedi: 64
 [4, 16, 36]
-Total huruf: 16
+Total letters: 16
 Some(("Citra", 95))
 ["Citra", "Bayu", "Ani"]
 ```
-
-Di `genap_kuadrat`, `1..=10` sebenarnya punya lima angka genap, tapi `take(3)` cuma meneruskan tiga yang pertama.
+Di `even_square`, `1..=10` sebenarnya punya lima angka genap, tapi `take(3)` cuma meneruskan tiga yang pertama.
 
 ## Iterator itu lazy
 
-Coba perhatikan urutan output di bawah. Teks "belum ada yang dihitung" muncul duluan, padahal `map` ditulis di atasnya.
+Coba perhatikan urutan output di bawah. Teks "nothing calculated yet" muncul duluan, padahal `map` ditulis di atasnya.
 
 ```rust
 fn main() {
-    let harga = [100, 200, 300];
-    let proses = harga.iter().map(|h| {
-        println!("menghitung {h}");
+    let price = [100, 200, 300];
+    let process = price.iter().map(|h| {
+        println!("calculating {h}");
         h * 2
     });
 
-    println!("belum ada yang dihitung");
-    let hasil: Vec<i32> = proses.collect();
-    println!("{:?}", hasil);
+    println!("nothing calculated yet");
+    let result: Vec<i32> = process.collect();
+    println!("{:?}", result);
 }
 ```
 
 ```text
-belum ada yang dihitung
-menghitung 100
-menghitung 200
-menghitung 300
+nothing calculated yet
+calculating 100
+calculating 200
+calculating 300
 [200, 400, 600]
 ```
-
-Adapter nggak mengerjakan apa-apa sampai ada consumer yang menarik nilainya. Selama belum ada `collect` (atau `for`, `sum`, dan sejenisnya), `proses` cuma rencana. Closure di dalam `map` baru jalan waktu `collect` meminta nilainya satu per satu.
+Adapter nggak mengerjakan apa-apa sampai ada consumer yang menarik nilainya. Selama belum ada `collect` (atau `for`, `sum`, dan sejenisnya), `process` cuma rencana. Closure di dalam `map` baru jalan waktu `collect` meminta nilainya satu per satu.
 
 <Aside type="caution">
 Baris `v.iter().map(...);` tanpa consumer nggak pernah menjalankan closure-nya. Compiler biasanya mengingatkan lewat warning "unused `Map` that must be used". Kalau yang kamu perlukan cuma efek samping kayak `println!`, pakai `for` atau `for_each`.
@@ -177,32 +174,32 @@ Baris `v.iter().map(...);` tanpa consumer nggak pernah menjalankan closure-nya. 
 Iterator nggak harus berasal dari koleksi. Hitung mundur peluncuran roket, misalnya, cuma butuh satu angka yang terus berkurang. Cukup implementasikan trait `Iterator` untuk struct-mu dengan menentukan `type Item` dan menulis `next`. Semua adapter dan consumer (`filter`, `sum`, `for`, dan lainnya) langsung ikut bisa dipakai tanpa kode tambahan.
 
 ```rust
-struct HitungMundur {
-    sisa: u32,
+struct Countdown {
+    remaining: u32,
 }
 
-impl Iterator for HitungMundur {
+impl Iterator for Countdown {
     type Item = u32;
 
     fn next(&mut self) -> Option<u32> {
-        if self.sisa == 0 {
+        if self.remaining == 0 {
             None
         } else {
-            let sekarang = self.sisa;
-            self.sisa -= 1;
-            Some(sekarang)
+            let now = self.remaining;
+            self.remaining -= 1;
+            Some(now)
         }
     }
 }
 
 fn main() {
-    for n in (HitungMundur { sisa: 3 }) {
+    for n in (Countdown { remaining: 3 }) {
         println!("{n}...");
     }
-    println!("Meluncur!");
+    println!("Liftoff!");
 
-    let total_ganjil: u32 = HitungMundur { sisa: 5 }.filter(|n| n % 2 == 1).sum();
-    println!("Jumlah angka ganjil dari 5 ke 1: {total_ganjil}");
+    let total_odd: u32 = Countdown { remaining: 5 }.filter(|n| n % 2 == 1).sum();
+    println!("Sum of odd numbers from 5 to 1: {total_odd}");
 }
 ```
 
@@ -210,15 +207,14 @@ fn main() {
 3...
 2...
 1...
-Meluncur!
-Jumlah angka ganjil dari 5 ke 1: 9
+Liftoff!
+Sum of odd numbers from 5 to 1: 9
 ```
-
 Di baris terakhir, `filter` menyaring 5, 4, 3, 2, 1 dan menyisakan 5, 3, dan 1, yang jumlahnya 9.
 
 ## Ringkasan
 
-- Inti setiap iterator ada di `next`, yang mengembalikan `Some(nilai)` sampai datanya habis, lalu `None`.
+- Inti setiap iterator ada di `next`, yang mengembalikan `Some(score)` sampai datanya habis, lalu `None`.
 - `iter()`, `iter_mut()`, dan `into_iter()` masing-masing memberi `&T`, `&mut T`, dan `T`.
 - Adapter seperti `map` dan `filter` menyusun rantai, lalu consumer seperti `collect` atau `sum` yang menjalankannya. Tanpa consumer, nggak ada yang dikerjakan.
 - Struct apa pun bisa jadi iterator cukup dengan `type Item` dan `next`, dan langsung dapat semua method lainnya.

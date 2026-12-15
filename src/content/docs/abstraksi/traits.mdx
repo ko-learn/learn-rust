@@ -11,182 +11,179 @@ Toko di sebuah game menjual pedang dan ramuan. Masing-masing punya struct sendir
 
 ## Mendefinisikan dan mengimplementasikan trait
 
-Trait `Item` di bawah cuma berisi signature `nama` dan `harga`, tanpa isi. `Pedang` dan `Ramuan` masing-masing menulis blok `impl NamaTrait for NamaTipe`, dan di situ semua method-nya wajib diisi.
+Trait `Item` di bawah cuma berisi signature `name` dan `price`, tanpa isi. `Sword` dan `Potion` masing-masing menulis blok `impl NamaTrait for NamaTipe`, dan di situ semua method-nya wajib diisi.
 
 ```rust
 trait Item {
-    fn nama(&self) -> String;
-    fn harga(&self) -> u32;
+    fn name(&self) -> String;
+    fn price(&self) -> u32;
 }
 
-struct Pedang {
-    kekuatan: u32,
+struct Sword {
+    power: u32,
 }
 
-struct Ramuan {
+struct Potion {
     hp: u32,
 }
 
-impl Item for Pedang {
-    fn nama(&self) -> String {
-        format!("Pedang +{}", self.kekuatan)
+impl Item for Sword {
+    fn name(&self) -> String {
+        format!("Sword +{}", self.power)
     }
-    fn harga(&self) -> u32 {
-        self.kekuatan * 100
+    fn price(&self) -> u32 {
+        self.power * 100
     }
 }
 
-impl Item for Ramuan {
-    fn nama(&self) -> String {
-        format!("Ramuan {} HP", self.hp)
+impl Item for Potion {
+    fn name(&self) -> String {
+        format!("Potion {} HP", self.hp)
     }
-    fn harga(&self) -> u32 {
+    fn price(&self) -> u32 {
         self.hp / 2
     }
 }
 
 fn main() {
-    let p = Pedang { kekuatan: 5 };
-    let r = Ramuan { hp: 50 };
-    println!("{} seharga {} koin", p.nama(), p.harga());
-    println!("{} seharga {} koin", r.nama(), r.harga());
+    let p = Sword { power: 5 };
+    let r = Potion { hp: 50 };
+    println!("{} costs {} coins", p.name(), p.price());
+    println!("{} costs {} coins", r.name(), r.price());
 }
 ```
 
 ```text
-Pedang +5 seharga 500 koin
-Ramuan 50 HP seharga 25 koin
+Sword +5 costs 500 coins
+Potion 50 HP costs 25 coins
 ```
-
 ## Default method
 
-Misalkan semua barang butuh label kayak "Ramuan (25 koin)". Daripada menulis format yang sama di tiap `impl`, isinya bisa langsung ditulis di trait. Tipe yang mengimplementasikan trait otomatis kebagian isi itu, tapi tetap boleh menimpanya (override) kalau butuh tampilan lain. Di sini `label` memanggil `nama` dan `harga` dari trait yang sama, dan `PedangLegendaris` memilih menulis versinya sendiri.
+Misalkan semua barang butuh label kayak "Potion (25 coins)". Daripada menulis format yang sama di tiap `impl`, isinya bisa langsung ditulis di trait. Tipe yang mengimplementasikan trait otomatis kebagian isi itu, tapi tetap boleh menimpanya (override) kalau butuh tampilan lain. Di sini `label` memanggil `name` dan `price` dari trait yang sama, dan `LegendarySword` memilih menulis versinya sendiri.
 
 ```rust
 trait Item {
-    fn nama(&self) -> String;
-    fn harga(&self) -> u32;
+    fn name(&self) -> String;
+    fn price(&self) -> u32;
 
     fn label(&self) -> String {
-        format!("{} ({} koin)", self.nama(), self.harga())
+        format!("{} ({} coins)", self.name(), self.price())
     }
 }
 
-struct Ramuan;
-struct PedangLegendaris;
+struct Potion;
+struct LegendarySword;
 
-impl Item for Ramuan {
-    fn nama(&self) -> String {
-        String::from("Ramuan")
+impl Item for Potion {
+    fn name(&self) -> String {
+        String::from("Potion")
     }
-    fn harga(&self) -> u32 {
+    fn price(&self) -> u32 {
         25
     }
 }
 
-impl Item for PedangLegendaris {
-    fn nama(&self) -> String {
+impl Item for LegendarySword {
+    fn name(&self) -> String {
         String::from("Excalibur")
     }
-    fn harga(&self) -> u32 {
+    fn price(&self) -> u32 {
         9999
     }
     fn label(&self) -> String {
-        format!("*** {} *** (tidak dijual)", self.nama())
+        format!("*** {} *** (not for sale)", self.name())
     }
 }
 
 fn main() {
-    println!("{}", Ramuan.label());
-    println!("{}", PedangLegendaris.label());
+    println!("{}", Potion.label());
+    println!("{}", LegendarySword.label());
 }
 ```
 
 ```text
-Ramuan (25 koin)
-*** Excalibur *** (tidak dijual)
+Potion (25 coins)
+*** Excalibur *** (not for sale)
 ```
-
 ## Trait sebagai parameter
 
-Fungsi yang mau menerima barang apa aja, asal mengimplementasikan `Item`, bisa ditulis dalam beberapa bentuk. Yang paling singkat `impl Item`, cocok buat parameter sederhana kayak di `tampilkan`. Bentuk lengkapnya trait bound `<T: Item>`, yang wajib dipakai kalau dua parameter harus bertipe sama, misalnya `a: &T, b: &T`. `lebih_mahal` sengaja memakai dua parameter tipe terpisah, `A` dan `B`, supaya pedang bisa dibandingkan dengan ramuan.
+Fungsi yang mau menerima barang apa aja, asal mengimplementasikan `Item`, bisa ditulis dalam beberapa bentuk. Yang paling singkat `impl Item`, cocok buat parameter sederhana kayak di `show`. Bentuk lengkapnya trait bound `<T: Item>`, yang wajib dipakai kalau dua parameter harus bertipe sama, misalnya `a: &T, b: &T`. `more_expensive` sengaja memakai dua parameter tipe terpisah, `A` dan `B`, supaya pedang bisa dibandingkan dengan ramuan.
 
-Kalau bound-nya banyak dan digabung pakai `+`, `where` memindahkannya ke bawah signature biar lebih enak dibaca, kayak di `periksa`. `impl Trait` juga bisa ditaruh di posisi return, contohnya `hadiah_harian`.
+Kalau bound-nya banyak dan digabung pakai `+`, `where` memindahkannya ke bawah signature biar lebih enak dibaca, kayak di `inspect`. `impl Trait` juga bisa ditaruh di posisi return, contohnya `prize_daily`.
 
 ```rust
 use std::fmt::Debug;
 
 trait Item {
-    fn nama(&self) -> String;
-    fn harga(&self) -> u32;
+    fn name(&self) -> String;
+    fn price(&self) -> u32;
 }
 
 #[derive(Debug)]
-struct Pedang {
-    kekuatan: u32,
+struct Sword {
+    power: u32,
 }
 
 #[derive(Debug)]
-struct Ramuan {
+struct Potion {
     hp: u32,
 }
 
-impl Item for Pedang {
-    fn nama(&self) -> String {
-        format!("Pedang +{}", self.kekuatan)
+impl Item for Sword {
+    fn name(&self) -> String {
+        format!("Sword +{}", self.power)
     }
-    fn harga(&self) -> u32 {
-        self.kekuatan * 100
+    fn price(&self) -> u32 {
+        self.power * 100
     }
 }
 
-impl Item for Ramuan {
-    fn nama(&self) -> String {
-        format!("Ramuan {} HP", self.hp)
+impl Item for Potion {
+    fn name(&self) -> String {
+        format!("Potion {} HP", self.hp)
     }
-    fn harga(&self) -> u32 {
+    fn price(&self) -> u32 {
         self.hp / 2
     }
 }
 
-fn tampilkan(item: &impl Item) {
-    println!("{} - {} koin", item.nama(), item.harga());
+fn show(item: &impl Item) {
+    println!("{} - {} coins", item.name(), item.price());
 }
 
-fn lebih_mahal<A: Item, B: Item>(a: &A, b: &B) -> String {
-    if a.harga() >= b.harga() { a.nama() } else { b.nama() }
+fn more_expensive<A: Item, B: Item>(a: &A, b: &B) -> String {
+    if a.price() >= b.price() { a.name() } else { b.name() }
 }
 
-fn periksa<T>(item: &T)
+fn inspect<T>(item: &T)
 where
     T: Item + Debug,
 {
     println!("Debug: {:?}", item);
 }
 
-fn hadiah_harian() -> impl Item {
-    Ramuan { hp: 100 }
+fn prize_daily() -> impl Item {
+    Potion { hp: 100 }
 }
 
 fn main() {
-    let p = Pedang { kekuatan: 2 };
-    let r = Ramuan { hp: 300 };
+    let p = Sword { power: 2 };
+    let r = Potion { hp: 300 };
 
-    tampilkan(&p);
-    println!("Lebih mahal: {}", lebih_mahal(&p, &r));
-    periksa(&r);
-    tampilkan(&hadiah_harian());
+    show(&p);
+    println!("More expensive: {}", more_expensive(&p, &r));
+    inspect(&r);
+    show(&prize_daily());
 }
 ```
 
 ```text
-Pedang +2 - 200 koin
-Lebih mahal: Pedang +2
-Debug: Ramuan { hp: 300 }
-Ramuan 100 HP - 50 koin
+Sword +2 - 200 coins
+More expensive: Sword +2
+Debug: Potion { hp: 300 }
+Potion 100 HP - 50 coins
 ```
-
-Di semua bentuk tadi, method mana yang dipanggil udah ditentukan saat compile, dan ini disebut static dispatch. Compiler bikin versi fungsi khusus buat tiap tipe yang dipakai, misalnya satu `tampilkan` buat `Pedang` dan satu lagi buat `Ramuan`, jadi nggak ada biaya tambahan waktu runtime.
+Di semua bentuk tadi, method mana yang dipanggil udah ditentukan saat compile, dan ini disebut static dispatch. Compiler bikin versi fungsi khusus buat tiap tipe yang dipakai, misalnya satu `show` buat `Sword` dan satu lagi buat `Potion`, jadi nggak ada biaya tambahan waktu runtime.
 
 ## `dyn Trait`: banyak tipe dalam satu koleksi
 
@@ -194,150 +191,147 @@ Static dispatch punya batas. Tas pemain berisi pedang dan ramuan sekaligus, pada
 
 ```rust
 trait Item {
-    fn nama(&self) -> String;
-    fn harga(&self) -> u32;
+    fn name(&self) -> String;
+    fn price(&self) -> u32;
 }
 
-struct Pedang {
-    kekuatan: u32,
+struct Sword {
+    power: u32,
 }
 
-struct Ramuan {
+struct Potion {
     hp: u32,
 }
 
-impl Item for Pedang {
-    fn nama(&self) -> String {
-        format!("Pedang +{}", self.kekuatan)
+impl Item for Sword {
+    fn name(&self) -> String {
+        format!("Sword +{}", self.power)
     }
-    fn harga(&self) -> u32 {
-        self.kekuatan * 100
+    fn price(&self) -> u32 {
+        self.power * 100
     }
 }
 
-impl Item for Ramuan {
-    fn nama(&self) -> String {
-        format!("Ramuan {} HP", self.hp)
+impl Item for Potion {
+    fn name(&self) -> String {
+        format!("Potion {} HP", self.hp)
     }
-    fn harga(&self) -> u32 {
+    fn price(&self) -> u32 {
         self.hp / 2
     }
 }
 
 fn main() {
-    let tas: Vec<Box<dyn Item>> = vec![
-        Box::new(Pedang { kekuatan: 3 }),
-        Box::new(Ramuan { hp: 40 }),
-        Box::new(Ramuan { hp: 60 }),
+    let bag: Vec<Box<dyn Item>> = vec![
+        Box::new(Sword { power: 3 }),
+        Box::new(Potion { hp: 40 }),
+        Box::new(Potion { hp: 60 }),
     ];
 
     let mut total = 0;
-    for item in &tas {
-        println!("- {}", item.nama());
-        total += item.harga();
+    for item in &bag {
+        println!("- {}", item.name());
+        total += item.price();
     }
-    println!("Total nilai tas: {total} koin");
+    println!("Total bag value: {total} coins");
 }
 ```
 
 ```text
-- Pedang +3
-- Ramuan 40 HP
-- Ramuan 60 HP
-Total nilai tas: 350 koin
+- Sword +3
+- Potion 40 HP
+- Potion 60 HP
+Total bag value: 350 coins
 ```
-
 Angka 350 berasal dari 300 koin buat pedang, ditambah 20 dan 30 buat dua ramuan.
 
 <Aside type="caution">
-Fungsi dengan return `impl Trait`, kayak `hadiah_harian`, cuma boleh mengembalikan satu tipe konkret. Kalau hadiahnya kadang `Pedang` dan kadang `Ramuan` tergantung cabang `if`, ganti tipe return-nya jadi `Box<dyn Item>`.
+Fungsi dengan return `impl Trait`, kayak `prize_daily`, cuma boleh mengembalikan satu tipe konkret. Kalau hadiahnya kadang `Sword` dan kadang `Potion` tergantung cabang `if`, ganti tipe return-nya jadi `Box<dyn Item>`.
 </Aside>
 
 ## `derive` dan trait standar
 
 Trait standar kayak `Debug` jarang perlu kamu tulis sendiri, karena atribut `#[derive(...)]` bisa membuatkannya otomatis. Tiga yang paling sering muncul ada `Debug` buat mencetak pakai `{:?}`, `Clone` buat duplikasi lewat `.clone()`, dan `PartialEq` buat membandingkan pakai `==`. `Copy`, `Default`, `PartialOrd`, dan `Hash` juga bisa di-derive.
 
-Pengecualiannya `Display`, trait yang dipakai format `{}`. Rust nggak bisa menebak tampilan yang kamu mau, jadi `Skor` di bawah mengimplementasikannya sendiri.
+Pengecualiannya `Display`, trait yang dipakai format `{}`. Rust nggak bisa menebak tampilan yang kamu mau, jadi `Score` di bawah mengimplementasikannya sendiri.
 
 ```rust
 use std::fmt;
 
 #[derive(Debug, Clone, PartialEq)]
-struct Skor {
-    pemain: String,
-    poin: u32,
+struct Score {
+    player: String,
+    points: u32,
 }
 
-impl fmt::Display for Skor {
+impl fmt::Display for Score {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{} meraih {} poin", self.pemain, self.poin)
+        write!(f, "{} scored {} points", self.player, self.points)
     }
 }
 
 fn main() {
-    let a = Skor { pemain: String::from("Rina"), poin: 90 };
+    let a = Score { player: String::from("Rina"), points: 90 };
     let b = a.clone();
 
     println!("{:?}", a);
     println!("{}", b);
-    println!("Sama? {}", a == b);
+    println!("Equal? {}", a == b);
 }
 ```
 
 ```text
-Skor { pemain: "Rina", poin: 90 }
-Rina meraih 90 poin
-Sama? true
+Score { player: "Rina", points: 90 }
+Rina scored 90 points
+Equal? true
 ```
-
 ## Associated type
 
-Peti koin berisi angka, peti gulungan berisi teks, jadi `buka` harus mengembalikan tipe yang beda di tiap implementasi. Trait bisa menangani ini lewat **associated type**, tipe "placeholder" yang ditulis `type Nama;` lalu diisi oleh masing-masing implementasi. Bedanya dengan generic, satu tipe cuma bisa mengimplementasikan trait itu sekali, dengan satu pilihan tipe. Trait `Iterator` juga memakai pola ini lewat `type Item`.
+Peti koin berisi angka, peti gulungan berisi teks, jadi `open` harus mengembalikan tipe yang beda di tiap implementasi. Trait bisa menangani ini lewat **associated type**, tipe "placeholder" yang ditulis `type Nama;` lalu diisi oleh masing-masing implementasi. Bedanya dengan generic, satu tipe cuma bisa mengimplementasikan trait itu sekali, dengan satu pilihan tipe. Trait `Iterator` juga memakai pola ini lewat `type Item`.
 
 ```rust
-trait Peti {
-    type Isi;
-    fn buka(&self) -> Self::Isi;
+trait Chest {
+    type Content;
+    fn open(&self) -> Self::Content;
 }
 
-struct PetiKoin {
-    jumlah: u32,
+struct CoinChest {
+    count: u32,
 }
 
-struct PetiGulungan {
-    mantra: String,
+struct ScrollChest {
+    spell: String,
 }
 
-impl Peti for PetiKoin {
-    type Isi = u32;
-    fn buka(&self) -> u32 {
-        self.jumlah
+impl Chest for CoinChest {
+    type Content = u32;
+    fn open(&self) -> u32 {
+        self.count
     }
 }
 
-impl Peti for PetiGulungan {
-    type Isi = String;
-    fn buka(&self) -> String {
-        self.mantra.clone()
+impl Chest for ScrollChest {
+    type Content = String;
+    fn open(&self) -> String {
+        self.spell.clone()
     }
 }
 
 fn main() {
-    let koin = PetiKoin { jumlah: 250 };
-    let gulungan = PetiGulungan { mantra: String::from("Bola Api") };
-    println!("Dapat {} koin", koin.buka());
-    println!("Dapat mantra {}", gulungan.buka());
+    let coin = CoinChest { count: 250 };
+    let scroll = ScrollChest { spell: String::from("Fireball") };
+    println!("Got {} coins", coin.open());
+    println!("Got spell {}", scroll.open());
 }
 ```
 
 ```text
-Dapat 250 koin
-Dapat mantra Bola Api
+Got 250 coins
+Got spell Fireball
 ```
-
 ## Ringkasan
 
 - Tiap tipe mengimplementasikan trait lewat `impl Trait for Tipe`, dan default method memberi isi bawaan yang tetap bisa di-override.
 - `impl Trait`, `<T: Trait>`, dan `where` diselesaikan saat compile (static dispatch). Koleksi berisi tipe campuran butuh `dyn Trait` di balik `Box`/`&`.
 - `#[derive(Debug, Clone, PartialEq)]` menghemat banyak kode, tapi `Display` tetap ditulis manual.
-- Associated type (`type Isi;`) membiarkan tiap implementasi memilih tipe terkaitnya sendiri.
+- Associated type (`type Content;`) membiarkan tiap implementasi memilih tipe terkaitnya sendiri.

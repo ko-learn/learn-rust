@@ -7,23 +7,23 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Begitu program toko kamu tembus beberapa ratus baris, mencari fungsi `pajak` di satu file mulai merepotkan. Rust menyediakan *module system* untuk memecahnya: package, crate, module, dan aturan siapa boleh mengakses apa.
+Begitu program toko kamu tembus beberapa ratus baris, mencari fungsi `tax` di satu file mulai merepotkan. Rust menyediakan *module system* untuk memecahnya: package, crate, module, dan aturan siapa boleh mengakses apa.
 
 ## Package dan crate
 
 Folder ber-`Cargo.toml` disebut package, dan isinya satu crate atau lebih. **Crate** sendiri satu unit kompilasi. Binary crate punya `fn main` dan menghasilkan program yang bisa dijalankan, sementara library crate nggak punya `main` dan dipakai crate lain.
 
 ```text
-toko/
+shop/
 ├── Cargo.toml
 └── src/
-    ├── main.rs      ← crate root untuk binary crate "toko"
-    ├── lib.rs       ← (opsional) crate root untuk library crate "toko"
+    ├── main.rs      ← crate root for the binary crate "shop"
+    ├── lib.rs       ← (optional) crate root for the library crate "shop"
     └── bin/
-        └── admin.rs ← (opsional) binary crate tambahan "admin"
+        └── admin.rs ← (optional) extra binary crate "admin"
 ```
 
-Package `toko` boleh punya banyak binary crate seperti `admin`, tapi library crate-nya maksimal satu. `main.rs` dan `lib.rs` disebut *crate root*, titik awal compiler menyusun pohon module.
+Package `shop` boleh punya banyak binary crate seperti `admin`, tapi library crate-nya maksimal satu. `main.rs` dan `lib.rs` disebut *crate root*, titik awal compiler menyusun pohon module.
 
 ## Path dan item
 
@@ -31,61 +31,59 @@ Fungsi, struct, enum, konstanta, dan module sama-sama disebut item. Path untuk m
 
 ```rust
 fn main() {
-    let tertinggi = std::cmp::max(70, 85);
-    let terendah = std::cmp::min(70, 85);
-    println!("Nilai tertinggi: {tertinggi}, terendah: {terendah}");
+    let highest = std::cmp::max(70, 85);
+    let lowest = std::cmp::min(70, 85);
+    println!("Highest score: {highest}, lowest: {lowest}");
 }
 ```
 
 ```text
-Nilai tertinggi: 85, terendah: 70
+Highest score: 85, lowest: 70
 ```
-
 ## Inline module dan privacy
 
-Module dibuat dengan keyword `mod`, dan isinya defaultnya private: cuma bisa diakses dari module itu sendiri dan turunannya. Di `kasir`, `total` diberi `pub` supaya `main` bisa memanggilnya, sementara `pajak` tetap private.
+Module dibuat dengan keyword `mod`, dan isinya defaultnya private: cuma bisa diakses dari module itu sendiri dan turunannya. Di `cashier`, `total` diberi `pub` supaya `main` bisa memanggilnya, sementara `tax` tetap private.
 
 ```rust
-mod kasir {
-    pub fn total(harga: &[u32]) -> u32 {
-        let subtotal: u32 = harga.iter().sum();
-        subtotal + pajak(subtotal)
+mod cashier {
+    pub fn total(price: &[u32]) -> u32 {
+        let subtotal: u32 = price.iter().sum();
+        subtotal + tax(subtotal)
     }
 
-    fn pajak(nominal: u32) -> u32 {
+    fn tax(nominal: u32) -> u32 {
         nominal * 11 / 100
     }
 }
 
 fn main() {
-    let belanja = [12_000, 8_000, 30_000];
-    println!("Total bayar: {}", kasir::total(&belanja));
+    let shopping = [12_000, 8_000, 30_000];
+    println!("Total to pay: {}", cashier::total(&shopping));
 }
 ```
 
 ```text
-Total bayar: 55500
+Total to pay: 55500
 ```
-
-`total` tetap boleh memanggil `pajak` karena keduanya satu module. Begitu `main` mencoba memanggil `pajak` langsung, compiler menolak:
+`total` tetap boleh memanggil `tax` karena keduanya satu module. Begitu `main` mencoba memanggil `tax` langsung, compiler menolak:
 
 ```rust title="error"
-mod kasir {
-    fn pajak(nominal: u32) -> u32 {
+mod cashier {
+    fn tax(nominal: u32) -> u32 {
         nominal * 11 / 100
     }
 }
 
 fn main() {
-    println!("{}", kasir::pajak(1_000));
+    println!("{}", cashier::tax(1_000));
 }
 ```
 
 ```text
-error[E0603]: function `pajak` is private
+error[E0603]: function `tax` is private
  --> src/main.rs:8:27
   |
-8 |     println!("{}", kasir::pajak(1_000));
+8 |     println!("{}", cashier::tax(1_000));
   |                           ^^^^^ private function
 ```
 
@@ -94,40 +92,40 @@ error[E0603]: function `pajak` is private
 Pada struct, `pub` berlaku per bagian. `pub struct` cuma membuka nama struct-nya, dan field tanpa `pub` tetap private. Skor pemain, misalnya, jadi cuma bisa diubah lewat method yang kamu sediakan.
 
 ```rust
-mod akun {
-    pub struct Pemain {
-        pub nama: String,
-        skor: u32,
+mod account {
+    pub struct Player {
+        pub name: String,
+        score: u32,
     }
 
-    impl Pemain {
-        pub fn baru(nama: &str) -> Self {
-            Pemain { nama: nama.to_string(), skor: 0 }
+    impl Player {
+        pub fn fresh(name: &str) -> Self {
+            Player { name: name.to_string(), score: 0 }
         }
 
-        pub fn tambah_skor(&mut self, poin: u32) {
-            self.skor += poin;
+        pub fn add_score(&mut self, points: u32) {
+            self.score += points;
         }
 
-        pub fn skor(&self) -> u32 {
-            self.skor
+        pub fn score(&self) -> u32 {
+            self.score
         }
     }
 }
 
 fn main() {
-    let mut pemain = akun::Pemain::baru("Rani");
-    pemain.tambah_skor(150);
-    pemain.nama = String::from("Rani99");
-    println!("{} punya skor {}", pemain.nama, pemain.skor());
+    let mut player = account::Player::fresh("Rani");
+    player.add_score(150);
+    player.name = String::from("Rani99");
+    println!("{} has score {}", player.name, player.score());
 }
 ```
 
 ```text
-Rani99 punya skor 150
+Rani99 has score 150
 ```
 
-`main` bebas mengganti `pemain.nama`, tapi nggak bisa menulis `pemain.skor = 9999` ataupun `Pemain { nama, skor: 9999 }`. Enum beda lagi: variant di `pub enum` otomatis ikut publik.
+`main` bebas mengganti `player.name`, tapi nggak bisa menulis `player.score = 9999` ataupun `Player { name, score: 9999 }`. Enum beda lagi: variant di `pub enum` otomatis ikut publik.
 
 ## `self`, `super`, `crate`, dan `pub(crate)`
 
@@ -135,38 +133,37 @@ Path juga bisa ditulis relatif. `self::` menunjuk module tempat kode itu berada,
 
 ```rust
 mod game {
-    pub(crate) const NYAWA_AWAL: u8 = 3;
+    pub(crate) const INITIAL_LIVES: u8 = 3;
 
     pub mod level {
-        pub fn mulai(nomor: u8) {
-            println!("Level {nomor} dimulai dengan {} nyawa", super::NYAWA_AWAL);
-            self::siapkan_musuh(nomor);
+        pub fn start(number: u8) {
+            println!("Level {number} starts with {} lives", super::INITIAL_LIVES);
+            self::prepare_enemy(number);
         }
 
-        fn siapkan_musuh(nomor: u8) {
-            let jumlah = crate::hitung_musuh(nomor);
-            println!("Ada {jumlah} musuh menunggu");
+        fn prepare_enemy(number: u8) {
+            let count = crate::calculate_enemy(number);
+            println!("{count} enemies are waiting");
         }
     }
 }
 
-fn hitung_musuh(level: u8) -> u8 {
+fn calculate_enemy(level: u8) -> u8 {
     level * 2 + 1
 }
 
 fn main() {
-    game::level::mulai(2);
-    println!("Nyawa awal dibaca dari main: {}", game::NYAWA_AWAL);
+    game::level::start(2);
+    println!("Initial lives read from main: {}", game::INITIAL_LIVES);
 }
 ```
 
 ```text
-Level 2 dimulai dengan 3 nyawa
-Ada 5 musuh menunggu
-Nyawa awal dibaca dari main: 3
+Level 2 starts with 3 lives
+5 enemies are waiting
+Initial lives read from main: 3
 ```
-
-`mod level` ikut diberi `pub` karena setiap segmen di `game::level::mulai` harus bisa diakses dari `main`.
+`mod level` ikut diberi `pub` karena setiap segmen di `game::level::start` harus bisa diakses dari `main`.
 
 ## `use`, alias `as`, dan re-export
 
@@ -175,117 +172,116 @@ Nyawa awal dibaca dari main: 3
 Bentuk `pub use` disebut **re-export**. Item dari module dalam dipajang ulang di module luar, jadi pemakainya nggak perlu tahu struktur internalnya.
 
 ```rust
-mod cuaca {
-    pub mod konversi {
-        pub fn ke_fahrenheit(celsius: f64) -> f64 {
+mod weather {
+    pub mod convert {
+        pub fn to_fahrenheit(celsius: f64) -> f64 {
             celsius * 9.0 / 5.0 + 32.0
         }
     }
 
-    pub use konversi::ke_fahrenheit;
+    pub use convert::to_fahrenheit;
 }
 
-mod laporan {
-    pub fn cetak(kota: &str, suhu: f64) {
-        println!("{kota}: {suhu:.1}°F");
+mod report {
+    pub fn print(city: &str, temperature: f64) {
+        println!("{city}: {temperature:.1}°F");
     }
 }
 
-use cuaca::ke_fahrenheit;
-use laporan::cetak as tampilkan;
+use weather::to_fahrenheit;
+use report::print as show;
 use std::cmp::{max, min};
 
 fn main() {
-    let siang = 33;
-    let malam = 24;
-    tampilkan("Medan (siang)", ke_fahrenheit(max(siang, malam) as f64));
-    tampilkan("Medan (malam)", ke_fahrenheit(min(siang, malam) as f64));
+    let daytime = 33;
+    let night = 24;
+    show("Medan (day)", to_fahrenheit(max(daytime, night) as f64));
+    show("Medan (night)", to_fahrenheit(min(daytime, night) as f64));
 }
 ```
 
 ```text
-Medan (siang): 91.4°F
-Medan (malam): 75.2°F
+Medan (day): 91.4°F
+Medan (night): 75.2°F
 ```
-
-Berkat `pub use` di dalam `cuaca`, kode di luar cukup menulis `cuaca::ke_fahrenheit` tanpa menyebut `konversi`.
+Berkat `pub use` di dalam `weather`, kode di luar cukup menulis `weather::to_fahrenheit` tanpa menyebut `convert`.
 
 ## Module di file terpisah
 
-Di proyek beneran, tiap module biasanya punya file sendiri, kayak susunan `toko` berikut. Deklarasi `mod gudang;` yang diakhiri titik koma tanpa isi menyuruh compiler mencari isinya di `src/gudang.rs` atau `src/gudang/mod.rs`, dan submodule-nya dicari di folder `src/gudang/`.
+Di proyek beneran, tiap module biasanya punya file sendiri, kayak susunan `shop` berikut. Deklarasi `mod warehouse;` yang diakhiri titik koma tanpa isi menyuruh compiler mencari isinya di `src/warehouse.rs` atau `src/warehouse/mod.rs`, dan submodule-nya dicari di folder `src/warehouse/`.
 
 ```text
-toko/
+shop/
 ├── Cargo.toml
 └── src/
     ├── main.rs
-    ├── produk.rs
-    └── gudang/
+    ├── product.rs
+    └── warehouse/
         ├── mod.rs
-        └── stok.rs
+        └── stock.rs
 ```
 
 ```rust title="src/main.rs"
-mod gudang;
-mod produk;
+mod warehouse;
+mod product;
 
-use gudang::Stok;
-use produk::Produk;
+use warehouse::Stock;
+use product::Product;
 
 fn main() {
-    let kopi = Produk::baru("Kopi Gayo", 45_000);
-    println!("{} seharga Rp{}", kopi.nama, kopi.harga());
+    let coffee = Product::fresh("Gayo Coffee", 45_000);
+    println!("{} costs Rp{}", coffee.name, coffee.price());
 
-    let mut stok = Stok::kosong();
-    stok.tambah(12);
-    println!("Stok tersedia: {}", stok.jumlah());
+    let mut stock = Stock::empty();
+    stock.add(12);
+    println!("Stock available: {}", stock.count());
 }
 ```
 
-```rust title="src/produk.rs"
-pub struct Produk {
-    pub nama: String,
-    harga: u32,
+```rust title="src/product.rs"
+pub struct Product {
+    pub name: String,
+    price: u32,
 }
 
-impl Produk {
-    pub fn baru(nama: &str, harga: u32) -> Self {
-        Produk { nama: nama.to_string(), harga }
+impl Product {
+    pub fn fresh(name: &str, price: u32) -> Self {
+        Product { name: name.to_string(), price }
     }
 
-    pub fn harga(&self) -> u32 {
-        self.harga
+    pub fn price(&self) -> u32 {
+        self.price
     }
-}
-```
-
-```rust title="src/gudang/mod.rs"
-mod stok;
-
-pub use stok::Stok;
-
-pub fn lokasi() -> &'static str {
-    "Gudang Bandung"
 }
 ```
 
-```rust title="src/gudang/stok.rs"
-pub struct Stok {
-    jumlah: u32,
+```rust title="src/warehouse/mod.rs"
+mod stock;
+
+pub use stock::Stock;
+
+pub fn location() -> &'static str {
+    "Bandung Warehouse"
+}
+```
+
+```rust title="src/warehouse/stock.rs"
+pub struct Stock {
+    count: u32,
 }
 
-impl Stok {
-    pub fn kosong() -> Self {
-        Stok { jumlah: 0 }
+impl Stock {
+    pub fn empty() -> Self {
+        Stock { count: 0 }
     }
 
-    pub fn tambah(&mut self, unit: u32) {
-        self.jumlah += unit;
-        println!("[{}] masuk {unit} unit", super::lokasi());
+    pub fn add(&mut self, unit: u32) {
+        self.count += unit;
+        println!("[{}] received {unit} units", super::location());
     }
 
-    pub fn jumlah(&self) -> u32 {
-        self.jumlah
+    pub fn count(&self) -> u32 {
+        self.count
     }
 }
 ```
@@ -293,19 +289,19 @@ impl Stok {
 Jalankan pakai `cargo run`:
 
 ```text
-Kopi Gayo seharga Rp45000
-[Gudang Bandung] masuk 12 unit
-Stok tersedia: 12
+Gayo Coffee costs Rp45000
+[Bandung Warehouse] received 12 units
+Stock available: 12
 ```
 
-`main.rs` bisa memakai `Stok` walaupun module `stok` private, karena `gudang/mod.rs` me-re-export-nya lewat `pub use stok::Stok;`.
+`main.rs` bisa memakai `Stock` walaupun module `stock` private, karena `warehouse/mod.rs` me-re-export-nya lewat `pub use stock::Stock;`.
 
 <Aside type="tip">
-Isi module `gudang` juga boleh ditaruh di `src/gudang.rs`, dengan submodule tetap di `src/gudang/stok.rs`. Proyek baru lebih sering memakai gaya ini biar nggak banyak file bernama `mod.rs`. Pilih salah satu aja untuk tiap module.
+Isi module `warehouse` juga boleh ditaruh di `src/warehouse.rs`, dengan submodule tetap di `src/warehouse/stock.rs`. Proyek baru lebih sering memakai gaya ini biar nggak banyak file bernama `mod.rs`. Pilih salah satu aja untuk tiap module.
 </Aside>
 
 <Aside type="caution">
-`mod nama;` cukup ditulis sekali, di module induknya. File lain cukup menulis `use crate::produk::Produk;`. Kalau ditulis lagi, misalnya di `stok.rs`, compiler mencari `src/gudang/stok/produk.rs` dan berakhir dengan error `file not found for module`.
+`mod name;` cukup ditulis sekali, di module induknya. File lain cukup menulis `use crate::product::Product;`. Kalau ditulis lagi, misalnya di `stock.rs`, compiler mencari `src/warehouse/stock/product.rs` dan berakhir dengan error `file not found for module`.
 </Aside>
 
 ## Ringkasan
@@ -314,4 +310,4 @@ Isi module `gudang` juga boleh ditaruh di `src/gudang.rs`, dengan submodule teta
 - Item di module private secara default. Buka dengan `pub` atau `pub(crate)`, dan field struct perlu `pub` masing-masing.
 - Path bisa absolut lewat `crate::` atau relatif lewat `self::` dan `super::`.
 - `use` menyingkat path, `as` memberi alias, dan `pub use` me-re-export item ke module luar.
-- `mod nama;` memuat module dari `nama.rs` atau `nama/mod.rs` di folder module induknya.
+- `mod name;` memuat module dari `name.rs` atau `name/mod.rs` di folder module induknya.

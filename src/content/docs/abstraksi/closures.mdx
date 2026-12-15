@@ -11,59 +11,57 @@ Aturan diskon di toko online gampang berubah: hari ini 10%, besok 25% khusus mem
 
 ## Sintaks dasar
 
-Kalau kamu pernah menulis arrow function di JavaScript atau lambda di Python, bentuknya mirip. Parameter diapit `|...|`, lalu body menyusul di belakangnya. Tipe parameter dan return boleh ditulis lengkap kayak di `tambah_pajak`, tapi biasanya compiler bisa menebaknya dari pemakaian, seperti di `diskon`. Body yang cuma satu ekspresi juga boleh ditulis tanpa kurung kurawal.
+Kalau kamu pernah menulis arrow function di JavaScript atau lambda di Python, bentuknya mirip. Parameter diapit `|...|`, lalu body menyusul di belakangnya. Tipe parameter dan return boleh ditulis lengkap kayak di `add_tax`, tapi biasanya compiler bisa menebaknya dari pemakaian, seperti di `discount`. Body yang cuma satu ekspresi juga boleh ditulis tanpa kurung kurawal.
 
 ```rust
 fn main() {
-    let tambah_pajak = |harga: f64| -> f64 { harga * 1.11 };
-    let diskon = |harga| harga * 0.9;
-    let sapa = || println!("Selamat datang di toko!");
+    let add_tax = |price: f64| -> f64 { price * 1.11 };
+    let discount = |price| price * 0.9;
+    let greet = || println!("Welcome to the shop!");
 
-    sapa();
-    println!("{:.2}", tambah_pajak(100.0));
-    println!("{:.1}", diskon(50.0));
+    greet();
+    println!("{:.2}", add_tax(100.0));
+    println!("{:.1}", discount(50.0));
 }
 ```
 
 ```text
-Selamat datang di toko!
+Welcome to the shop!
 111.00
 45.0
 ```
-
 <Aside type="caution">
-Tebakan compiler terkunci di pemakaian pertama. Begitu `diskon(50.0)` dipanggil, `harga` dianggap `f64`, dan `diskon(50)` dengan integer bakal ditolak.
+Tebakan compiler terkunci di pemakaian pertama. Begitu `discount(50.0)` dipanggil, `price` dianggap `f64`, dan `discount(50)` dengan integer bakal ditolak.
 </Aside>
 
 ## Menangkap variabel
 
-`total` di bawah memakai `ongkir` tanpa menerimanya sebagai argumen. Closure memang bisa menangkap variabel dari scope tempat ia dibuat, dan compiler memilih cara menangkap yang paling ringan. `total` cuma membaca `ongkir`, jadi pinjaman `&` udah cukup. `tambah` mengubah `keranjang`, sehingga pinjamannya naik jadi `&mut`. Closure yang memindahkan nilai tangkapannya bakal mengambil ownership, dan keyword `move` memaksa hal yang sama walaupun closure-nya cuma membaca.
+`total` di bawah memakai `shipping` tanpa menerimanya sebagai argumen. Closure memang bisa menangkap variabel dari scope tempat ia dibuat, dan compiler memilih cara menangkap yang paling ringan. `total` cuma membaca `shipping`, jadi pinjaman `&` udah cukup. `add` mengubah `cart`, sehingga pinjamannya naik jadi `&mut`. Closure yang memindahkan nilai tangkapannya bakal mengambil ownership, dan keyword `move` memaksa hal yang sama walaupun closure-nya cuma membaca.
 
 ```rust
 fn main() {
-    let ongkir = 15000;
-    let total = |harga: u32| harga + ongkir;
+    let shipping = 15000;
+    let total = |price: u32| price + shipping;
     println!("Total: {}", total(50000));
 
-    let mut keranjang = Vec::new();
-    let mut tambah = |barang: &str| keranjang.push(barang.to_string());
-    tambah("kopi");
-    tambah("gula");
-    println!("Keranjang: {:?}", keranjang);
+    let mut cart = Vec::new();
+    let mut add = |goods: &str| cart.push(goods.to_string());
+    add("coffee");
+    add("sugar");
+    println!("Cart: {:?}", cart);
 
-    let pesan = String::from("Pesanan dikirim");
-    let kirim = move || println!("{pesan}");
-    kirim();
+    let message = String::from("Order shipped");
+    let send = move || println!("{message}");
+    send();
 }
 ```
 
 ```text
 Total: 65000
-Keranjang: ["kopi", "gula"]
-Pesanan dikirim
+Cart: ["coffee", "sugar"]
+Order shipped
 ```
-
-`tambah` harus disimpan di `let mut`, karena closure yang mengubah tangkapannya cuma bisa dipanggil lewat variabel `mut`. Di bagian akhir, `pesan` udah jadi milik `kirim`, jadi `main` nggak bisa memakainya lagi. Biasanya `move` kamu perlukan waktu closure dikirim ke thread lain atau dikembalikan dari fungsi.
+`add` harus disimpan di `let mut`, karena closure yang mengubah tangkapannya cuma bisa dipanggil lewat variabel `mut`. Di bagian akhir, `message` udah jadi milik `send`, jadi `main` nggak bisa memakainya lagi. Biasanya `move` kamu perlukan waktu closure dikirim ke thread lain atau dikembalikan dari fungsi.
 
 ## Fn, FnMut, FnOnce
 
@@ -75,57 +73,56 @@ Cara closure memperlakukan tangkapannya juga menentukan trait apa saja yang otom
 | `FnMut` | mengubah | berkali-kali, tapi butuh akses `mut` |
 | `FnOnce` | memindahkan tangkapan keluar | cuma sekali |
 
-Ketiganya bertingkat: tiap `Fn` juga `FnMut`, dan tiap `FnMut` juga `FnOnce`. Waktu menulis fungsi yang menerima closure, pilih trait paling longgar yang masih cukup. `ulangi` di bawah cuma minta `FnMut`, jadi `|| stok -= 2` boleh masuk.
+Ketiganya bertingkat: tiap `Fn` juga `FnMut`, dan tiap `FnMut` juga `FnOnce`. Waktu menulis fungsi yang menerima closure, pilih trait paling longgar yang masih cukup. `repeat` di bawah cuma minta `FnMut`, jadi `|| stock -= 2` boleh masuk.
 
 ```rust
-fn umumkan_dua_kali<F: Fn()>(f: F) {
+fn announce_two_times<F: Fn()>(f: F) {
     f();
     f();
 }
 
-fn ulangi<F: FnMut()>(mut f: F, kali: u32) {
-    for _ in 0..kali {
+fn repeat<F: FnMut()>(mut f: F, times: u32) {
+    for _ in 0..times {
         f();
     }
 }
 
-fn cetak_sekali<F: FnOnce() -> String>(f: F) -> String {
+fn print_once<F: FnOnce() -> String>(f: F) -> String {
     f()
 }
 
 fn main() {
-    let toko = "Toko Maju";
-    umumkan_dua_kali(|| println!("Diskon hari ini di {toko}!"));
+    let shop = "Maju Shop";
+    announce_two_times(|| println!("Discount today at {shop}!"));
 
-    let mut stok = 10;
-    ulangi(|| stok -= 2, 3);
-    println!("Sisa stok: {stok}");
+    let mut stock = 10;
+    repeat(|| stock -= 2, 3);
+    println!("Remaining stock: {stock}");
 
-    let nota = String::from("Nota #001");
-    let hasil = cetak_sekali(|| nota);
-    println!("Dicetak: {hasil}");
+    let receipt = String::from("Receipt #001");
+    let result = print_once(|| receipt);
+    println!("Printed: {result}");
 }
 ```
 
 ```text
-Diskon hari ini di Toko Maju!
-Diskon hari ini di Toko Maju!
-Sisa stok: 4
-Dicetak: Nota #001
+Discount today at Maju Shop!
+Discount today at Maju Shop!
+Remaining stock: 4
+Printed: Receipt #001
 ```
-
-Closure `|| nota` mengembalikan `nota`, sehingga ownership-nya ikut pindah keluar. Setelah satu panggilan, nggak ada lagi yang bisa dikembalikan, makanya closure ini cuma `FnOnce`. Begitu juga `buang` di bawah, yang menghabiskan `nota` lewat `drop`. Kirim ke fungsi yang minta `Fn`, dan compiler menolaknya:
+Closure `|| receipt` mengembalikan `receipt`, sehingga ownership-nya ikut pindah keluar. Setelah satu panggilan, nggak ada lagi yang bisa dikembalikan, makanya closure ini cuma `FnOnce`. Begitu juga `discard` di bawah, yang menghabiskan `receipt` lewat `drop`. Kirim ke fungsi yang minta `Fn`, dan compiler menolaknya:
 
 ```rust title="error"
-fn umumkan_dua_kali<F: Fn()>(f: F) {
+fn announce_two_times<F: Fn()>(f: F) {
     f();
     f();
 }
 
 fn main() {
-    let nota = String::from("Nota #001");
-    let buang = move || drop(nota);
-    umumkan_dua_kali(buang);
+    let receipt = String::from("Receipt #001");
+    let discard = move || drop(receipt);
+    announce_two_times(discard);
 }
 ```
 
@@ -135,58 +132,57 @@ error[E0525]: expected a closure that implements the `Fn` trait, but this closur
 
 ## Mengembalikan closure
 
-`buat_diskon` bikin closure baru sesuai persen yang diminta, lalu mengembalikannya sebagai `impl Fn(u32) -> u32`. Cara ini cukup selama fungsinya selalu mengembalikan satu jenis closure. Di `pilih_promo`, closure untuk member dan non-member punya tipe berbeda walaupun bentuknya mirip, jadi keduanya dibungkus `Box<dyn Fn(u32) -> u32>`.
+`make_discount` bikin closure baru sesuai persen yang diminta, lalu mengembalikannya sebagai `impl Fn(u32) -> u32`. Cara ini cukup selama fungsinya selalu mengembalikan satu jenis closure. Di `choose_promo`, closure untuk member dan non-member punya tipe berbeda walaupun bentuknya mirip, jadi keduanya dibungkus `Box<dyn Fn(u32) -> u32>`.
 
 ```rust
-fn buat_diskon(persen: u32) -> impl Fn(u32) -> u32 {
-    move |harga| harga * (100 - persen) / 100
+fn make_discount(percent: u32) -> impl Fn(u32) -> u32 {
+    move |price| price * (100 - percent) / 100
 }
 
-fn pilih_promo(member: bool) -> Box<dyn Fn(u32) -> u32> {
+fn choose_promo(member: bool) -> Box<dyn Fn(u32) -> u32> {
     if member {
-        Box::new(|harga| harga * 80 / 100)
+        Box::new(|price| price * 80 / 100)
     } else {
-        Box::new(|harga| harga)
+        Box::new(|price| price)
     }
 }
 
 fn main() {
-    let diskon_25 = buat_diskon(25);
-    println!("Setelah diskon: {}", diskon_25(40000));
+    let discount_25 = make_discount(25);
+    println!("After discount: {}", discount_25(40000));
 
-    let promo = pilih_promo(true);
-    println!("Harga member: {}", promo(10000));
+    let promo = choose_promo(true);
+    println!("Member price: {}", promo(10000));
 }
 ```
 
 ```text
-Setelah diskon: 30000
-Harga member: 8000
+After discount: 30000
+Member price: 8000
 ```
-
-`move` di `buat_diskon` wajib ditulis. Tanpa itu, closure cuma meminjam `persen`, padahal `persen` udah hilang begitu `buat_diskon` selesai.
+`move` di `make_discount` wajib ditulis. Tanpa itu, closure cuma meminjam `percent`, padahal `percent` udah hilang begitu `make_discount` selesai.
 
 ## Fungsi biasa juga bisa dikirim
 
-Fungsi bernama kayak `tambah_ppn` nggak perlu dibungkus jadi closure, karena ia juga mengimplementasikan `Fn`, `FnMut`, dan `FnOnce`. Ada juga tipe function pointer `fn(...)` yang dipakai `terapkan`, dan tipe ini menerima fungsi biasa atau closure yang nggak menangkap apa-apa, seperti `|h| h + 500`.
+Fungsi bernama kayak `add_vat` nggak perlu dibungkus jadi closure, karena ia juga mengimplementasikan `Fn`, `FnMut`, dan `FnOnce`. Ada juga tipe function pointer `fn(...)` yang dipakai `apply`, dan tipe ini menerima fungsi biasa atau closure yang nggak menangkap apa-apa, seperti `|h| h + 500`.
 
 ```rust
-fn tambah_ppn(harga: u32) -> u32 {
-    harga + harga * 11 / 100
+fn add_vat(price: u32) -> u32 {
+    price + price * 11 / 100
 }
 
-fn terapkan(f: fn(u32) -> u32, harga: u32) -> u32 {
-    f(harga)
+fn apply(f: fn(u32) -> u32, price: u32) -> u32 {
+    f(price)
 }
 
-fn terapkan_dua_kali(f: impl Fn(u32) -> u32, harga: u32) -> u32 {
-    f(f(harga))
+fn apply_two_times(f: impl Fn(u32) -> u32, price: u32) -> u32 {
+    f(f(price))
 }
 
 fn main() {
-    println!("{}", terapkan(tambah_ppn, 1000));
-    println!("{}", terapkan(|h| h + 500, 1000));
-    println!("{}", terapkan_dua_kali(tambah_ppn, 1000));
+    println!("{}", apply(add_vat, 1000));
+    println!("{}", apply(|h| h + 500, 1000));
+    println!("{}", apply_two_times(add_vat, 1000));
 }
 ```
 
@@ -196,7 +192,7 @@ fn main() {
 1232
 ```
 
-Baris terakhir menjalankan `tambah_ppn` dua kali: 1000 jadi 1110, lalu 1110 jadi 1232.
+Baris terakhir menjalankan `add_vat` dua kali: 1000 jadi 1110, lalu 1110 jadi 1232.
 
 ## Ringkasan
 

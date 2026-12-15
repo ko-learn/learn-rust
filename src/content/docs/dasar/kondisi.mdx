@@ -15,15 +15,15 @@ Kondisinya nggak perlu dikurung. Kurung kurawal di badannya justru wajib, walaup
 
 ```rust
 fn main() {
-    let nilai = 78;
-    if nilai >= 85 {
+    let score = 78;
+    if score >= 85 {
         println!("Grade A");
-    } else if nilai >= 70 {
+    } else if score >= 70 {
         println!("Grade B");
-    } else if nilai >= 55 {
+    } else if score >= 55 {
         println!("Grade C");
     } else {
-        println!("Tidak lulus");
+        println!("Failed");
     }
 }
 ```
@@ -36,13 +36,13 @@ Nilai 78 gagal di cek pertama, lolos di `>= 70`, dan berhenti di situ. Cabang `>
 
 ### Kondisi harus `bool`
 
-Kalau kamu terbiasa dengan JavaScript atau Python, mungkin kamu pernah menulis `if antrean` buat mengecek angkanya bukan nol. Di Rust cara itu nggak jalan. Rust nggak kenal nilai "truthy", jadi angka, string kosong, atau tipe lain nggak pernah otomatis dianggap `true` atau `false`.
+Kalau kamu terbiasa dengan JavaScript atau Python, mungkin kamu pernah menulis `if queue` buat mengecek angkanya bukan nol. Di Rust cara itu nggak jalan. Rust nggak kenal nilai "truthy", jadi angka, string kosong, atau tipe lain nggak pernah otomatis dianggap `true` atau `false`.
 
 ```rust title="error"
 fn main() {
-    let antrean = 3;
-    if antrean {
-        println!("Ada antrean");
+    let queue = 3;
+    if queue {
+        println!("There is a queue");
     }
 }
 ```
@@ -51,7 +51,7 @@ fn main() {
 error[E0308]: mismatched types
 ```
 
-Perbandingannya harus kamu tulis lengkap, misalnya `if antrean > 0 { ... }`.
+Perbandingannya harus kamu tulis lengkap, misalnya `if queue > 0 { ... }`.
 
 ## if sebagai expression
 
@@ -59,28 +59,27 @@ Rust nggak punya operator ternary `? :`. Sebagai gantinya, tulis `if` langsung d
 
 ```rust
 fn main() {
-    let belanja = 180_000;
-    let ongkir = if belanja >= 150_000 { 0 } else { 12_000 };
-    println!("Ongkir: {ongkir}");
+    let shopping = 180_000;
+    let shipping = if shopping >= 150_000 { 0 } else { 12_000 };
+    println!("Shipping: {shipping}");
 
-    let suhu = 33;
-    let saran = if suhu > 30 { "bawa air minum" } else { "santai saja" };
-    println!("Saran: {saran}");
+    let temperature = 33;
+    let advice = if temperature > 30 { "bring drinking water" } else { "take it easy" };
+    println!("Advice: {advice}");
 }
 ```
 
 ```text
-Ongkir: 0
-Saran: bawa air minum
+Shipping: 0
+Advice: bring drinking water
 ```
-
 Supaya bisa dipakai begini, semua cabang harus menghasilkan tipe yang sama dan `else` wajib ada. Kalau `else` dihapus, cabang yang hilang dianggap menghasilkan `()`, dan tipenya jadi nggak cocok. Contoh di bawah gagal karena satu cabang menghasilkan teks, sementara cabang lainnya angka:
 
 ```rust title="error"
 fn main() {
-    let belanja = 180_000;
-    let ongkir = if belanja >= 150_000 { "gratis" } else { 12_000 };
-    println!("{ongkir}");
+    let shopping = 180_000;
+    let shipping = if shopping >= 150_000 { "free" } else { 12_000 };
+    println!("{shipping}");
 }
 ```
 
@@ -94,21 +93,20 @@ Blok `{ ... }` biasa juga punya nilai, yaitu baris terakhirnya, asal baris itu n
 
 ```rust
 fn main() {
-    let harga = 50_000;
+    let price = 50_000;
     let total = {
-        let diskon = harga * 10 / 100;
-        let pajak = (harga - diskon) * 11 / 100;
-        harga - diskon + pajak
+        let discount = price * 10 / 100;
+        let tax = (price - discount) * 11 / 100;
+        price - discount + tax
     };
-    println!("Total bayar: {total}");
+    println!("Total to pay: {total}");
 }
 ```
 
 ```text
-Total bayar: 49950
+Total to pay: 49950
 ```
-
-Setelah blok selesai, `diskon` dan `pajak` udah nggak bisa diakses lagi dari `main`.
+Setelah blok selesai, `discount` dan `tax` udah nggak bisa diakses lagi dari `main`.
 
 ### Statement vs expression
 
@@ -116,10 +114,10 @@ Expression yang diberi `;` berubah jadi statement, dan nilainya dibuang. Kalau b
 
 ```rust title="error"
 fn main() {
-    let harga = 50_000;
+    let price = 50_000;
     let total: i32 = {
-        let diskon = harga * 10 / 100;
-        harga - diskon;
+        let discount = price * 10 / 100;
+        price - discount;
     };
     println!("{total}");
 }
@@ -129,7 +127,7 @@ fn main() {
 error[E0308]: mismatched types
 ```
 
-Untungnya, compiler biasanya langsung menyarankan "remove this semicolon". Hapus `;` di baris terakhir, dan nilai `harga - diskon` kembali jadi hasil blok.
+Untungnya, compiler biasanya langsung menyarankan "remove this semicolon". Hapus `;` di baris terakhir, dan nilai `price - discount` kembali jadi hasil blok.
 
 <Aside type="caution">
 Kalau kamu ketemu error `mismatched types` yang menyebut `found ()`, tersangka pertamanya biasanya titik koma yang kelebihan di akhir blok.

@@ -11,71 +11,70 @@ Bayangkan kamu mencatat alamat sebuah rumah, lalu rumahnya dibongkar. Catatanmu 
 
 ## Masalah yang dicegah
 
-Aturannya cuma satu: reference nggak boleh hidup lebih lama daripada data yang dipinjamnya. Di contoh ini, `laporan` meminjam `cuaca` di dalam blok, lalu dicetak setelah blok itu selesai.
+Aturannya cuma satu: reference nggak boleh hidup lebih lama daripada data yang dipinjamnya. Di contoh ini, `report` meminjam `weather` di dalam blok, lalu dicetak setelah blok itu selesai.
 
 ```rust title="error"
 fn main() {
-    let laporan;
+    let report;
     {
-        let cuaca = String::from("cerah berawan");
-        laporan = &cuaca;
+        let weather = String::from("partly cloudy");
+        report = &weather;
     }
-    println!("cuaca hari ini: {laporan}");
+    println!("weather today: {report}");
 }
 ```
 
 ```text
-error[E0597]: `cuaca` does not live long enough
+error[E0597]: `weather` does not live long enough
  --> src/main.rs:5:19
   |
-4 |         let cuaca = String::from("cerah berawan");
-  |             ----- binding `cuaca` declared here
-5 |         laporan = &cuaca;
+4 |         let weather = String::from("partly cloudy");
+  |             ----- binding `weather` declared here
+5 |         report = &weather;
   |                   ^^^^^^ borrowed value does not live long enough
 6 |     }
-  |     - `cuaca` dropped here while still borrowed
-7 |     println!("cuaca hari ini: {laporan}");
+  |     - `weather` dropped here while still borrowed
+7 |     println!("weather today: {report}");
   |                                ------- borrow later used here
 ```
 
-Baris 6 di pesan error itu kuncinya. `cuaca` di-drop di sana, padahal pinjamannya masih dipakai di baris 7. Lifetime di kasus kayak gini dihitung compiler sendiri, dan kamu nggak perlu menulis apa-apa. Anotasi baru dibutuhkan kalau compiler nggak bisa menebak hubungan antar-reference, dan itu paling sering terjadi di signature fungsi dan struct.
+Baris 6 di pesan error itu kuncinya. `weather` di-drop di sana, padahal pinjamannya masih dipakai di baris 7. Lifetime di kasus kayak gini dihitung compiler sendiri, dan kamu nggak perlu menulis apa-apa. Anotasi baru dibutuhkan kalau compiler nggak bisa menebak hubungan antar-reference, dan itu paling sering terjadi di signature fungsi dan struct.
 
 ## Anotasi lifetime di fungsi
 
-`lebih_panas` menerima nama dua kota beserta suhunya, lalu mengembalikan nama kota yang lebih panas. Hasilnya bisa meminjam dari `kota_a` atau `kota_b`, dan compiler nggak tahu yang mana. Makanya ketiga reference itu diberi nama lifetime yang sama, `'a`, yang artinya "hasil valid selama kedua input masih valid".
+`more_hot` menerima nama dua kota beserta suhunya, lalu mengembalikan nama kota yang lebih panas. Hasilnya bisa meminjam dari `city_a` atau `city_b`, dan compiler nggak tahu yang mana. Makanya ketiga reference itu diberi nama lifetime yang sama, `'a`, yang artinya "hasil valid selama kedua input masih valid".
 
 ```rust
-fn lebih_panas<'a>(kota_a: &'a str, suhu_a: i32, kota_b: &'a str, suhu_b: i32) -> &'a str {
-    if suhu_a >= suhu_b { kota_a } else { kota_b }
+fn more_hot<'a>(city_a: &'a str, temperature_a: i32, city_b: &'a str, temperature_b: i32) -> &'a str {
+    if temperature_a >= temperature_b { city_a } else { city_b }
 }
 
 fn main() {
     let surabaya = String::from("Surabaya");
     let malang = String::from("Malang");
-    let hasil = lebih_panas(&surabaya, 33, &malang, 24);
-    println!("lebih panas: {hasil}");
+    let result = more_hot(&surabaya, 33, &malang, 24);
+    println!("hotter: {result}");
 }
 ```
 
 ```text
-lebih panas: Surabaya
+hotter: Surabaya
 ```
-
-`'a` nggak memperpanjang umur `surabaya` atau `malang`. Anotasi cuma menerangkan hubungan antar-reference, dan compiler memakai keterangan itu buat mengecek kode pemanggilnya. Lihat apa yang terjadi kalau `malang` dibuat di dalam blok dan keburu di-drop, padahal `hasil` masih dipakai sesudahnya:
+`'a` nggak memperpanjang umur `surabaya` atau `malang`. Anotasi cuma menerangkan hubungan antar-reference, dan compiler memakai keterangan itu buat mengecek kode pemanggilnya. Lihat apa yang terjadi kalau `malang` dibuat di dalam blok dan keburu di-drop, padahal `result` masih dipakai sesudahnya:
 
 ```rust title="error"
-fn lebih_panas<'a>(kota_a: &'a str, suhu_a: i32, kota_b: &'a str, suhu_b: i32) -> &'a str {
-    if suhu_a >= suhu_b { kota_a } else { kota_b }
+fn more_hot<'a>(city_a: &'a str, temperature_a: i32, city_b: &'a str, temperature_b: i32) -> &'a str {
+    if temperature_a >= temperature_b { city_a } else { city_b }
 }
 
 fn main() {
     let surabaya = String::from("Surabaya");
-    let hasil;
+    let result;
     {
         let malang = String::from("Malang");
-        hasil = lebih_panas(&surabaya, 33, &malang, 24);
+        result = more_hot(&surabaya, 33, &malang, 24);
     }
-    println!("lebih panas: {hasil}");
+    println!("hotter: {result}");
 }
 ```
 
@@ -85,11 +84,11 @@ error[E0597]: `malang` does not live long enough
    |
  9 |         let malang = String::from("Malang");
    |             ------ binding `malang` declared here
-10 |         hasil = lebih_panas(&surabaya, 33, &malang, 24);
+10 |         result = more_hot(&surabaya, 33, &malang, 24);
    |                                            ^^^^^^^ borrowed value does not live long enough
 11 |     }
    |     - `malang` dropped here while still borrowed
-12 |     println!("lebih panas: {hasil}");
+12 |     println!("hotter: {result}");
    |                             ----- borrow later used here
 ```
 
@@ -103,55 +102,53 @@ Kalau setiap fungsi yang memakai reference harus ditulisi `'a`, kode Rust bakal 
 2. Kalau parameter reference-nya cuma satu, lifetime itu dipakai buat hasil.
 3. Kalau salah satu parameternya `&self` atau `&mut self`, hasilnya memakai lifetime `self`.
 
-Fungsi kayak `fn kata_pertama(s: &str) -> &str` cuma punya satu parameter reference, jadi aturan kedua langsung berlaku dan `<'a>` nggak perlu ditulis. `lebih_panas` tadi punya dua parameter reference tanpa `self`, makanya anotasinya wajib.
+Fungsi kayak `fn word_first(s: &str) -> &str` cuma punya satu parameter reference, jadi aturan kedua langsung berlaku dan `<'a>` nggak perlu ditulis. `more_hot` tadi punya dua parameter reference tanpa `self`, makanya anotasinya wajib.
 
 ## Lifetime di struct
 
-`Prakiraan` di bawah nggak punya teks sendiri. Kedua field-nya meminjam potongan dari `data`. Struct yang menyimpan reference kayak gini wajib diberi parameter lifetime, supaya compiler bisa memastikan `p` nggak hidup lebih lama dari `data`.
+`Forecast` di bawah nggak punya teks sendiri. Kedua field-nya meminjam potongan dari `data`. Struct yang menyimpan reference kayak gini wajib diberi parameter lifetime, supaya compiler bisa memastikan `p` nggak hidup lebih lama dari `data`.
 
 ```rust
-struct Prakiraan<'a> {
-    kota: &'a str,
-    kondisi: &'a str,
+struct Forecast<'a> {
+    city: &'a str,
+    condition: &'a str,
 }
 
-impl<'a> Prakiraan<'a> {
-    fn ringkas(&self) -> String {
-        format!("{}: {}", self.kota, self.kondisi)
+impl<'a> Forecast<'a> {
+    fn summary(&self) -> String {
+        format!("{}: {}", self.city, self.condition)
     }
 }
 
 fn main() {
-    let data = String::from("Bogor;hujan sore");
-    let bagian: Vec<&str> = data.split(';').collect();
-    let p = Prakiraan { kota: bagian[0], kondisi: bagian[1] };
-    println!("{}", p.ringkas());
+    let data = String::from("Bogor;afternoon rain");
+    let part: Vec<&str> = data.split(';').collect();
+    let p = Forecast { city: part[0], condition: part[1] };
+    println!("{}", p.summary());
 }
 ```
 
 ```text
-Bogor: hujan sore
+Bogor: afternoon rain
 ```
-
 ## Lifetime `'static`
 
-Satu lifetime punya nama khusus: `'static`, buat reference yang valid sepanjang program berjalan. Contoh yang paling sering kamu temui ada di string literal, yang semuanya bertipe `&'static str` karena teksnya tertanam di binary. Itu sebabnya `salam` boleh mengembalikan reference walaupun nggak menerima parameter apa pun.
+Satu lifetime punya nama khusus: `'static`, buat reference yang valid sepanjang program berjalan. Contoh yang paling sering kamu temui ada di string literal, yang semuanya bertipe `&'static str` karena teksnya tertanam di binary. Itu sebabnya `greeting` boleh mengembalikan reference walaupun nggak menerima parameter apa pun.
 
 ```rust
-fn salam() -> &'static str {
-    "Selamat pagi"
+fn greeting() -> &'static str {
+    "Good morning"
 }
 
 fn main() {
-    let s = salam();
+    let s = greeting();
     println!("{s}");
 }
 ```
 
 ```text
-Selamat pagi
+Good morning
 ```
-
 <Aside type="caution">
 Saran `'static` dari compiler sebaiknya jangan langsung diikuti. Penyebab yang paling sering justru fungsi yang mengembalikan reference ke variabel lokalnya sendiri, dan obatnya mengembalikan nilai yang punya datanya sendiri, misalnya `String`.
 </Aside>

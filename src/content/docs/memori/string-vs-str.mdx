@@ -11,33 +11,32 @@ Hampir semua orang yang baru belajar Rust sempat bingung melihat dua tipe teks, 
 
 ## Slice
 
-Misalkan kamu cuma mau menghitung rata-rata tiga nilai di tengah `nilai_siswa`. Menyalin tiga angka itu ke `Vec` baru terasa boros. Rust punya **slice**, reference ke sebagian elemen yang berurutan di memori, yang ditulis `&data[awal..akhir]` dengan `akhir` yang nggak ikut terambil. Slice nggak menyalin apa pun, karena isinya cuma pointer ke elemen pertama plus panjangnya.
+Misalkan kamu cuma mau menghitung rata-rata tiga nilai di tengah `score_student`. Menyalin tiga angka itu ke `Vec` baru terasa boros. Rust punya **slice**, reference ke sebagian elemen yang berurutan di memori, yang ditulis `&data[awal..end]` dengan `end` yang nggak ikut terambil. Slice nggak menyalin apa pun, karena isinya cuma pointer ke elemen pertama plus panjangnya.
 
 ```rust
-fn rata_rata(nilai: &[u32]) -> f64 {
-    let total: u32 = nilai.iter().sum();
-    total as f64 / nilai.len() as f64
+fn average(score: &[u32]) -> f64 {
+    let total: u32 = score.iter().sum();
+    total as f64 / score.len() as f64
 }
 
 fn main() {
-    let nilai_siswa = vec![78, 92, 65, 88, 70];
-    let tiga_tengah = &nilai_siswa[1..4];
+    let score_student = vec![78, 92, 65, 88, 70];
+    let three_middle = &score_student[1..4];
 
-    println!("slice: {tiga_tengah:?}");
-    println!("rata-rata semua: {}", rata_rata(&nilai_siswa));
-    println!("rata-rata slice: {:.2}", rata_rata(tiga_tengah));
-    println!("dua pertama: {:?}, sisanya: {:?}", &nilai_siswa[..2], &nilai_siswa[2..]);
+    println!("slice: {three_middle:?}");
+    println!("average of all: {}", average(&score_student));
+    println!("average of slice: {:.2}", average(three_middle));
+    println!("first two: {:?}, rest: {:?}", &score_student[..2], &score_student[2..]);
 }
 ```
 
 ```text
 slice: [92, 65, 88]
-rata-rata semua: 78.6
-rata-rata slice: 81.67
-dua pertama: [78, 92], sisanya: [65, 88, 70]
+average of all: 78.6
+average of slice: 81.67
+first two: [78, 92], rest: [65, 88, 70]
 ```
-
-Range `1..4` mengambil indeks 1, 2, dan 3, jadi nilai 70 di indeks 4 nggak ikut. Parameter `rata_rata` juga patut diperhatikan. Karena tipenya `&[u32]`, fungsi itu bisa menerima `&Vec<u32>`, array, maupun slice lain. Seandainya parameternya `&Vec<u32>`, slice `tiga_tengah` nggak bakal bisa masuk.
+Range `1..4` mengambil indeks 1, 2, dan 3, jadi nilai 70 di indeks 4 nggak ikut. Parameter `average` juga patut diperhatikan. Karena tipenya `&[u32]`, fungsi itu bisa menerima `&Vec<u32>`, array, maupun slice lain. Seandainya parameternya `&Vec<u32>`, slice `three_middle` nggak bakal bisa masuk.
 
 ## `&str` dan `String`
 
@@ -52,95 +51,92 @@ Teks juga bisa di-slice, dan hasilnya `&str` (string slice), slice ke teks UTF-8
 
 ```rust
 fn main() {
-    let produk: &str = "Kopi Gayo"; // literal, tidak bisa diubah
-    let mut label = String::from(produk); // salinan di heap, milik label
+    let product: &str = "Gayo Coffee"; // literal, cannot be changed
+    let mut label = String::from(product); // a copy on the heap, owned by label
     label.push_str(" 250g");
 
-    let merek: &str = &label[..4]; // slice dari String
-    println!("{produk} | {label} | {merek}");
+    let brand: &str = &label[..4]; // slice of a String
+    println!("{product} | {label} | {brand}");
 }
 ```
 
 ```text
-Kopi Gayo | Kopi Gayo 250g | Kopi
+Gayo Coffee | Gayo Coffee 250g | Gayo
 ```
-
-`merek` meminjam empat byte pertama dari `label`, jadi isinya Kopi, tanpa salinan baru.
+`brand` meminjam empat byte pertama dari `label`, jadi isinya Kopi, tanpa salinan baru.
 
 ## Konversi
 
 Dari `&str` ke `String`, Rust perlu mengalokasikan heap baru lalu menyalin teksnya ke sana. Arah sebaliknya jauh lebih murah, cukup dengan meminjam.
 
 ```rust
-fn cetak(teks: &str) {
-    println!("> {teks}");
+fn print(text: &str) {
+    println!("> {text}");
 }
 
 fn main() {
     // &str -> String
-    let a = String::from("teh");
-    let b = "susu".to_string();
-    let c = "cokelat".to_owned();
+    let a = String::from("tea");
+    let b = "milk".to_string();
+    let c = "chocolate".to_owned();
 
     // String -> &str
     let d: &str = a.as_str();
     let e: &str = &b;
 
-    cetak(d);
-    cetak(e);
-    cetak(&c); // &String otomatis jadi &str
-    cetak("air mineral");
+    print(d);
+    print(e);
+    print(&c); // &String automatically becomes &str
+    print("mineral water");
 }
 ```
 
 ```text
-> teh
-> susu
-> cokelat
-> air mineral
+> tea
+> milk
+> chocolate
+> mineral water
 ```
-
-`c` bertipe `String`, tapi `cetak(&c)` tetap diterima. Ini kerja **deref coercion**, yang otomatis mengonversi `&String` ke `&str`. Makanya buat fungsi yang cuma membaca teks, parameter `&str` lebih luwes daripada `&String`: `String` yang dipinjam maupun string literal sama-sama bisa masuk.
+`c` bertipe `String`, tapi `print(&c)` tetap diterima. Ini kerja **deref coercion**, yang otomatis mengonversi `&String` ke `&str`. Makanya buat fungsi yang cuma membaca teks, parameter `&str` lebih luwes daripada `&String`: `String` yang dipinjam maupun string literal sama-sama bisa masuk.
 
 ## Method `String` yang sering dipakai
 
 ```rust
 fn main() {
     let mut menu = String::new();
-    menu.push_str("nasi goreng");
+    menu.push_str("fried rice");
     menu.push(',');
-    menu += " es jeruk";
+    menu += " iced orange";
 
-    println!("isi: {menu}");
-    println!("panjang byte: {}", menu.len());
-    println!("kosong? {}", menu.is_empty());
-    println!("ada jeruk? {}", menu.contains("jeruk"));
-    println!("ganti: {}", menu.replace("es", "jus"));
-    println!("kapital: {}", menu.to_uppercase());
+    println!("contents: {menu}");
+    println!("byte length: {}", menu.len());
+    println!("empty? {}", menu.is_empty());
+    println!("has orange? {}", menu.contains("orange"));
+    println!("replace: {}", menu.replace("iced", "juice"));
+    println!("uppercase: {}", menu.to_uppercase());
 
     for item in menu.split(',') {
         println!("- {}", item.trim());
     }
 
-    let pesanan = format!("{} x2", "mie ayam");
-    let gabung = pesanan + " & " + "teh manis";
-    println!("{gabung}");
+    let order = format!("{} x2", "chicken noodles");
+    let combine = order + " & " + "sweet tea";
+    println!("{combine}");
 }
 ```
 
 ```text
-isi: nasi goreng, es jeruk
-panjang byte: 21
-kosong? false
-ada jeruk? true
-ganti: nasi goreng, jus jeruk
-kapital: NASI GORENG, ES JERUK
-- nasi goreng
-- es jeruk
-mie ayam x2 & teh manis
+contents: fried rice, iced orange
+byte length: 23
+empty? false
+has orange? true
+replace: fried rice, juice orange
+uppercase: FRIED RICE, ICED ORANGE
+- fried rice
+- iced orange
+chicken noodles x2 & sweet tea
 ```
-
-`replace` dan `to_uppercase` menghasilkan `String` baru, dan `menu` sendiri nggak berubah. Itu sebabnya baris kapital masih menulis ES JERUK. Lain halnya dengan `+` di bagian akhir. Operator ini mengambil ownership `String` di sebelah kiri dan cuma meminjam `&str` di sebelah kanan, jadi setelah baris itu `pesanan` udah nggak bisa dipakai lagi. Untuk menggabung banyak potongan, `format!` biasanya lebih enak dibaca.
+`replace` dan `to_uppercase` menghasilkan `String` baru, dan `menu` sendiri nggak berubah. Itu sebabnya baris kapital masih menulis ES JERUK. Lain halnya dengan `+` di bagian akhir. Operator ini mengambil ownership `String` di sebelah kiri dan cuma meminjam `&str` di sebelah kanan, jadi setelah baris itu `order` udah nggak bisa dipakai lagi. Untuk menggabung banyak potongan, `format!` biasanya lebih enak dibaca.
 
 ## Byte bukan karakter
 
@@ -148,21 +144,20 @@ Coba hitung panjang "Café Ñusa". Kamu mungkin menjawab sembilan, tapi `len()` 
 
 ```rust
 fn main() {
-    let kota = "Café Ñusa";
-    println!("byte: {}, karakter: {}", kota.len(), kota.chars().count());
+    let city = "Café Ñusa";
+    println!("bytes: {}, characters: {}", city.len(), city.chars().count());
 
-    let tiga_huruf: String = kota.chars().take(3).collect();
-    println!("tiga huruf pertama: {tiga_huruf}");
+    let three_letter: String = city.chars().take(3).collect();
+    println!("first three letters: {three_letter}");
 }
 ```
 
 ```text
-byte: 11, karakter: 9
-tiga huruf pertama: Caf
+bytes: 11, characters: 9
+first three letters: Caf
 ```
-
 <Aside type="caution">
-Indeks slice teks juga dihitung dalam byte. Di `&kota[0..4]`, batas 4 jatuh tepat di tengah `é`, jadi kode kayak gitu bakal panic saat runtime. Kalau teksnya mungkin berisi karakter non-ASCII, pakai `.chars()` atau `char_indices()`.
+Indeks slice teks juga dihitung dalam byte. Di `&city[0..4]`, batas 4 jatuh tepat di tengah `é`, jadi kode kayak gitu bakal panic saat runtime. Kalau teksnya mungkin berisi karakter non-ASCII, pakai `.chars()` atau `char_indices()`.
 </Aside>
 
 ## Ringkasan

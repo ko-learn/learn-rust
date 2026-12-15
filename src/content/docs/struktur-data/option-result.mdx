@@ -11,106 +11,102 @@ Pelanggan memesan pizza di warung yang nggak menjualnya, atau nasabah menarik ua
 
 ## `Option<T>`: ada atau tidak ada
 
-`cari_harga` nggak bisa menjamin setiap menu ada harganya, jadi hasilnya `Option<u32>`. Nilainya salah satu dari dua varian, `Some(nilai)` atau `None`. Keduanya otomatis tersedia, jadi `Option::` di depannya nggak perlu ditulis.
+`search_price` nggak bisa menjamin setiap menu ada harganya, jadi hasilnya `Option<u32>`. Nilainya salah satu dari dua varian, `Some(score)` atau `None`. Keduanya otomatis tersedia, jadi `Option::` di depannya nggak perlu ditulis.
 
 ```rust
-fn cari_harga(menu: &str) -> Option<u32> {
+fn search_price(menu: &str) -> Option<u32> {
     match menu {
-        "nasi goreng" => Some(15000),
-        "es teh" => Some(5000),
+        "fried rice" => Some(15000),
+        "iced tea" => Some(5000),
         _ => None,
     }
 }
 
 fn main() {
-    for item in ["es teh", "pizza"] {
-        match cari_harga(item) {
+    for item in ["iced tea", "pizza"] {
+        match search_price(item) {
             Some(h) => println!("{item}: Rp{h}"),
-            None => println!("{item}: tidak ada di menu"),
+            None => println!("{item}: not on the menu"),
         }
     }
 }
 ```
 
 ```text
-es teh: Rp5000
-pizza: tidak ada di menu
+iced tea: Rp5000
+pizza: not on the menu
 ```
-
 Selain dibongkar pakai `match` atau `if let`, `Option` juga punya banyak method untuk langkah kecil, misalnya mengganti nama yang kosong dengan teks cadangan:
 
 ```rust
 fn main() {
-    let panggilan: Option<&str> = None;
-    let kota: Option<&str> = Some("Bandung");
+    let call: Option<&str> = None;
+    let city: Option<&str> = Some("Bandung");
 
-    println!("{}", panggilan.unwrap_or("tanpa nama"));
-    println!("{:?}", kota.map(|k| k.len()));
-    println!("{} {}", kota.is_some(), panggilan.is_none());
-    println!("{}", kota.expect("kota wajib diisi"));
+    println!("{}", call.unwrap_or("no name"));
+    println!("{:?}", city.map(|k| k.len()));
+    println!("{} {}", city.is_some(), call.is_none());
+    println!("{}", city.expect("city is required"));
 }
 ```
 
 ```text
-tanpa nama
+no name
 Some(7)
 true true
 Bandung
 ```
-
-`panggilan` bernilai `None`, jadi `unwrap_or(default)` memakai cadangannya, `"tanpa nama"`. `map(f)` mengubah isi `Some` dan membiarkan `None` tetap `None`, makanya `"Bandung"` berubah jadi `Some(7)`, panjang teksnya. `unwrap()` / `expect("pesan")` langsung mengambil isinya, tapi panic kalau ketemu `None`.
+`call` bernilai `None`, jadi `unwrap_or(default)` memakai cadangannya, `"no name"`. `map(f)` mengubah isi `Some` dan membiarkan `None` tetap `None`, makanya `"Bandung"` berubah jadi `Some(7)`, panjang teksnya. `unwrap()` / `expect("message")` langsung mengambil isinya, tapi panic kalau ketemu `None`.
 
 ## `Result<T, E>`: berhasil atau gagal
 
-Penarikan uang bisa berhasil atau gagal, dan saat gagal kamu biasanya ingin tahu alasannya. Untuk itu ada `Result` dengan varian `Ok(nilai)` dan `Err(error)`. Tipe error-nya bebas: bisa `String` seperti di `tarik`, enum bikinanmu, atau tipe error dari library.
+Penarikan uang bisa berhasil atau gagal, dan saat gagal kamu biasanya ingin tahu alasannya. Untuk itu ada `Result` dengan varian `Ok(score)` dan `Err(error)`. Tipe error-nya bebas: bisa `String` seperti di `withdraw`, enum bikinanmu, atau tipe error dari library.
 
 ```rust
-fn tarik(saldo: u32, jumlah: u32) -> Result<u32, String> {
-    if jumlah > saldo {
-        Err(format!("saldo kurang Rp{}", jumlah - saldo))
+fn withdraw(balance: u32, count: u32) -> Result<u32, String> {
+    if count > balance {
+        Err(format!("insufficient balance Rp{}", count - balance))
     } else {
-        Ok(saldo - jumlah)
+        Ok(balance - count)
     }
 }
 
 fn main() {
-    for jumlah in [30_000, 150_000] {
-        match tarik(100_000, jumlah) {
-            Ok(sisa) => println!("tarik {jumlah} berhasil, sisa Rp{sisa}"),
-            Err(e) => println!("tarik {jumlah} gagal: {e}"),
+    for count in [30_000, 150_000] {
+        match withdraw(100_000, count) {
+            Ok(remaining) => println!("withdrawing {count} succeeded, Rp{remaining} left"),
+            Err(e) => println!("withdrawing {count} failed: {e}"),
         }
     }
 }
 ```
 
 ```text
-tarik 30000 berhasil, sisa Rp70000
-tarik 150000 gagal: saldo kurang Rp50000
+withdrawing 30000 succeeded, Rp70000 left
+withdrawing 150000 failed: insufficient balance Rp50000
 ```
-
 Kamu juga bakal sering menerima `Result` dari fungsi bawaan, misalnya `parse` yang mengubah teks jadi angka. Method-nya mirip punya `Option`: `unwrap_or`, `map`, `is_ok`, `expect`, plus `ok()` buat mengubahnya jadi `Option`.
 
 ```rust
 fn main() {
-    for teks in ["17", "tujuh", "300"] {
-        let hasil: Result<u8, _> = teks.parse();
-        println!("{teks:>6} -> {:?}", hasil);
+    for text in ["17", "seven", "300"] {
+        let result: Result<u8, _> = text.parse();
+        println!("{text:>6} -> {:?}", result);
     }
 
-    let umur: u8 = "abc".parse().unwrap_or(0);
-    println!("umur cadangan: {umur}");
+    let age: u8 = "abc".parse().unwrap_or(0);
+    println!("fallback age: {age}");
     println!("{:?}", "42".parse::<u8>().ok());
 }
 ```
 
 ```text
-    17 -> Ok(17)
- tujuh -> Err(ParseIntError { kind: InvalidDigit })
+17 -> Ok(17)
+ seven -> Err(ParseIntError { kind: InvalidDigit })
    300 -> Err(ParseIntError { kind: PosOverflow })
-umur cadangan: 0
+fallback age: 0
 Some(42)
 ```
-
 Teks `"300"` gagal dengan `PosOverflow` karena `u8` cuma muat sampai 255.
 
 <Aside type="caution">
@@ -124,17 +120,17 @@ Total belanja di bawah dihitung dari daftar harga berupa teks, dan setiap `parse
 ```rust
 use std::num::ParseIntError;
 
-fn total_belanja(daftar: &[&str]) -> Result<u32, ParseIntError> {
+fn total_shopping(list: &[&str]) -> Result<u32, ParseIntError> {
     let mut total = 0;
-    for harga in daftar {
-        total += harga.parse::<u32>()?;
+    for price in list {
+        total += price.parse::<u32>()?;
     }
     Ok(total)
 }
 
 fn main() {
-    println!("{:?}", total_belanja(&["12000", "8500", "3000"]));
-    println!("{:?}", total_belanja(&["12000", "delapan", "3000"]));
+    println!("{:?}", total_shopping(&["12000", "8500", "3000"]));
+    println!("{:?}", total_shopping(&["12000", "eight", "3000"]));
 }
 ```
 
@@ -143,21 +139,21 @@ Ok(23500)
 Err(ParseIntError { kind: InvalidDigit })
 ```
 
-Di daftar kedua, `"delapan"` gagal di-parse, jadi `"3000"` sesudahnya nggak pernah dijumlahkan.
+Di daftar kedua, `"eight"` gagal di-parse, jadi `"3000"` sesudahnya nggak pernah dijumlahkan.
 
 `?` juga bisa dipakai buat `Option`, asal fungsinya juga mengembalikan `Option`. Begitu ketemu `None`, fungsi itu langsung mengembalikan `None`.
 
 ```rust
-fn inisial(nama_lengkap: &str) -> Option<String> {
-    let mut kata = nama_lengkap.split_whitespace();
-    let depan = kata.next()?.chars().next()?;
-    let belakang = kata.last()?.chars().next()?;
-    Some(format!("{depan}.{belakang}."))
+fn initial(name_full: &str) -> Option<String> {
+    let mut word = name_full.split_whitespace();
+    let first = word.next()?.chars().next()?;
+    let last = word.last()?.chars().next()?;
+    Some(format!("{first}.{last}."))
 }
 
 fn main() {
-    println!("{:?}", inisial("Budi Santoso"));
-    println!("{:?}", inisial("Budi"));
+    println!("{:?}", initial("Budi Santoso"));
+    println!("{:?}", initial("Budi"));
 }
 ```
 
@@ -166,29 +162,29 @@ Some("B.S.")
 None
 ```
 
-Nama `"Budi"` cuma satu kata, jadi `kata.last()` menghasilkan `None` dan `inisial` berhenti di baris itu.
+Nama `"Budi"` cuma satu kata, jadi `word.last()` menghasilkan `None` dan `initial` berhenti di baris itu.
 
 ### Menyesuaikan tipe error
 
-`?` cuma bisa dipakai kalau tipe error-nya cocok dengan tipe kembalian fungsi, atau bisa dikonversi otomatis lewat trait `From`. `umur_dari` mengembalikan `Result<u8, String>`, padahal `find` menghasilkan `Option`, dan `ParseIntError` dari `parse` nggak punya konversi otomatis ke `String`. Dua-duanya perlu diubah dulu: `ok_or(err)` mengubah `Option` jadi `Result`, dan `map_err(f)` mengubah tipe error-nya.
+`?` cuma bisa dipakai kalau tipe error-nya cocok dengan tipe kembalian fungsi, atau bisa dikonversi otomatis lewat trait `From`. `age_from` mengembalikan `Result<u8, String>`, padahal `find` menghasilkan `Option`, dan `ParseIntError` dari `parse` nggak punya konversi otomatis ke `String`. Dua-duanya perlu diubah dulu: `ok_or(err)` mengubah `Option` jadi `Result`, dan `map_err(f)` mengubah tipe error-nya.
 
 ```rust
-fn umur_dari(data: &[(&str, &str)], nama: &str) -> Result<u8, String> {
-    let (_, teks) = data
+fn age_from(data: &[(&str, &str)], name: &str) -> Result<u8, String> {
+    let (_, text) = data
         .iter()
-        .find(|(n, _)| *n == nama)
-        .ok_or(format!("{nama} tidak terdaftar"))?;
-    let umur = teks
+        .find(|(n, _)| *n == name)
+        .ok_or(format!("{name} is not registered"))?;
+    let age = text
         .parse::<u8>()
-        .map_err(|e| format!("umur {nama} rusak: {e}"))?;
-    Ok(umur)
+        .map_err(|e| format!("age of {name} is invalid: {e}"))?;
+    Ok(age)
 }
 
 fn main() {
-    let data = [("Ani", "21"), ("Bayu", "dua puluh")];
-    for nama in ["Ani", "Bayu", "Citra"] {
-        match umur_dari(&data, nama) {
-            Ok(u) => println!("{nama} berumur {u}"),
+    let data = [("Ani", "21"), ("Bayu", "twenty")];
+    for name in ["Ani", "Bayu", "Citra"] {
+        match age_from(&data, name) {
+            Ok(u) => println!("{name} is {u} years old"),
             Err(e) => println!("error: {e}"),
         }
     }
@@ -196,19 +192,18 @@ fn main() {
 ```
 
 ```text
-Ani berumur 21
-error: umur Bayu rusak: invalid digit found in string
-error: Citra tidak terdaftar
+Ani is 21 years old
+error: age of Bayu is invalid: invalid digit found in string
+error: Citra is not registered
 ```
-
 ### `?` di dalam `main`
 
 Kalau kamu mencoba `?` langsung di `main` yang biasa, compiler menolak, karena `main` mengembalikan `()`:
 
 ```rust title="error"
 fn main() {
-    let stok: u32 = "25".parse()?;
-    println!("{stok}");
+    let stock: u32 = "25".parse()?;
+    println!("{stock}");
 }
 ```
 
@@ -218,7 +213,7 @@ error[E0277]: the `?` operator can only be used in a function that returns `Resu
   |
 1 | fn main() {
   | --------- this function should return `Result` or `Option` to accept `?`
-2 |     let stok: u32 = "25".parse()?;
+2 |     let stock: u32 = "25".parse()?;
   |                                 ^ cannot use the `?` operator in a function that returns `()`
 ```
 
@@ -228,20 +223,18 @@ Pesan error itu sekaligus menunjukkan jalan keluarnya: bikin `main` mengembalika
 use std::error::Error;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let stok: u32 = "25".parse()?;
-    println!("stok awal {stok}");
+    let stock: u32 = "25".parse()?;
+    println!("initial stock {stock}");
 
-    let terjual: u32 = "x".parse()?;
-    println!("terjual {terjual}"); // tidak pernah sampai sini
+    let sold: u32 = "x".parse()?;
+    println!("sold {sold}"); // never gets here
     Ok(())
 }
 ```
 
 ```text
-stok awal 25
-Error: ParseIntError { kind: InvalidDigit }
+initial stock 25
 ```
-
 ## Ringkasan
 
 - Rust memakai `Option<T>` (`Some`/`None`) sebagai ganti `null`, dan `Result<T, E>` (`Ok`/`Err`) sebagai ganti exception.

@@ -11,28 +11,28 @@ Tagihan patungan yang dibagi ke nol orang, input nilai berisi "A+", saldo yang n
 
 ## `panic!`: berhenti total
 
-`bagi_rata` di bawah nggak masuk akal kalau `orang` bernilai nol, dan kondisi yang mestinya mustahil kayak gini, entah akibat bug atau asumsi yang dilanggar, cocok ditangani `panic!`. Thread langsung berhenti, pesannya dicetak ke stderr, dan program keluar dengan kode non-zero.
+`divide_average` di bawah nggak masuk akal kalau `people` bernilai nol, dan kondisi yang mestinya mustahil kayak gini, entah akibat bug atau asumsi yang dilanggar, cocok ditangani `panic!`. Thread langsung berhenti, pesannya dicetak ke stderr, dan program keluar dengan kode non-zero.
 
 ```rust title="main.rs"
-fn bagi_rata(total: u32, orang: u32) -> u32 {
-    if orang == 0 {
-        panic!("jumlah orang tidak boleh nol");
+fn divide_average(total: u32, people: u32) -> u32 {
+    if people == 0 {
+        panic!("number of people must not be zero");
     }
-    total / orang
+    total / people
 }
 
 fn main() {
-    println!("Patungan: {}", bagi_rata(90_000, 3));
-    println!("Patungan: {}", bagi_rata(50_000, 0));
-    println!("Baris ini tidak pernah dicetak");
+    println!("Split bill: {}", divide_average(90_000, 3));
+    println!("Split bill: {}", divide_average(50_000, 0));
+    println!("This line is never printed");
 }
 ```
 
 ```text
-Patungan: 30000
+Split bill: 30000
 
 thread 'main' (30892) panicked at main.rs:3:9:
-jumlah orang tidak boleh nol
+number of people must not be zero
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ```
 
@@ -42,57 +42,56 @@ Panic juga bisa terpicu tanpa `panic!`, misalnya dari akses index di luar batas 
 
 ## `unwrap` dan `expect`
 
-Kadang kamu yakin sebuah operasi pasti berhasil, misalnya waktu mem-parse `"88"`. `unwrap()` mengambil isi `Ok` atau `Some`, dan panic kalau ternyata isinya `Err` atau `None`. `expect("pesan")` sama, tapi pesan panic-nya kamu tulis sendiri jadi lebih gampang dilacak. Untuk nilai cadangan tanpa panic, ada `unwrap_or` dan `unwrap_or_default`.
+Kadang kamu yakin sebuah operasi pasti berhasil, misalnya waktu mem-parse `"88"`. `unwrap()` mengambil isi `Ok` atau `Some`, dan panic kalau ternyata isinya `Err` atau `None`. `expect("message")` sama, tapi pesan panic-nya kamu tulis sendiri jadi lebih gampang dilacak. Untuk nilai cadangan tanpa panic, ada `unwrap_or` dan `unwrap_or_default`.
 
 ```rust
 fn main() {
-    let skor: i32 = "88".parse().unwrap();
-    let level: u8 = "3".parse().expect("level harus angka");
+    let score: i32 = "88".parse().unwrap();
+    let level: u8 = "3".parse().expect("level must be a number");
     let bonus: i32 = "abc".parse().unwrap_or(0);
-    let nyawa: u32 = "".parse().unwrap_or_default();
+    let lives: u32 = "".parse().unwrap_or_default();
 
-    println!("skor={skor} level={level} bonus={bonus} nyawa={nyawa}");
+    println!("score={score} level={level} bonus={bonus} lives={lives}");
 }
 ```
 
 ```text
-skor=88 level=3 bonus=0 nyawa=0
+score=88 level=3 bonus=0 lives=0
 ```
 
-Coba ganti `"3"` jadi `"tiga"`, dan `expect` bakal panic dengan pesan `level harus angka: ParseIntError { kind: InvalidDigit }`.
+Coba ganti `"3"` jadi `"three"`, dan `expect` bakal panic dengan pesan `level harus angka: ParseIntError { kind: InvalidDigit }`.
 
 ## `Result` dan `match`
 
-Untuk kegagalan yang wajar, kayak input nilai yang bukan angka, fungsi mengembalikan `Result<T, E>`. Isinya `Ok(T)` kalau berhasil atau `Err(E)` kalau gagal, dan pemanggil yang memutuskan mau diapakan. `cek_nilai` membawa pesan gagalnya sebagai `String`.
+Untuk kegagalan yang wajar, kayak input nilai yang bukan angka, fungsi mengembalikan `Result<T, E>`. Isinya `Ok(T)` kalau berhasil atau `Err(E)` kalau gagal, dan pemanggil yang memutuskan mau diapakan. `check_score` membawa pesan gagalnya sebagai `String`.
 
 ```rust
-fn cek_nilai(input: &str) -> Result<u8, String> {
-    let nilai: u8 = match input.trim().parse() {
+fn check_score(input: &str) -> Result<u8, String> {
+    let score: u8 = match input.trim().parse() {
         Ok(n) => n,
-        Err(_) => return Err(format!("'{input}' bukan angka")),
+        Err(_) => return Err(format!("'{input}' is not a number")),
     };
-    if nilai > 100 {
-        return Err(format!("nilai {nilai} melebihi 100"));
+    if score > 100 {
+        return Err(format!("score {score} exceeds 100"));
     }
-    Ok(nilai)
+    Ok(score)
 }
 
 fn main() {
     for input in ["85", "120", "A+"] {
-        match cek_nilai(input) {
-            Ok(n) => println!("Nilai valid: {n}"),
-            Err(e) => println!("Ditolak: {e}"),
+        match check_score(input) {
+            Ok(n) => println!("Valid score: {n}"),
+            Err(e) => println!("Rejected: {e}"),
         }
     }
 }
 ```
 
 ```text
-Nilai valid: 85
-Ditolak: nilai 120 melebihi 100
-Ditolak: 'A+' bukan angka
+Valid score: 85
+Rejected: score 120 exceeds 100
+Rejected: 'A+' is not a number
 ```
-
 `"120"` lolos parsing tapi gagal di cek batas, sementara `"A+"` udah gagal sejak parsing.
 
 ## Propagasi dengan `?`
@@ -102,15 +101,15 @@ Operator `?` di belakang ekspresi `Result` mengambil isinya kalau hasilnya `Ok`,
 ```rust
 use std::num::ParseIntError;
 
-fn total_belanja(harga: &str, jumlah: &str) -> Result<u32, ParseIntError> {
-    let h: u32 = harga.parse()?;
-    let j: u32 = jumlah.parse()?;
+fn total_shopping(price: &str, count: &str) -> Result<u32, ParseIntError> {
+    let h: u32 = price.parse()?;
+    let j: u32 = count.parse()?;
     Ok(h * j)
 }
 
 fn main() {
-    println!("{:?}", total_belanja("12000", "3"));
-    println!("{:?}", total_belanja("12000", "tiga"));
+    println!("{:?}", total_shopping("12000", "3"));
+    println!("{:?}", total_shopping("12000", "three"));
 }
 ```
 
@@ -123,107 +122,105 @@ Di panggilan kedua, `?` di baris `j` langsung mengembalikan error sebelum `h * j
 
 ## Custom error dengan enum
 
-Error berupa `String` gampang dibuat, tapi pemanggil nggak bisa membedakan jenisnya tanpa membaca teks. Untuk error domain aplikasimu, bikin `enum` berisi semua kemungkinan gagal, kayak `ErrorPesanan`, lalu implementasikan `Display` untuk pesan yang dibaca manusia, dan `std::error::Error` biar diakui sebagai error standar. Blok `impl` untuk `Error` boleh kosong karena method-nya udah punya implementasi default.
+Error berupa `String` gampang dibuat, tapi pemanggil nggak bisa membedakan jenisnya tanpa membaca teks. Untuk error domain aplikasimu, bikin `enum` berisi semua kemungkinan gagal, kayak `OrderError`, lalu implementasikan `Display` untuk pesan yang dibaca manusia, dan `std::error::Error` biar diakui sebagai error standar. Blok `impl` untuk `Error` boleh kosong karena method-nya udah punya implementasi default.
 
 ```rust
 use std::fmt;
 
 #[derive(Debug)]
-enum ErrorPesanan {
-    StokHabis(String),
-    JumlahTidakValid(u32),
+enum OrderError {
+    OutOfStock(String),
+    InvalidQuantity(u32),
 }
 
-impl fmt::Display for ErrorPesanan {
+impl fmt::Display for OrderError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
-            ErrorPesanan::StokHabis(barang) => write!(f, "stok {barang} habis"),
-            ErrorPesanan::JumlahTidakValid(n) => write!(f, "jumlah {n} tidak valid"),
+            OrderError::OutOfStock(goods) => write!(f, "{goods} is out of stock"),
+            OrderError::InvalidQuantity(n) => write!(f, "quantity {n} is invalid"),
         }
     }
 }
 
-impl std::error::Error for ErrorPesanan {}
+impl std::error::Error for OrderError {}
 
-fn pesan(barang: &str, stok: u32, jumlah: u32) -> Result<u32, ErrorPesanan> {
-    if jumlah == 0 {
-        return Err(ErrorPesanan::JumlahTidakValid(jumlah));
+fn message(goods: &str, stock: u32, count: u32) -> Result<u32, OrderError> {
+    if count == 0 {
+        return Err(OrderError::InvalidQuantity(count));
     }
-    if jumlah > stok {
-        return Err(ErrorPesanan::StokHabis(barang.to_string()));
+    if count > stock {
+        return Err(OrderError::OutOfStock(goods.to_string()));
     }
-    Ok(stok - jumlah)
+    Ok(stock - count)
 }
 
 fn main() {
-    match pesan("kopi", 10, 4) {
-        Ok(sisa) => println!("Berhasil, sisa stok {sisa}"),
-        Err(e) => println!("Gagal: {e}"),
+    match message("coffee", 10, 4) {
+        Ok(remaining) => println!("Success, remaining stock {remaining}"),
+        Err(e) => println!("Failed: {e}"),
     }
-    match pesan("teh", 2, 5) {
-        Ok(sisa) => println!("Berhasil, sisa stok {sisa}"),
-        Err(e) => println!("Gagal: {e}"),
+    match message("tea", 2, 5) {
+        Ok(remaining) => println!("Success, remaining stock {remaining}"),
+        Err(e) => println!("Failed: {e}"),
     }
-    if let Err(e) = pesan("susu", 8, 0) {
-        println!("Gagal: {e} (debug: {e:?})");
+    if let Err(e) = message("milk", 8, 0) {
+        println!("Failed: {e} (debug: {e:?})");
     }
 }
 ```
 
 ```text
-Berhasil, sisa stok 6
-Gagal: stok teh habis
-Gagal: jumlah 0 tidak valid (debug: JumlahTidakValid(0))
+Success, remaining stock 6
+Failed: tea is out of stock
+Failed: quantity 0 is invalid (debug: InvalidQuantity(0))
 ```
-
 Di baris terakhir, `{e}` memakai `Display` yang kamu tulis, dan `{e:?}` memakai `Debug` hasil `derive`.
 
 ## `Box<dyn Error>` di `main`
 
-`main` juga boleh mengembalikan `Result`. Yang di bawah bisa ketemu `ParseIntError` dari `parse` dan `SaldoKurang` dari `bayar`, jadi tipe error-nya dibuat `Box<dyn std::error::Error>`, yang menampung error apa aja yang mengimplementasikan trait `Error`. Kalau `main` akhirnya mengembalikan `Err`, Rust mencetak `Error: ...` dalam format `Debug` ke stderr lalu keluar dengan kode 1.
+`main` juga boleh mengembalikan `Result`. Yang di bawah bisa ketemu `ParseIntError` dari `parse` dan `InsufficientBalance` dari `pay`, jadi tipe error-nya dibuat `Box<dyn std::error::Error>`, yang menampung error apa aja yang mengimplementasikan trait `Error`. Kalau `main` akhirnya mengembalikan `Err`, Rust mencetak `Error: ...` dalam format `Debug` ke stderr lalu keluar dengan kode 1.
 
 ```rust
 use std::error::Error;
 use std::fmt;
 
 #[derive(Debug)]
-struct SaldoKurang {
-    kurang: u32,
+struct InsufficientBalance {
+    short: u32,
 }
 
-impl fmt::Display for SaldoKurang {
+impl fmt::Display for InsufficientBalance {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "saldo kurang {}", self.kurang)
+        write!(f, "insufficient balance {}", self.short)
     }
 }
 
-impl Error for SaldoKurang {}
+impl Error for InsufficientBalance {}
 
-fn bayar(saldo: u32, harga: u32) -> Result<u32, SaldoKurang> {
-    if harga > saldo {
-        return Err(SaldoKurang { kurang: harga - saldo });
+fn pay(balance: u32, price: u32) -> Result<u32, InsufficientBalance> {
+    if price > balance {
+        return Err(InsufficientBalance { short: price - balance });
     }
-    Ok(saldo - harga)
+    Ok(balance - price)
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let saldo: u32 = "50000".parse()?; // ParseIntError
-    let sisa = bayar(saldo, 35_000)?; // SaldoKurang
-    println!("Sisa saldo: {sisa}");
+    let balance: u32 = "50000".parse()?; // ParseIntError
+    let remaining = pay(balance, 35_000)?; // InsufficientBalance
+    println!("Remaining balance: {remaining}");
 
-    if let Err(e) = bayar(sisa, 20_000) {
-        println!("Transaksi kedua gagal: {e}");
+    if let Err(e) = pay(remaining, 20_000) {
+        println!("Second transaction failed: {e}");
     }
     Ok(())
 }
 ```
 
 ```text
-Sisa saldo: 15000
-Transaksi kedua gagal: saldo kurang 5000
+Remaining balance: 15000
+Second transaction failed: insufficient balance 5000
 ```
-
-Kalau transaksi kedua memakai `?` alih-alih `if let`, `main` bakal berhenti dengan `Error: SaldoKurang { kurang: 5000 }`.
+Kalau transaksi kedua memakai `?` alih-alih `if let`, `main` bakal berhenti dengan `Error: InsufficientBalance { short: 5000 }`.
 
 <Aside type="caution">
 `unwrap()` memang praktis waktu belajar atau di test, tapi di kode beneran ia menyembunyikan jalur gagal. Untuk operasi yang kamu yakin nggak bakal gagal, pakai `expect` dengan pesan yang jelas, dan sisanya serahkan ke `?` atau `match`. Satu lagi: compiler menolak `?` di dalam `fn main()` yang nggak mengembalikan `Result`.

@@ -11,33 +11,32 @@ Suhu tujuh hari atau isi keranjang belanja bakal repot kalau disimpan di variabe
 
 ## Array
 
-Array cocok untuk data yang jumlahnya sudah pasti, seperti empat nilai ujian. Semua elemennya harus setipe dan jumlahnya nggak bisa berubah, makanya ukurannya ikut ditulis di tipe: `[T; N]`, misalnya `[i32; 4]`. Index dimulai dari 0, dan elemen cuma bisa diubah kalau variabelnya `mut`, seperti `kursi_kosong` di bawah.
+Array cocok untuk data yang jumlahnya sudah pasti, seperti empat nilai ujian. Semua elemennya harus setipe dan jumlahnya nggak bisa berubah, makanya ukurannya ikut ditulis di tipe: `[T; N]`, misalnya `[i32; 4]`. Index dimulai dari 0, dan elemen cuma bisa diubah kalau variabelnya `mut`, seperti `seat_empty` di bawah.
 
 ```rust
 fn main() {
-    let nilai_ujian = [80, 92, 75, 88];
-    let mut kursi_kosong = [true; 5]; // 5 elemen, semuanya true
-    kursi_kosong[2] = false;
+    let score_exam = [80, 92, 75, 88];
+    let mut seat_empty = [true; 5]; // 5 elements, all true
+    seat_empty[2] = false;
 
-    println!("Nilai pertama: {}", nilai_ujian[0]);
-    println!("Jumlah nilai: {}", nilai_ujian.len());
-    println!("Kursi: {:?}", kursi_kosong);
+    println!("First score: {}", score_exam[0]);
+    println!("Number of scores: {}", score_exam.len());
+    println!("Seats: {:?}", seat_empty);
 
     let mut total = 0;
-    for n in nilai_ujian {
+    for n in score_exam {
         total += n;
     }
-    println!("Rata-rata: {}", total / nilai_ujian.len() as i32);
+    println!("Average: {}", total / score_exam.len() as i32);
 }
 ```
 
 ```text
-Nilai pertama: 80
-Jumlah nilai: 4
-Kursi: [true, true, false, true, true]
-Rata-rata: 83
+First score: 80
+Number of scores: 4
+Seats: [true, true, false, true, true]
+Average: 83
 ```
-
 Baris `Kursi` dicetak pakai `{:?}`, format Debug yang praktis buat melihat isi koleksi. Rata-ratanya keluar 83, padahal hasil pastinya 83,75, karena pembagian antar `i32` membuang pecahan.
 
 Di C, index yang kelewatan bisa diam-diam membaca memori di luar array. Rust nggak membiarkan hal itu. Kalau compiler sudah bisa melihat index-nya salah, seperti `podium[3]` pada array berisi tiga nama, programnya langsung ditolak.
@@ -57,34 +56,33 @@ Kalau salahnya baru ketahuan waktu program berjalan, misalnya index-nya berasal 
 
 ## Slice
 
-Dari data suhu seminggu, kadang yang kamu butuhkan cuma lima hari kerja. Slice memberi semacam "jendela" ke elemen-elemen berurutan dari array (atau vector) tanpa menyalin datanya. Tipenya `&[T]`, dan cara bikinnya pakai range: `&data[awal..akhir]`. Batas awal atau akhirnya boleh dikosongkan, seperti `[5..]` dan `[..3]` di contoh ini.
+Dari data suhu seminggu, kadang yang kamu butuhkan cuma lima hari kerja. Slice memberi semacam "jendela" ke elemen-elemen berurutan dari array (atau vector) tanpa menyalin datanya. Tipenya `&[T]`, dan cara bikinnya pakai range: `&data[awal..end]`. Batas awal atau akhirnya boleh dikosongkan, seperti `[5..]` dan `[..3]` di contoh ini.
 
 ```rust
 fn main() {
-    let suhu_mingguan = [27, 29, 31, 30, 28, 26, 25];
-    let hari_kerja = &suhu_mingguan[0..5];
-    let akhir_pekan = &suhu_mingguan[5..];
-    let tiga_hari = &suhu_mingguan[..3];
+    let temperature_weekly = [27, 29, 31, 30, 28, 26, 25];
+    let day_work = &temperature_weekly[0..5];
+    let end_week = &temperature_weekly[5..];
+    let three_day = &temperature_weekly[..3];
 
-    println!("Hari kerja: {:?} ({} hari)", hari_kerja, hari_kerja.len());
-    println!("Akhir pekan: {:?}", akhir_pekan);
-    println!("Tiga hari pertama: {:?}", tiga_hari);
-    println!("Sabtu: {}", akhir_pekan[0]);
+    println!("Weekdays: {:?} ({} days)", day_work, day_work.len());
+    println!("Weekend: {:?}", end_week);
+    println!("First three days: {:?}", three_day);
+    println!("Saturday: {}", end_week[0]);
 
-    let kota = "Yogyakarta";
-    println!("Singkatan: {}", &kota[0..4]);
+    let city = "Yogyakarta";
+    println!("Abbreviation: {}", &city[0..4]);
 }
 ```
 
 ```text
-Hari kerja: [27, 29, 31, 30, 28] (5 hari)
-Akhir pekan: [26, 25]
-Tiga hari pertama: [27, 29, 31]
-Sabtu: 26
-Singkatan: Yogy
+Weekdays: [27, 29, 31, 30, 28] (5 days)
+Weekend: [26, 25]
+First three days: [27, 29, 31]
+Saturday: 26
+Abbreviation: Yogy
 ```
-
-Potongan `&kota[0..4]` bekerja dengan cara yang sama, karena string literal `&str` sebenarnya juga slice, cuma isinya teks. Simbol `&` di depannya artinya "meminjam" data tanpa jadi pemiliknya. Detailnya dibahas di bagian ownership dan borrowing.
+Potongan `&city[0..4]` bekerja dengan cara yang sama, karena string literal `&str` sebenarnya juga slice, cuma isinya teks. Simbol `&` di depannya artinya "meminjam" data tanpa jadi pemiliknya. Detailnya dibahas di bagian ownership dan borrowing.
 
 <Aside type="caution">
 Range di `&str` dihitung per byte, dan satu huruf bisa butuh lebih dari satu byte. `Yogy` aman karena semua hurufnya ASCII. Kalau potongannya jatuh di tengah karakter multi-byte seperti `é` atau emoji, program bakal panic.
@@ -96,26 +94,25 @@ Data satu produk di kasir biasanya campuran: nama berupa teks, harga berupa angk
 
 ```rust
 fn main() {
-    let produk = ("Kopi Susu", 18_000, true);
-    println!("{} seharga {} (tersedia: {})", produk.0, produk.1, produk.2);
+    let product = ("Milk Coffee", 18_000, true);
+    println!("{} costs {} (available: {})", product.0, product.1, product.2);
 
-    let (nama, harga, _) = produk;
-    println!("{nama} -> {harga}");
+    let (name, price, _) = product;
+    println!("{name} -> {price}");
 
-    let mut posisi = (0, 0);
-    posisi.0 += 3;
-    posisi.1 -= 2;
-    println!("Posisi pemain: {:?}", posisi);
+    let mut position = (0, 0);
+    position.0 += 3;
+    position.1 -= 2;
+    println!("Player position: {:?}", position);
 }
 ```
 
 ```text
-Kopi Susu seharga 18000 (tersedia: true)
-Kopi Susu -> 18000
-Posisi pemain: (3, -2)
+Milk Coffee costs 18000 (available: true)
+Milk Coffee -> 18000
+Player position: (3, -2)
 ```
-
-Di baris `let (nama, harga, _)`, tanda `_` membuat nilai ketiga diabaikan. Tuple kosong `()` juga udah pernah muncul di bab if/else sebagai tipe unit.
+Di baris `let (name, price, _)`, tanda `_` membuat nilai ketiga diabaikan. Tuple kosong `()` juga udah pernah muncul di bab if/else sebagai tipe unit.
 
 ## Vector
 
@@ -123,36 +120,35 @@ Jumlah barang di keranjang belanja nggak bisa ditebak dari awal. Untuk data kaya
 
 ```rust
 fn main() {
-    let mut keranjang = Vec::new();
-    keranjang.push("sabun");
-    keranjang.push("roti");
-    keranjang.push("susu");
-    println!("Isi: {:?}, total {} barang", keranjang, keranjang.len());
+    let mut cart = Vec::new();
+    cart.push("soap");
+    cart.push("bread");
+    cart.push("milk");
+    println!("Contents: {:?}, total {} items", cart, cart.len());
 
-    let keluar = keranjang.pop();
-    println!("Dikeluarkan: {:?}", keluar);
+    let exit = cart.pop();
+    println!("Removed: {:?}", exit);
 
-    let mut harga = vec![12_000, 8_500, 21_000];
-    harga[1] = 9_000;
-    for h in &harga {
+    let mut price = vec![12_000, 8_500, 21_000];
+    price[1] = 9_000;
+    for h in &price {
         println!("- {h}");
     }
-    println!("Barang ke-10: {:?}", harga.get(9));
+    println!("Item 10: {:?}", price.get(9));
 }
 ```
 
 ```text
-Isi: ["sabun", "roti", "susu"], total 3 barang
-Dikeluarkan: Some("susu")
+Contents: ["soap", "bread", "milk"], total 3 items
+Removed: Some("milk")
 - 12000
 - 9000
 - 21000
-Barang ke-10: None
+Item 10: None
 ```
+Yang dikeluarkan `pop()` tercetak sebagai `Some("milk")`, dan `price.get(9)` menghasilkan `None` tanpa panic. Keduanya mengembalikan `Option`: `Some(score)` kalau ada, `None` kalau vector-nya kosong atau index-nya di luar batas. `Option` nanti punya bab sendiri.
 
-Yang dikeluarkan `pop()` tercetak sebagai `Some("susu")`, dan `harga.get(9)` menghasilkan `None` tanpa panic. Keduanya mengembalikan `Option`: `Some(nilai)` kalau ada, `None` kalau vector-nya kosong atau index-nya di luar batas. `Option` nanti punya bab sendiri.
-
-Perulangannya ditulis `for h in &harga`. Karena ada `&`, vector-nya cuma dipinjam, jadi `harga` masih bisa dipakai lagi di baris `get` sesudahnya.
+Perulangannya ditulis `for h in &price`. Karena ada `&`, vector-nya cuma dipinjam, jadi `price` masih bisa dipakai lagi di baris `get` sesudahnya.
 
 ## Kapan pakai yang mana?
 

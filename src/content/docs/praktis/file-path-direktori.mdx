@@ -19,12 +19,12 @@ Contoh pertama menyimpan daftar tugas ke `todo.txt`, lalu membacanya lagi. `fs::
 use std::fs;
 
 fn main() -> std::io::Result<()> {
-    let isi = "Beli beras\nBayar listrik\nServis motor\n";
-    fs::write("todo.txt", isi)?;
+    let content = "Buy rice\nPay electricity\nService motorbike\n";
+    fs::write("todo.txt", content)?;
 
-    let dibaca = fs::read_to_string("todo.txt")?;
-    for (i, baris) in dibaca.lines().enumerate() {
-        println!("{}. {}", i + 1, baris);
+    let was_read = fs::read_to_string("todo.txt")?;
+    for (i, line) in was_read.lines().enumerate() {
+        println!("{}. {}", i + 1, line);
     }
 
     fs::remove_file("todo.txt")?;
@@ -33,11 +33,10 @@ fn main() -> std::io::Result<()> {
 ```
 
 ```text
-1. Beli beras
-2. Bayar listrik
-3. Servis motor
+1. Buy rice
+2. Pay electricity
+3. Service motorbike
 ```
-
 `lines()` memecah isi file per baris, dan `enumerate` memberi nomornya. Kalau file yang dibaca nggak ada, `read_to_string` mengembalikan `Err` dengan `ErrorKind::NotFound`, dan `?` meneruskannya keluar dari `main`.
 
 ## Menambah isi dengan `OpenOptions`
@@ -48,19 +47,19 @@ Untuk log, `fs::write` kurang cocok karena selalu menimpa, padahal baris baru ha
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 
-fn catat(pesan: &str) -> std::io::Result<()> {
+fn record(message: &str) -> std::io::Result<()> {
     let mut file = OpenOptions::new()
         .create(true)
         .append(true)
         .open("game.log")?;
-    writeln!(file, "[LOG] {pesan}")?;
+    writeln!(file, "[LOG] {message}")?;
     Ok(())
 }
 
 fn main() -> std::io::Result<()> {
-    catat("pemain masuk")?;
-    catat("level 2 dimulai")?;
-    catat("pemain keluar")?;
+    record("player joined")?;
+    record("level 2 started")?;
+    record("player left")?;
 
     print!("{}", fs::read_to_string("game.log")?);
 
@@ -70,115 +69,112 @@ fn main() -> std::io::Result<()> {
 ```
 
 ```text
-[LOG] pemain masuk
-[LOG] level 2 dimulai
-[LOG] pemain keluar
+[LOG] player joined
+[LOG] level 2 started
+[LOG] player left
 ```
-
-`catat` membuka file ulang di setiap panggilan, tapi ketiga barisnya tetap tersusun berurutan karena mode append.
+`record` membuka file ulang di setiap panggilan, tapi ketiga barisnya tetap tersusun berurutan karena mode append.
 
 ## `Path` dan `PathBuf`
 
-Mengambil nama file dari `"data/laporan/penjualan.csv"` dengan memotong string sendiri gampang salah. Rust punya dua tipe untuk path: `Path` mirip `&str`, yaitu path pinjaman, dan `PathBuf` mirip `String`, versi yang dimiliki dan bisa diubah. Keduanya paham pemisah folder, jadi nama file, ekstensi, atau folder induk bisa diambil lewat method.
+Mengambil nama file dari `"data/report/sales.csv"` dengan memotong string sendiri gampang salah. Rust punya dua tipe untuk path: `Path` mirip `&str`, yaitu path pinjaman, dan `PathBuf` mirip `String`, versi yang dimiliki dan bisa diubah. Keduanya paham pemisah folder, jadi nama file, ekstensi, atau folder induk bisa diambil lewat method.
 
 ```rust
 use std::path::Path;
 
 fn main() {
-    let p = Path::new("data/laporan/penjualan.csv");
+    let p = Path::new("data/report/sales.csv");
 
-    println!("Nama file : {:?}", p.file_name());
-    println!("Tanpa ext : {:?}", p.file_stem());
-    println!("Ekstensi  : {:?}", p.extension());
-    println!("Induk     : {:?}", p.parent());
-    println!("Relatif?  : {}", p.is_relative());
-    println!("Ada?      : {}", p.exists());
+    println!("File name : {:?}", p.file_name());
+    println!("No ext    : {:?}", p.file_stem());
+    println!("Extension : {:?}", p.extension());
+    println!("Parent    : {:?}", p.parent());
+    println!("Relative? : {}", p.is_relative());
+    println!("Exists?   : {}", p.exists());
 }
 ```
 
 ```text
-Nama file : Some("penjualan.csv")
-Tanpa ext : Some("penjualan")
-Ekstensi  : Some("csv")
-Induk     : Some("data/laporan")
-Relatif?  : true
-Ada?      : false
+File name : Some("sales.csv")
+No ext    : Some("sales")
+Extension : Some("csv")
+Parent    : Some("data/report")
+Relative? : true
+Exists?   : false
 ```
+`exists()` menghasilkan `false` karena folder `data/report` memang nggak dibuat di contoh ini. Method lainnya cuma membaca teks path, tanpa menyentuh disk.
 
-`exists()` menghasilkan `false` karena folder `data/laporan` memang nggak dibuat di contoh ini. Method lainnya cuma membaca teks path, tanpa menyentuh disk.
-
-Menyusun path juga punya method sendiri. `berkas` di bawah dibangun dengan `join`, yang menghasilkan `PathBuf` baru, sementara `gambar` diubah langsung dengan `push`. Ekstensi bisa diganti lewat `set_extension`, dan waktu mencetak, pakai `display()`.
+Menyusun path juga punya method sendiri. `file` di bawah dibangun dengan `join`, yang menghasilkan `PathBuf` baru, sementara `image` diubah langsung dengan `push`. Ekstensi bisa diganti lewat `set_extension`, dan waktu mencetak, pakai `display()`.
 
 ```rust title="main.rs"
 use std::path::PathBuf;
 
 fn main() {
     let folder = PathBuf::from("backup");
-    let mut berkas = folder.join("2025").join("nilai_siswa.txt");
-    println!("{}", berkas.display());
+    let mut file = folder.join("2025").join("student_scores.txt");
+    println!("{}", file.display());
 
-    berkas.set_extension("json");
-    println!("{}", berkas.display());
+    file.set_extension("json");
+    println!("{}", file.display());
 
-    let mut gambar = PathBuf::from("aset");
-    gambar.push("ikon.png");
-    println!("{}", gambar.display());
+    let mut image = PathBuf::from("assets");
+    image.push("icon.png");
+    println!("{}", image.display());
 }
 ```
 
 ```text
-backup/2025/nilai_siswa.txt
-backup/2025/nilai_siswa.json
-aset/ikon.png
+backup/2025/score_student.txt
+backup/2025/score_student.json
+aset/icon.png
 ```
 
-Output di atas dari Linux atau macOS. Di Windows pemisahnya `\`, misalnya `backup\2025\nilai_siswa.txt`. Kalau kamu menggabung string sendiri pakai `/`, pemisahnya nggak ikut menyesuaikan, jadi lebih aman susun path pakai `join`.
+Output di atas dari Linux atau macOS. Di Windows pemisahnya `\`, misalnya `backup\2025\score_student.txt`. Kalau kamu menggabung string sendiri pakai `/`, pemisahnya nggak ikut menyesuaikan, jadi lebih aman susun path pakai `join`.
 
 ## Direktori: buat, isi, baca, hapus
 
-Contoh terakhir membangun folder toko kecil, mengisinya, membacanya, lalu membersihkannya lagi. `fs::create_dir_all` membuat `toko_demo/produk` sekalian dengan induknya yang belum ada, mirip `mkdir -p`. `fs::read_dir` mengembalikan iterator berisi entri folder, dan karena tiap entri juga berupa `Result`, masing-masing perlu `?`. Untuk menghapus, pakai `fs::remove_file` untuk file, `fs::remove_dir` untuk folder kosong, atau `fs::remove_dir_all` untuk folder beserta isinya.
+Contoh terakhir membangun folder toko kecil, mengisinya, membacanya, lalu membersihkannya lagi. `fs::create_dir_all` membuat `shop_demo/product` sekalian dengan induknya yang belum ada, mirip `mkdir -p`. `fs::read_dir` mengembalikan iterator berisi entri folder, dan karena tiap entri juga berupa `Result`, masing-masing perlu `?`. Untuk menghapus, pakai `fs::remove_file` untuk file, `fs::remove_dir` untuk folder kosong, atau `fs::remove_dir_all` untuk folder beserta isinya.
 
 ```rust
 use std::fs;
 use std::path::Path;
 
 fn main() -> std::io::Result<()> {
-    let toko = Path::new("toko_demo/produk");
-    fs::create_dir_all(toko)?;
+    let shop = Path::new("shop_demo/products");
+    fs::create_dir_all(shop)?;
 
-    for (nama, harga) in [("teh.txt", "5000"), ("kopi.txt", "8000"), ("roti.txt", "12000")] {
-        fs::write(toko.join(nama), harga)?;
+    for (name, price) in [("tea.txt", "5000"), ("coffee.txt", "8000"), ("bread.txt", "12000")] {
+        fs::write(shop.join(name), price)?;
     }
 
-    let mut daftar = Vec::new();
-    for entri in fs::read_dir(toko)? {
-        let entri = entri?;
-        let harga = fs::read_to_string(entri.path())?;
-        daftar.push(format!("{} = Rp{}", entri.file_name().to_string_lossy(), harga));
+    let mut list = Vec::new();
+    for entry in fs::read_dir(shop)? {
+        let entry = entry?;
+        let price = fs::read_to_string(entry.path())?;
+        list.push(format!("{} = Rp{}", entry.file_name().to_string_lossy(), price));
     }
-    daftar.sort(); // urutan read_dir tidak dijamin
-    for item in &daftar {
+    list.sort(); // the order of read_dir is not guaranteed
+    for item in &list {
         println!("{item}");
     }
 
-    fs::remove_file(toko.join("roti.txt"))?;
-    println!("roti.txt ada? {}", toko.join("roti.txt").exists());
+    fs::remove_file(shop.join("bread.txt"))?;
+    println!("bread.txt exists? {}", shop.join("bread.txt").exists());
 
-    fs::remove_dir_all("toko_demo")?;
-    println!("toko_demo ada? {}", Path::new("toko_demo").exists());
+    fs::remove_dir_all("shop_demo")?;
+    println!("shop_demo exists? {}", Path::new("shop_demo").exists());
     Ok(())
 }
 ```
 
 ```text
-kopi.txt = Rp8000
-roti.txt = Rp12000
-teh.txt = Rp5000
-roti.txt ada? false
-toko_demo ada? false
+bread.txt = Rp12000
+coffee.txt = Rp8000
+tea.txt = Rp5000
+bread.txt exists? false
+shop_demo exists? false
 ```
-
-Daftarnya keluar terurut berkat `daftar.sort()`, karena urutan dari `read_dir` nggak dijamin. Kalau kamu perlu membedakan file dan folder, misalnya waktu menelusuri folder secara rekursif, pakai `is_file()` dan `is_dir()`.
+Daftarnya keluar terurut berkat `list.sort()`, karena urutan dari `read_dir` nggak dijamin. Kalau kamu perlu membedakan file dan folder, misalnya waktu menelusuri folder secara rekursif, pakai `is_file()` dan `is_dir()`.
 
 <Aside type="caution">
 `remove_dir_all` menghapus permanen tanpa lewat Recycle Bin atau Trash, jadi cek dulu path-nya sebelum program dijalankan. Path relatif juga dihitung dari *current working directory*, alias folder tempat kamu menjalankan `cargo run`, bukan folder file `.rs`-nya.

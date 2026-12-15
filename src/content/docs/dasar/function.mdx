@@ -11,64 +11,62 @@ Menyapa pelanggan kafe satu per satu dengan kalimat yang sama bakal bikin `print
 
 ## Mendefinisikan dan memanggil
 
-Function dibikin pakai `fn`, dan namanya ditulis dalam `snake_case`. Setiap parameter wajib diberi tipe, seperti `nama: &str` dan `meja: u8` di bawah. `sapa_pelanggan` ditulis di bawah `main` dan tetap bisa dipanggil, karena urutan definisi function di Rust bebas.
+Function dibikin pakai `fn`, dan namanya ditulis dalam `snake_case`. Setiap parameter wajib diberi tipe, seperti `name: &str` dan `table: u8` di bawah. `greet_customer` ditulis di bawah `main` dan tetap bisa dipanggil, karena urutan definisi function di Rust bebas.
 
 ```rust
 fn main() {
-    sapa_pelanggan("Rina", 2);
-    sapa_pelanggan("Dodi", 1);
+    greet_customer("Rina", 2);
+    greet_customer("Dodi", 1);
 }
 
-fn sapa_pelanggan(nama: &str, meja: u8) {
-    println!("Halo {nama}, silakan duduk di meja {meja}.");
+fn greet_customer(name: &str, table: u8) {
+    println!("Hello {name}, please sit at table {table}.");
 }
 ```
 
 ```text
-Halo Rina, silakan duduk di meja 2.
-Halo Dodi, silakan duduk di meja 1.
+Hello Rina, please sit at table 2.
+Hello Dodi, please sit at table 1.
 ```
-
 Kalau kamu datang dari Python atau C++, mungkin kamu bakal mencari parameter default atau overloading (dua function dengan nama sama). Rust nggak punya keduanya. Kalau butuh variasi, bikin aja function dengan nama lain.
 
 ## Nilai balik
 
-`luas_kamar` dan `harga_setelah_diskon` sama-sama menghitung sesuatu lalu menyerahkan hasilnya ke pemanggil. Tipe hasilnya ditulis sesudah `->`. Di akhir badannya nggak ada `return`, karena badan function juga block expression: expression terakhir yang nggak diberi titik koma otomatis jadi nilai yang dikembalikan.
+`area_room` dan `price_after_discount` sama-sama menghitung sesuatu lalu menyerahkan hasilnya ke pemanggil. Tipe hasilnya ditulis sesudah `->`. Di akhir badannya nggak ada `return`, karena badan function juga block expression: expression terakhir yang nggak diberi titik koma otomatis jadi nilai yang dikembalikan.
 
 ```rust
-fn luas_kamar(panjang: f64, lebar: f64) -> f64 {
-    panjang * lebar
+fn area_room(length: f64, width: f64) -> f64 {
+    length * width
 }
 
-fn harga_setelah_diskon(harga: u32, persen: u32) -> u32 {
-    let potongan = harga * persen / 100;
-    harga - potongan
+fn price_after_discount(price: u32, percent: u32) -> u32 {
+    let cut = price * percent / 100;
+    price - cut
 }
 
 fn main() {
-    println!("Luas kamar: {} m2", luas_kamar(3.5, 4.0));
-    println!("Harga jaket: {}", harga_setelah_diskon(250_000, 20));
+    println!("Room area: {} m2", area_room(3.5, 4.0));
+    println!("Jacket price: {}", price_after_discount(250_000, 20));
 }
 ```
 
 ```text
-Luas kamar: 14 m2
-Harga jaket: 200000
+Room area: 14 m2
+Jacket price: 200000
 ```
-
-Luasnya tercetak `14`, bukan `14.0`, karena `{}` menampilkan `f64` yang bulat tanpa angka di belakang koma. Function tanpa `->`, seperti `sapa_pelanggan` tadi, sebenarnya tetap mengembalikan `()`.
+Luasnya tercetak `14`, bukan `14.0`, karena `{}` menampilkan `f64` yang bulat tanpa angka di belakang koma. Function tanpa `->`, seperti `greet_customer` tadi, sebenarnya tetap mengembalikan `()`.
 
 ### Jebakan titik koma
 
-Aturan titik koma dari bab if/else berlaku juga di sini. `x * x;` di baris terakhir berubah jadi statement, jadi `kuadrat` menghasilkan `()` padahal tipe baliknya `i32`.
+Aturan titik koma dari bab if/else berlaku juga di sini. `x * x;` di baris terakhir berubah jadi statement, jadi `square` menghasilkan `()` padahal tipe baliknya `i32`.
 
 ```rust title="error"
-fn kuadrat(x: i32) -> i32 {
+fn square(x: i32) -> i32 {
     x * x;
 }
 
 fn main() {
-    println!("{}", kuadrat(4));
+    println!("{}", square(4));
 }
 ```
 
@@ -83,15 +81,15 @@ Untungnya pesan lengkapnya cukup jelas. Compiler menyebut function ini "implicit
 Nilai di atas 100 jelas salah input, dan lebih enak disingkirkan sebelum logika utamanya jalan. Keyword `return` menghentikan function saat itu juga, jadi cocok buat menangani kasus khusus di awal. Pola ini sering disebut guard. Jalur normalnya tetap ditulis sebagai expression di akhir.
 
 ```rust
-fn huruf_mutu(nilai: u32) -> char {
-    if nilai > 100 {
+fn letter_grade(score: u32) -> char {
+    if score > 100 {
         return '?';
     }
-    if nilai >= 85 {
+    if score >= 85 {
         'A'
-    } else if nilai >= 70 {
+    } else if score >= 70 {
         'B'
-    } else if nilai >= 55 {
+    } else if score >= 55 {
         'C'
     } else {
         'D'
@@ -100,7 +98,7 @@ fn huruf_mutu(nilai: u32) -> char {
 
 fn main() {
     for n in [92, 71, 40, 150] {
-        println!("{n} -> {}", huruf_mutu(n));
+        println!("{n} -> {}", letter_grade(n));
     }
 }
 ```
@@ -116,45 +114,44 @@ Angka 150 tertangkap guard dan langsung keluar sebagai `'?'` tanpa sempat masuk 
 
 ## Mengembalikan beberapa nilai
 
-Dari satu daftar nilai kelas, kamu mungkin butuh tiga angka sekaligus: terendah, tertinggi, dan rata-rata. Function cuma punya satu nilai balik, tapi nilai itu boleh berupa tuple, dan pemanggil tinggal membongkarnya lewat destructuring. Parameternya bertipe `&[i32]`, yaitu slice, jadi `statistik` bisa menerima array ukuran berapa pun.
+Dari satu daftar nilai kelas, kamu mungkin butuh tiga angka sekaligus: terendah, tertinggi, dan rata-rata. Function cuma punya satu nilai balik, tapi nilai itu boleh berupa tuple, dan pemanggil tinggal membongkarnya lewat destructuring. Parameternya bertipe `&[i32]`, yaitu slice, jadi `stats` bisa menerima array ukuran berapa pun.
 
 ```rust
-fn statistik(nilai: &[i32]) -> (i32, i32, f64) {
-    let mut terendah = nilai[0];
-    let mut tertinggi = nilai[0];
+fn stats(score: &[i32]) -> (i32, i32, f64) {
+    let mut lowest = score[0];
+    let mut highest = score[0];
     let mut total = 0;
-    for &n in nilai {
-        if n < terendah {
-            terendah = n;
+    for &n in score {
+        if n < lowest {
+            lowest = n;
         }
-        if n > tertinggi {
-            tertinggi = n;
+        if n > highest {
+            highest = n;
         }
         total += n;
     }
-    (terendah, tertinggi, total as f64 / nilai.len() as f64)
+    (lowest, highest, total as f64 / score.len() as f64)
 }
 
 fn main() {
-    let nilai_kelas = [72, 95, 60, 88, 81];
-    let (min, max, rata) = statistik(&nilai_kelas);
-    println!("Terendah {min}, tertinggi {max}, rata-rata {rata:.1}");
+    let score_class = [72, 95, 60, 88, 81];
+    let (min, max, average) = stats(&score_class);
+    println!("Lowest {min}, highest {max}, average {average:.1}");
 }
 ```
 
 ```text
-Terendah 60, tertinggi 95, rata-rata 79.2
+Lowest 60, highest 95, average 79.2
 ```
-
-Di dalam perulangannya, `for &n in nilai` langsung mengambil angka dari tiap elemen slice, jadi `n` bertipe `i32` biasa. Rata-rata 79.2 muncul karena `total` diubah ke `f64` dulu sebelum dibagi, lalu `{rata:.1}` menampilkannya dengan satu angka desimal.
+Di dalam perulangannya, `for &n in score` langsung mengambil angka dari tiap elemen slice, jadi `n` bertipe `i32` biasa. Rata-rata 79.2 muncul karena `total` diubah ke `f64` dulu sebelum dibagi, lalu `{average:.1}` menampilkannya dengan satu angka desimal.
 
 <Aside type="caution">
-`statistik` punya satu titik lemah: `nilai[0]` bakal panic kalau slice-nya kosong. Di kode sungguhan, cek dulu pakai `nilai.is_empty()`, atau kembalikan `Option`, yang nanti punya bab sendiri.
+`stats` punya satu titik lemah: `score[0]` bakal panic kalau slice-nya kosong. Di kode sungguhan, cek dulu pakai `score.is_empty()`, atau kembalikan `Option`, yang nanti punya bab sendiri.
 </Aside>
 
 ## Ringkasan
 
-- Function ditulis `fn nama(param: Tipe) -> TipeBalik { ... }`, dan setiap parameter wajib bertipe. Parameter default dan overloading nggak ada.
+- Function ditulis `fn name(param: Tipe) -> TipeBalik { ... }`, dan setiap parameter wajib bertipe. Parameter default dan overloading nggak ada.
 - Nilai balik diambil dari expression terakhir tanpa `;`. Function tanpa `->` mengembalikan `()`.
 - `return` biasanya dipakai sebagai guard untuk keluar lebih awal.
 - Beberapa nilai bisa dikembalikan sekaligus lewat tuple, dan parameter slice `&[T]` menerima array ukuran apa pun.

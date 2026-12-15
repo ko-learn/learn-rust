@@ -11,181 +11,178 @@ Cuaca besok bisa cerah, hujan, atau berangin, dan cuma salah satunya yang terjad
 
 ## Enum dengan data & method
 
-Tiap varian `Cuaca` membawa data yang berbeda. `Cerah` kosong, `Hujan` membawa satu angka kayak tuple, dan `Angin` punya field bernama kayak struct. Enum juga bisa punya blok `impl`, jadi method `saran` bisa langsung menempel di `Cuaca`.
+Tiap varian `Weather` membawa data yang berbeda. `Sunny` kosong, `Rain` membawa satu angka kayak tuple, dan `Wind` punya field bernama kayak struct. Enum juga bisa punya blok `impl`, jadi method `advice` bisa langsung menempel di `Weather`.
 
 ```rust
-enum Cuaca {
-    Cerah,
-    Hujan(u32), // curah hujan dalam mm
-    Angin { kecepatan: u32, arah: String },
+enum Weather {
+    Sunny,
+    Rain(u32), // rainfall in mm
+    Wind { speed: u32, direction: String },
 }
 
-impl Cuaca {
-    fn saran(&self) -> String {
+impl Weather {
+    fn advice(&self) -> String {
         match self {
-            Cuaca::Cerah => String::from("Bawa topi."),
-            Cuaca::Hujan(mm) => format!("Hujan {mm} mm, bawa payung."),
-            Cuaca::Angin { kecepatan, arah } => {
-                format!("Angin {kecepatan} km/jam dari {arah}, pakai jaket.")
+            Weather::Sunny => String::from("Bring a hat."),
+            Weather::Rain(mm) => format!("Rain {mm} mm, bring an umbrella."),
+            Weather::Wind { speed, direction } => {
+                format!("Wind {speed} km/h from {direction}, wear a jacket.")
             }
         }
     }
 }
 
 fn main() {
-    let ramalan = [
-        Cuaca::Cerah,
-        Cuaca::Hujan(12),
-        Cuaca::Angin { kecepatan: 30, arah: String::from("barat") },
+    let prediction = [
+        Weather::Sunny,
+        Weather::Rain(12),
+        Weather::Wind { speed: 30, direction: String::from("west") },
     ];
 
-    for c in &ramalan {
-        println!("{}", c.saran());
+    for c in &prediction {
+        println!("{}", c.advice());
     }
 }
 ```
 
 ```text
-Bawa topi.
-Hujan 12 mm, bawa payung.
-Angin 30 km/jam dari barat, pakai jaket.
+Bring a hat.
+Rain 12 mm, bring an umbrella.
+Wind 30 km/h from west, wear a jacket.
 ```
-
-Di dalam `saran`, tiap arm sekaligus mengambil data dari variannya: `mm` berisi 12 untuk hujan, dan `kecepatan` serta `arah` diambil dari field `Angin`.
+Di dalam `advice`, tiap arm sekaligus mengambil data dari variannya: `mm` berisi 12 untuk hujan, dan `speed` serta `direction` diambil dari field `Wind`.
 
 ## `match`: literal, range, `|`, guard, dan `@`
 
-Mengubah nilai ujian jadi predikat termasuk pekerjaan khas `match`. Nilai dicocokkan ke pola dari atas ke bawah, dan arm pertama yang cocok yang dijalankan. Polanya bisa berupa literal, range (`70..=84`), beberapa alternatif (`6 | 7`), atau `_` buat menampung sisanya. Syarat tambahan ditulis sebagai *match guard* (`if ...` sesudah pola), dan `nama @ pola` mengikat nilai yang cocok ke variabel.
+Mengubah nilai ujian jadi predikat termasuk pekerjaan khas `match`. Nilai dicocokkan ke pola dari atas ke bawah, dan arm pertama yang cocok yang dijalankan. Polanya bisa berupa literal, range (`70..=84`), beberapa alternatif (`6 | 7`), atau `_` buat menampung sisanya. Syarat tambahan ditulis sebagai *match guard* (`if ...` sesudah pola), dan `name @ pola` mengikat nilai yang cocok ke variabel.
 
 ```rust
-fn predikat(nilai: u8) -> String {
-    match nilai {
-        100 => String::from("sempurna"),
-        n @ 85..=99 => format!("A, kurang {} dari sempurna", 100 - n),
+fn rating(score: u8) -> String {
+    match score {
+        100 => String::from("perfect"),
+        n @ 85..=99 => format!("A, {} short of perfect", 100 - n),
         70..=84 => String::from("B"),
         0..=69 => String::from("remedial"),
-        _ => String::from("tidak valid"),
+        _ => String::from("invalid"),
     }
 }
 
-fn jenis_hari(hari: u8, libur_nasional: bool) -> &'static str {
-    match hari {
-        _ if libur_nasional => "libur",
-        6 | 7 => "akhir pekan",
-        1..=5 => "hari kerja",
-        _ => "hari tidak dikenal",
+fn kind_day(day: u8, holiday_national: bool) -> &'static str {
+    match day {
+        _ if holiday_national => "holiday",
+        6 | 7 => "weekend",
+        1..=5 => "weekday",
+        _ => "unknown day",
     }
 }
 
 fn main() {
     for n in [100, 92, 75, 40, 120] {
-        println!("{n}: {}", predikat(n));
+        println!("{n}: {}", rating(n));
     }
-    println!("{}", jenis_hari(3, false));
-    println!("{}", jenis_hari(7, false));
-    println!("{}", jenis_hari(3, true));
+    println!("{}", kind_day(3, false));
+    println!("{}", kind_day(7, false));
+    println!("{}", kind_day(3, true));
 }
 ```
 
 ```text
-100: sempurna
-92: A, kurang 8 dari sempurna
+100: perfect
+92: A, 8 short of perfect
 75: B
 40: remedial
-120: tidak valid
-hari kerja
-akhir pekan
-libur
+120: invalid
+weekday
+weekend
+holiday
 ```
-
-Nilai 92 cocok dengan `n @ 85..=99`, jadi `n` berisi 92 dan selisihnya ke 100 bisa dihitung. Di `jenis_hari`, guard `_ if libur_nasional` ditaruh paling atas, makanya hari ke-3 tercetak `libur` saat `libur_nasional` bernilai `true`.
+Nilai 92 cocok dengan `n @ 85..=99`, jadi `n` berisi 92 dan selisihnya ke 100 bisa dihitung. Di `kind_day`, guard `_ if holiday_national` ditaruh paling atas, makanya hari ke-3 tercetak `holiday` saat `holiday_national` bernilai `true`.
 
 Kedua function itu ditutup dengan arm `_` karena `match` wajib *exhaustive*. Semua kemungkinan nilai harus ditangani, dan `u8` bisa bernilai sampai 255. Contoh berikut lupa menangani lampu kuning:
 
 ```rust title="error"
-enum Lampu {
-    Merah,
-    Kuning,
-    Hijau,
+enum TrafficLight {
+    Red,
+    Yellow,
+    Green,
 }
 
 fn main() {
-    let l = Lampu::Kuning;
+    let l = TrafficLight::Yellow;
     match l {
-        Lampu::Merah => println!("berhenti"),
-        Lampu::Hijau => println!("jalan"),
+        TrafficLight::Red => println!("stop"),
+        TrafficLight::Green => println!("go"),
     }
 }
 ```
 
 ```text
-error[E0004]: non-exhaustive patterns: `Lampu::Kuning` not covered
+error[E0004]: non-exhaustive patterns: `TrafficLight::Yellow` not covered
   --> src/main.rs:9:11
    |
  9 |     match l {
-   |           ^ pattern `Lampu::Kuning` not covered
+   |           ^ pattern `TrafficLight::Yellow` not covered
 ```
 
 <Aside type="caution">
-Arm `_` memang praktis, tapi untuk enum bikinanmu sendiri lebih baik semua variannya ditulis. Kalau suatu saat kamu menambah varian baru ke `Lampu`, compiler langsung menunjukkan setiap `match` yang perlu diperbarui.
+Arm `_` memang praktis, tapi untuk enum bikinanmu sendiri lebih baik semua variannya ditulis. Kalau suatu saat kamu menambah varian baru ke `TrafficLight`, compiler langsung menunjukkan setiap `match` yang perlu diperbarui.
 </Aside>
 
 ## Destructuring
 
-Pola yang sama juga bisa dipakai di `let` buat membongkar tuple, struct, dan array, sementara enum bersarang dibongkar lewat `match`. Pakai `..` buat mengabaikan sisa field atau elemen, dan `nama_field: variabel` buat mengganti nama, seperti `y: tinggi` di bawah.
+Pola yang sama juga bisa dipakai di `let` buat membongkar tuple, struct, dan array, sementara enum bersarang dibongkar lewat `match`. Pakai `..` buat mengabaikan sisa field atau elemen, dan `name_field: variabel` buat mengganti nama, seperti `y: height` di bawah.
 
 ```rust
-struct Titik {
+struct Point {
     x: i32,
     y: i32,
 }
 
-enum Perintah {
-    Pindah(Titik),
-    Teriak(String),
-    Diam,
+enum Command {
+    Move(Point),
+    Shout(String),
+    Idle,
 }
 
 fn main() {
-    let (nama, skor) = ("Raka", 87);
-    println!("{nama} dapat {skor}");
+    let (name, score) = ("Raka", 87);
+    println!("{name} got {score}");
 
-    let Titik { x, y: tinggi } = Titik { x: 3, y: 9 };
-    println!("x = {x}, tinggi = {tinggi}");
+    let Point { x, y: height } = Point { x: 3, y: 9 };
+    println!("x = {x}, height = {height}");
 
-    let antrean = [4, 8, 15, 16, 23];
-    let [pertama, .., terakhir] = antrean;
-    println!("antrean {pertama} sampai {terakhir}");
+    let queue = [4, 8, 15, 16, 23];
+    let [first, .., last] = queue;
+    println!("queue {first} to {last}");
 
-    let daftar = [
-        Perintah::Pindah(Titik { x: 0, y: 5 }),
-        Perintah::Pindah(Titik { x: 2, y: 2 }),
-        Perintah::Teriak(String::from("serang!")),
-        Perintah::Diam,
+    let list = [
+        Command::Move(Point { x: 0, y: 5 }),
+        Command::Move(Point { x: 2, y: 2 }),
+        Command::Shout(String::from("attack!")),
+        Command::Idle,
     ];
 
-    for p in &daftar {
+    for p in &list {
         match p {
-            Perintah::Pindah(Titik { x: 0, y }) => println!("naik lurus ke y={y}"),
-            Perintah::Pindah(Titik { x, .. }) => println!("geser ke x={x}"),
-            Perintah::Teriak(teks) => println!("teriak: {teks}"),
-            Perintah::Diam => println!("..."),
+            Command::Move(Point { x: 0, y }) => println!("go straight up to y={y}"),
+            Command::Move(Point { x, .. }) => println!("shift to x={x}"),
+            Command::Shout(text) => println!("shout: {text}"),
+            Command::Idle => println!("..."),
         }
     }
 }
 ```
 
 ```text
-Raka dapat 87
-x = 3, tinggi = 9
-antrean 4 sampai 23
-naik lurus ke y=5
-geser ke x=2
-teriak: serang!
+Raka got 87
+x = 3, height = 9
+queue 4 to 23
+go straight up to y=5
+shift to x=2
+shout: attack!
 ...
 ```
-
-Arm `Pindah` ditulis dua kali dengan pola berbeda. `Titik { x: 0, y }` cuma cocok kalau `x` bernilai 0, jadi perintah pertama tercetak `naik lurus ke y=5`. Perintah kedua punya `x` 2, gagal di pola itu, lalu jatuh ke `Titik { x, .. }`.
+Arm `Move` ditulis dua kali dengan pola berbeda. `Point { x: 0, y }` cuma cocok kalau `x` bernilai 0, jadi perintah pertama tercetak `naik lurus ke y=5`. Perintah kedua punya `x` 2, gagal di pola itu, lalu jatuh ke `Point { x, .. }`.
 
 ## `if let`, `while let`, dan `let else`
 
@@ -198,52 +195,51 @@ Bayangkan tumpukan piring kotor. Kamu cuma mau tahu barang apa yang paling atas,
 `Some` di contoh ini salah satu varian `Option`, yang dibahas lebih dalam di bab berikutnya.
 
 ```rust
-enum Akun {
-    Tamu,
-    Member { nama: String, poin: u32 },
+enum Account {
+    Guest,
+    Member { name: String, points: u32 },
 }
 
-fn tukar_poin(akun: &Akun) {
-    let Akun::Member { nama, poin } = akun else {
-        println!("tamu tidak punya poin");
+fn exchange_points(account: &Account) {
+    let Account::Member { name, points } = account else {
+        println!("guest has no points");
         return;
     };
-    println!("{nama} menukar {poin} poin");
+    println!("{name} exchanged {points} points");
 }
 
 fn main() {
-    let mut tumpukan = vec!["piring", "gelas", "sendok"];
+    let mut pile = vec!["plate", "glass", "spoon"];
 
-    if let Some(atas) = tumpukan.last() {
-        println!("paling atas: {atas}");
+    if let Some(top) = pile.last() {
+        println!("top: {top}");
     }
 
-    while let Some(barang) = tumpukan.pop() {
-        println!("cuci {barang}");
+    while let Some(goods) = pile.pop() {
+        println!("wash {goods}");
     }
 
-    if let Some(sisa) = tumpukan.pop() {
-        println!("masih ada {sisa}");
+    if let Some(remaining) = pile.pop() {
+        println!("{remaining} still left");
     } else {
-        println!("tumpukan kosong");
+        println!("pile is empty");
     }
 
-    tukar_poin(&Akun::Member { nama: String::from("Sari"), poin: 120 });
-    tukar_poin(&Akun::Tamu);
+    exchange_points(&Account::Member { name: String::from("Sari"), points: 120 });
+    exchange_points(&Account::Guest);
 }
 ```
 
 ```text
-paling atas: sendok
-cuci sendok
-cuci gelas
-cuci piring
-tumpukan kosong
-Sari menukar 120 poin
-tamu tidak punya poin
+top: spoon
+wash spoon
+wash glass
+wash plate
+pile is empty
+Sari exchanged 120 points
+guest has no points
 ```
-
-`while let` berhenti begitu `pop()` menghasilkan `None`, jadi `if let` sesudahnya masuk ke `else` dan mencetak `tumpukan kosong`. `let else` di `tukar_poin` enak dipakai buat pola "keluar lebih awal": kasus tamu ditangani di atas, lalu sisa fungsi berjalan dengan `nama` dan `poin` yang udah pasti ada, tanpa nesting.
+`while let` berhenti begitu `pop()` menghasilkan `None`, jadi `if let` sesudahnya masuk ke `else` dan mencetak `pile empty`. `let else` di `exchange_points` enak dipakai buat pola "keluar lebih awal": kasus tamu ditangani di atas, lalu sisa fungsi berjalan dengan `name` dan `points` yang udah pasti ada, tanpa nesting.
 
 ## Ringkasan
 

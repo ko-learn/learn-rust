@@ -15,11 +15,11 @@ Misalkan 47 koin dibagi rata ke 5 pemain. Pembagian dua integer di Rust selalu m
 
 ```rust
 fn main() {
-    let total_koin = 47;
-    let pemain = 5;
-    println!("Tiap pemain dapat {} koin", total_koin / pemain);
-    println!("Sisa koin: {}", total_koin % pemain);
-    println!("Pembagian tepat: {}", total_koin as f64 / pemain as f64);
+    let total_coin = 47;
+    let player = 5;
+    println!("Each player gets {} coins", total_coin / player);
+    println!("Remaining coins: {}", total_coin % player);
+    println!("Exact division: {}", total_coin as f64 / player as f64);
     println!("-7 / 2 = {}, -7 % 2 = {}", -7 / 2, -7 % 2);
 
     let mut hp = 100;
@@ -31,25 +31,24 @@ fn main() {
 ```
 
 ```text
-Tiap pemain dapat 9 koin
-Sisa koin: 2
-Pembagian tepat: 9.4
+Each player gets 9 coins
+Remaining coins: 2
+Exact division: 9.4
 -7 / 2 = -3, -7 % 2 = -1
 HP: 160
 ```
-
 Perhatikan baris `-7 / 2`. Pecahannya dibuang ke arah nol, jadi hasilnya -3. Kalau kamu terbiasa dengan `//` di Python, yang hasilnya -4, ini bisa bikin salah hitung. Sisa baginya ikut tanda angka yang dibagi, makanya -1. Rust juga nggak punya `++` dan `--`, jadi pakai aja `x += 1` atau `x -= 1`.
 
 ### Tipe kedua sisi harus sama
 
-Di banyak bahasa, integer yang dikalikan dengan float otomatis menghasilkan float. Rust menolaknya, bahkan buat hitungan sesederhana `level` 5 dikali `pengali` 1.5:
+Di banyak bahasa, integer yang dikalikan dengan float otomatis menghasilkan float. Rust menolaknya, bahkan buat hitungan sesederhana `level` 5 dikali `multiplier` 1.5:
 
 ```rust title="error"
 fn main() {
     let level: i32 = 5;
-    let pengali: f64 = 1.5;
-    let skor = level * pengali;
-    println!("{skor}");
+    let multiplier: f64 = 1.5;
+    let score = level * multiplier;
+    println!("{score}");
 }
 ```
 
@@ -57,7 +56,7 @@ fn main() {
 error[E0277]: cannot multiply `i32` by `f64`
 ```
 
-Tipenya harus disamakan dulu pakai `as`. `level as f64 * pengali` lolos compile dan menghasilkan 7.5.
+Tipenya harus disamakan dulu pakai `as`. `level as f64 * multiplier` lolos compile dan menghasilkan 7.5.
 
 ## Perbandingan dan logika
 
@@ -65,28 +64,27 @@ Aturan masuk di contoh berikut: pengunjung harus punya tiket, dan harus cukup um
 
 ```rust
 fn main() {
-    let umur = 17;
-    let punya_tiket = true;
-    let bersama_ortu = false;
+    let age = 17;
+    let has_ticket = true;
+    let shared_parent = false;
 
-    let cukup_umur = umur >= 18;
-    println!("Cukup umur: {cukup_umur}");
-    println!("Boleh masuk: {}", punya_tiket && (cukup_umur || bersama_ortu));
-    println!("Tanpa tiket: {}", !punya_tiket);
+    let enough_age = age >= 18;
+    println!("Old enough: {enough_age}");
+    println!("May enter: {}", has_ticket && (enough_age || shared_parent));
+    println!("Without ticket: {}", !has_ticket);
     println!("'a' < 'b': {}", 'a' < 'b');
     println!("\"apel\" == \"apel\": {}", "apel" == "apel");
 }
 ```
 
 ```text
-Cukup umur: false
-Boleh masuk: false
-Tanpa tiket: false
+Old enough: false
+May enter: false
+Without ticket: false
 'a' < 'b': true
 "apel" == "apel": true
 ```
-
-Dengan `umur` 17, `cukup_umur` bernilai `false`. `bersama_ortu` juga `false`, jadi isi kurungnya gagal, dan tiket aja nggak cukup. `&&` dan `||` bersifat short-circuit, yang berarti sisi kanan nggak dievaluasi kalau hasilnya udah pasti dari sisi kiri. Seandainya `punya_tiket` bernilai `false`, isi kurungnya nggak bakal dicek sama sekali. Dua baris terakhir menunjukkan perbandingan juga berlaku buat `char` dan string, selama tipe kedua sisinya sama.
+Dengan `age` 17, `enough_age` bernilai `false`. `shared_parent` juga `false`, jadi isi kurungnya gagal, dan tiket aja nggak cukup. `&&` dan `||` bersifat short-circuit, yang berarti sisi kanan nggak dievaluasi kalau hasilnya udah pasti dari sisi kiri. Seandainya `has_ticket` bernilai `false`, isi kurungnya nggak bakal dicek sama sekali. Dua baris terakhir menunjukkan perbandingan juga berlaku buat `char` dan string, selama tipe kedua sisinya sama.
 
 ## Bitwise
 
@@ -94,31 +92,31 @@ Izin file di Linux disimpan sebagai deretan bit: satu bit buat baca, satu buat t
 
 ```rust
 fn main() {
-    let baca = 0b100;
-    let tulis = 0b010;
-    let eksekusi = 0b001;
+    let read = 0b100;
+    let write = 0b010;
+    let execute = 0b001;
 
-    let izin = baca | tulis;
-    println!("izin = {izin:03b}");
-    println!("bisa tulis? {}", izin & tulis != 0);
-    println!("bisa eksekusi? {}", izin & eksekusi != 0);
-    println!("toggle tulis = {:03b}", izin ^ tulis);
+    let permission = read | write;
+    println!("permission = {permission:03b}");
+    println!("can write? {}", permission & write != 0);
+    println!("can execute? {}", permission & execute != 0);
+    println!("toggle write = {:03b}", permission ^ write);
     println!("1 << 3 = {}, 32 >> 2 = {}", 1 << 3, 32 >> 2);
 }
 ```
 
 ```text
-izin = 110
-bisa tulis? true
-bisa eksekusi? false
-toggle tulis = 100
+permission = 110
+can write? true
+can execute? false
+toggle write = 100
 1 << 3 = 8, 32 >> 2 = 8
 ```
 
-`baca | tulis` menyalakan dua bit sekaligus, jadi `izin` tercetak 110. Format `{:03b}` mencetak angka dalam bentuk biner dengan lebar 3 digit. Di baris toggle, `^` membalik bit tulis yang tadinya menyala, jadi hasilnya 100.
+`read | write` menyalakan dua bit sekaligus, jadi `permission` tercetak 110. Format `{:03b}` mencetak angka dalam bentuk biner dengan lebar 3 digit. Di baris toggle, `^` membalik bit tulis yang tadinya menyala, jadi hasilnya 100.
 
 <Aside>
-Programmer C perlu hati-hati di sini. Di C, `izin & tulis != 0` dibaca `izin & (tulis != 0)`. Di Rust, `&`, `^`, dan `|` lebih kuat daripada perbandingan, jadi baris yang sama dibaca `(izin & tulis) != 0`. Kalau ragu, tambahkan kurung aja.
+Programmer C perlu hati-hati di sini. Di C, `permission & write != 0` dibaca `permission & (write != 0)`. Di Rust, `&`, `^`, dan `|` lebih kuat daripada perbandingan, jadi baris yang sama dibaca `(permission & write) != 0`. Kalau ragu, tambahkan kurung aja.
 </Aside>
 
 ## Urutan prioritas

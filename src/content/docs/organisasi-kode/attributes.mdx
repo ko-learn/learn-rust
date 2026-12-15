@@ -16,111 +16,108 @@ Kedua bentuknya cuma beda satu tanda seru. Outer attribute `#[...]` berlaku untu
 ```rust
 #![allow(dead_code)]
 
-enum Musim {
-    Hujan,
-    Kemarau,
+enum Season {
+    Rain,
+    Drought,
 }
 
-fn ramalan_besok() -> &'static str {
-    "cerah berawan"
+fn prediction_tomorrow() -> &'static str {
+    "partly cloudy"
 }
 
 fn main() {
-    println!("Enum dan fungsi yang belum dipakai tidak memicu warning");
+    println!("Enums and functions that are not used yet do not trigger a warning");
 }
 ```
 
 ```text
-Enum dan fungsi yang belum dipakai tidak memicu warning
+Enums and functions that are not used yet do not trigger a warning
 ```
-
-Coba hapus baris `#![allow(dead_code)]`, lalu compile ulang. Warning bakal muncul untuk `Musim` dan `ramalan_besok`, karena keduanya nggak pernah dipakai.
+Coba hapus baris `#![allow(dead_code)]`, lalu compile ulang. Warning bakal muncul untuk `Season` dan `prediction_tomorrow`, karena keduanya nggak pernah dipakai.
 
 ## `#[derive]`
 
-Mencetak struct dengan `{:?}`, menduplikasinya dengan `.clone()`, dan membandingkannya dengan `==` masing-masing butuh implementasi trait: `Debug`, `Clone`, dan `PartialEq`. Menulis ketiganya sendiri untuk struct `Nilai` bakal makan banyak baris yang isinya itu-itu aja. `derive` menyuruh compiler membuatkannya otomatis.
+Mencetak struct dengan `{:?}`, menduplikasinya dengan `.clone()`, dan membandingkannya dengan `==` masing-masing butuh implementasi trait: `Debug`, `Clone`, dan `PartialEq`. Menulis ketiganya sendiri untuk struct `Grade` bakal makan banyak baris yang isinya itu-itu aja. `derive` menyuruh compiler membuatkannya otomatis.
 
 ```rust
 #[derive(Debug, Clone, PartialEq)]
-struct Nilai {
-    siswa: String,
-    skor: u8,
+struct Grade {
+    student: String,
+    score: u8,
 }
 
 fn main() {
-    let asli = Nilai { siswa: String::from("Budi"), skor: 88 };
-    let salinan = asli.clone();
+    let original = Grade { student: String::from("Budi"), score: 88 };
+    let copy = original.clone();
 
-    println!("{:?}", asli);
-    println!("Sama persis? {}", asli == salinan);
+    println!("{:?}", original);
+    println!("Exactly equal? {}", original == copy);
 }
 ```
 
 ```text
-Nilai { siswa: "Budi", skor: 88 }
-Sama persis? true
+Grade { student: "Budi", score: 88 }
+Exactly equal? true
 ```
-
-Trait nanti dibahas di bab sendiri. Untuk sekarang, cukup lihat hasilnya: `asli` bisa dicetak, disalin ke `salinan`, lalu dibandingkan, tanpa satu baris `impl` pun.
+Trait nanti dibahas di bab sendiri. Untuk sekarang, cukup lihat hasilnya: `original` bisa dicetak, disalin ke `copy`, lalu dibandingkan, tanpa satu baris `impl` pun.
 
 ## `#[allow]`
 
-Waktu masih prototyping, kamu mungkin sengaja menyimpan fungsi yang belum dipanggil, kayak `fitur_diskon_nanti`. Supaya compiler berhenti mengingatkan, tempelkan `allow` beserta nama lint-nya. Efeknya cuma berlaku untuk item yang ditempeli, jadi `#[allow(unused_variables)]` di atas `let cadangan` nggak memengaruhi variabel lain.
+Waktu masih prototyping, kamu mungkin sengaja menyimpan fungsi yang belum dipanggil, kayak `feature_discount_later`. Supaya compiler berhenti mengingatkan, tempelkan `allow` beserta nama lint-nya. Efeknya cuma berlaku untuk item yang ditempeli, jadi `#[allow(unused_variables)]` di atas `let backup` nggak memengaruhi variabel lain.
 
 ```rust
 #[allow(dead_code)]
-fn fitur_diskon_nanti() -> u32 {
+fn feature_discount_later() -> u32 {
     10
 }
 
 fn main() {
     #[allow(unused_variables)]
-    let cadangan = 500;
+    let backup = 500;
 
-    println!("Kompilasi bersih tanpa warning");
+    println!("Clean compile without warnings");
 }
 ```
 
 ```text
-Kompilasi bersih tanpa warning
+Clean compile without warnings
 ```
-
 Arah sebaliknya juga bisa: `#[warn(...)]` menyalakan lint sebagai warning, dan `#[deny(...)]` mengubahnya jadi error.
 
 ## `#[deprecated]`
 
-Misalnya kamu udah menulis `rata_rata` sebagai pengganti `rerata`, tapi masih ada kode lain yang memanggil `rerata`. Daripada langsung menghapusnya, tandai fungsi lama itu dengan `deprecated`. Kode yang memanggilnya tetap jalan, tapi compiler memunculkan warning berisi catatanmu.
+Misalnya kamu udah menulis `average` sebagai pengganti `mean`, tapi masih ada kode lain yang memanggil `mean`. Daripada langsung menghapusnya, tandai fungsi lama itu dengan `deprecated`. Kode yang memanggilnya tetap jalan, tapi compiler memunculkan warning berisi catatanmu.
 
 ```rust
-#[deprecated(since = "1.2.0", note = "pakai `rata_rata` saja")]
-fn rerata(data: &[f64]) -> f64 {
-    rata_rata(data)
+#[deprecated(since = "1.2.0", note = "use `average` instead")]
+fn mean(data: &[f64]) -> f64 {
+    average(data)
 }
 
-fn rata_rata(data: &[f64]) -> f64 {
+fn average(data: &[f64]) -> f64 {
     data.iter().sum::<f64>() / data.len() as f64
 }
 
 fn main() {
-    let nilai = [80.0, 90.0, 76.0];
-    println!("Rata-rata: {}", rerata(&nilai));
+    let score = [80.0, 90.0, 76.0];
+    println!("Average: {}", mean(&score));
 }
 ```
 
-Waktu di-compile, warning-nya menunjuk tepat ke baris yang masih memanggil `rerata`:
+Waktu di-compile, warning-nya menunjuk tepat ke baris yang masih memanggil `mean`:
 
 ```text
-warning: use of deprecated function `rerata`: pakai `rata_rata` saja
+warning: use of deprecated function `mean`: use `average` instead
   --> src/main.rs:12:31
    |
-12 |     println!("Rata-rata: {}", rerata(&nilai));
+12 |     println!("Average: {}", mean(&score));
    |                               ^^^^^^
 ```
 
 Program tetap jalan, dan rata-rata dari 80, 90, dan 76 keluar sebagai 82:
 
 ```text
-Rata-rata: 82
+Average: 82
 ```
 
 ## `#[cfg(test)]` dan `#[test]`
@@ -128,12 +125,12 @@ Rata-rata: 82
 Kode test sebaiknya nggak ikut terbawa ke program jadi. `#[cfg(test)]` mengatur itu lewat *conditional compilation*: module `tests` cuma di-compile waktu kamu menjalankan `cargo test`, jadi nggak masuk ke hasil `cargo build`. Di dalam module itu, setiap fungsi bertanda `#[test]` dianggap satu unit test.
 
 ```rust
-fn lulus(skor: u8) -> bool {
-    skor >= 75
+fn pass(score: u8) -> bool {
+    score >= 75
 }
 
 fn main() {
-    println!("Skor 80 lulus? {}", lulus(80));
+    println!("Does a score of 80 pass? {}", pass(80));
 }
 
 #[cfg(test)]
@@ -141,27 +138,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn batas_kelulusan() {
-        assert!(lulus(75));
-        assert!(!lulus(74));
+    fn pass_threshold() {
+        assert!(pass(75));
+        assert!(!pass(74));
     }
 }
 ```
 
 ```text
-Skor 80 lulus? true
+Does a score of 80 pass? true
 ```
-
 Menjalankan program biasa cuma mencetak satu baris di atas. Test-nya baru jalan lewat `cargo test`:
 
 ```text
 running 1 test
-test tests::batas_kelulusan ... ok
+test tests::pass_threshold ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ```
 
-`use super::*;` membawa semua item dari module induk ke module test, termasuk `lulus` yang private. Test `batas_kelulusan` sengaja mengecek tepat di batasnya: 75 harus lulus, 74 nggak.
+`use super::*;` membawa semua item dari module induk ke module test, termasuk `pass` yang private. Test `pass_threshold` sengaja mengecek tepat di batasnya: 75 harus lulus, 74 nggak.
 
 <Aside type="caution">
 `#[allow(dead_code)]` di atas satu fungsi nggak ikut berlaku untuk fungsi berikutnya, karena outer attribute cuma menempel ke satu item. Kalau perlu berlaku untuk satu file atau crate, pakai bentuk inner `#![...]` di baris paling atas.
