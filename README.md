@@ -20,13 +20,13 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `mulai/` | Introduction, installation, Hello World |
-| `dasar/` | Variables, data types, operators, conditionals, loops, collections, functions |
-| `struktur-data/` | Structs, enums, pattern matching, Option and Result |
-| `memori/` | Stack and heap, ownership, borrowing, lifetimes, String vs &str |
-| `abstraksi/` | Traits, generics, closures, iterators |
-| `organisasi-kode/` | Module system, attributes |
-| `praktis/` | Error handling, date and time, files and directories |
+| `getting-started/` | Introduction, installation, Hello World |
+| `basics/` | Variables, data types, operators, conditionals, loops, collections, functions |
+| `data-structures/` | Structs, enums, pattern matching, Option and Result |
+| `memory/` | Stack and heap, ownership, borrowing, lifetimes, String vs &str |
+| `abstractions/` | Traits, generics, closures, iterators |
+| `code-organization/` | Module system, attributes |
+| `practical/` | Error handling, date and time, files and directories |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 
