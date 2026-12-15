@@ -16,7 +16,7 @@ hero:
       variant: minimal
 ---
 
-import { Icon, LinkCard, Steps } from '@astrojs/starlight/components';
+import { LinkCard, Steps } from '@astrojs/starlight/components';
 
 <div class="home-stats">
 	<div><strong>26</strong><span>bab pendek</span></div>
@@ -26,43 +26,125 @@ import { Icon, LinkCard, Steps } from '@astrojs/starlight/components';
 
 ## Isi materi
 
-<div class="topic-grid">
-<a class="topic" href="getting-started/introduction/" data-section="getting-started" data-total="3">
-<span class="topic__icon" style="--i: 0"><Icon name="rocket" size="1.5rem" /></span>
-<strong class="topic__title">Mulai</strong>
-<span class="topic__desc">Apa yang bikin Rust beda, cara memasang rustup dan VS Code, lalu proyek pertama dari <code>cargo new</code> sampai <code>cargo run</code>.</span>
-<span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="basics/variables-constants/" data-section="basics" data-total="7">
-<span class="topic__icon" style="--i: 1"><Icon name="pencil" size="1.5rem" /></span>
-<strong class="topic__title">Dasar</strong>
-<span class="topic__desc">Hal yang dipakai di hampir tiap program: variabel, tipe data, operator, <code>if</code>, perulangan, koleksi, dan function.</span>
-<span class="topic__meta">7 bab · sekitar 20 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="data-structures/struct-method/" data-section="data-structures" data-total="3">
-<span class="topic__icon" style="--i: 2"><Icon name="puzzle" size="1.5rem" /></span>
-<strong class="topic__title">Struktur Data</strong>
-<span class="topic__desc">Bikin tipe sendiri pakai struct dan enum, kasih method, lalu bongkar isinya dengan pattern matching. <code>Option</code> dan <code>Result</code> juga dibahas di sini.</span>
-<span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="memory/pointer-reference/" data-section="memory" data-total="4">
-<span class="topic__icon" style="--i: 3"><Icon name="setting" size="1.5rem" /></span>
-<strong class="topic__title">Memori</strong>
-<span class="topic__desc">Bagian yang paling sering bikin pemula tersandung: ownership, borrowing, reference, lifetime, dan kapan pakai <code>String</code> atau <code>&str</code>.</span>
-<span class="topic__meta">4 bab · sekitar 15 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="abstractions/traits/" data-section="abstractions" data-total="4">
-<span class="topic__icon" style="--i: 4"><Icon name="seti:rust" size="1.5rem" /></span>
-<strong class="topic__title">Abstraksi</strong>
-<span class="topic__desc">Trait dan generics buat kode yang bisa dipakai ulang, plus closure dan iterator buat mengolah data.</span>
-<span class="topic__meta">4 bab · sekitar 15 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="code-organization/module/" data-section="code-organization practical" data-total="5">
-<span class="topic__icon" style="--i: 5"><Icon name="open-book" size="1.5rem" /></span>
-<strong class="topic__title">Organisasi Kode & Praktis</strong>
-<span class="topic__desc">Memecah program ke beberapa module, memakai attribute, menangani error, mengolah tanggal-waktu, dan membaca atau menulis file.</span>
-<span class="topic__meta">5 bab · sekitar 15 menit<em data-progress></em></span>
-</a>
+<div class="home-chapters">
+
+<section class="chap" data-section="getting-started" data-total="3">
+<img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Mulai
+
+<p class="chap__desc">Apa yang bikin Rust beda, cara memasang rustup dan VS Code, lalu proyek pertama dari cargo new sampai cargo run.</p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="getting-started/introduction/" title="Asal-usul Rust, apa yang bikin bahasanya aman sekaligus cepat, dan proyek yang cocok ditulis pakai Rust.">Pengenalan Rust</a><small>4 mnt</small></li>
+<li><a href="getting-started/installation-editor/" title="Memasang Rust lewat rustup di Windows, macOS, atau Linux, mengecek hasilnya, lalu menyiapkan VS Code dengan rust-analyzer.">Instalasi & Editor</a><small>3 mnt</small></li>
+<li><a href="getting-started/hello-world/" title="Proyek Rust pertama dari cargo new sampai cargo run, isi folder proyeknya, build release, dan empat jenis komentar.">Hello World, Cargo & Komentar</a><small>4 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="basics" data-total="7">
+<img class="chap__art" src="sections/basics.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Dasar
+
+<p class="chap__desc">Hal yang dipakai di hampir tiap program: variabel, tipe data, operator, if, perulangan, koleksi, dan function.</p>
+<p class="chap__meta">7 bab · sekitar 20 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="basics/variables-constants/" title="Menyimpan nilai pakai let dan mut, nilai tetap pakai const dan static, dan memakai ulang nama variabel lewat shadowing.">Variabel, Konstanta & Shadowing</a><small>4 mnt</small></li>
+<li><a href="basics/data-types/" title="Memilih tipe angka yang cocok buat datamu, plus bool, char, string literal, type alias, dan konversi tipe pakai as.">Tipe Data Dasar</a><small>3 mnt</small></li>
+<li><a href="basics/operator/" title="Operator aritmatika, perbandingan, logika, dan bitwise, beserta bagian-bagian yang beda dari bahasa lain dan urutan prioritasnya.">Operator</a><small>3 mnt</small></li>
+<li><a href="basics/conditionals/" title="Percabangan dengan if/else dan cara Rust memperlakukan blok kode sebagai expression.">if, else & Block Expression</a><small>3 mnt</small></li>
+<li><a href="basics/loops/" title="while, loop dengan break bernilai, for in dengan range, continue, dan label.">Perulangan</a><small>3 mnt</small></li>
+<li><a href="basics/collections/" title="Empat cara dasar mengelompokkan banyak nilai di Rust dan kapan memakai masing-masing.">Array, Slice, Tuple & Vector</a><small>3 mnt</small></li>
+<li><a href="basics/function/" title="Membuat function dengan parameter, nilai balik, return lebih awal, dan tuple sebagai hasil.">Function</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="data-structures" data-total="3">
+<img class="chap__art" src="sections/data-structures.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Struktur Data
+
+<p class="chap__desc">Bikin tipe sendiri pakai struct dan enum, kasih method, lalu bongkar isinya dengan pattern matching. Option dan Result juga dibahas di sini.</p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="data-structures/struct-method/" title="Mengelompokkan data jadi tipe sendiri dengan struct, lalu menempelkan perilaku lewat impl.">Struct, Associated Function & Method</a><small>3 mnt</small></li>
+<li><a href="data-structures/enum-match/" title="Memodelkan nilai yang bisa berupa salah satu dari beberapa varian, lalu membongkarnya dengan match dan kawan-kawan.">Enum & Pattern Matching</a><small>3 mnt</small></li>
+<li><a href="data-structures/option-result/" title="Cara Rust menyatakan nilai mungkin nggak ada dan operasi mungkin gagal tanpa null dan tanpa exception.">Option, Result & Operator ?</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="memory" data-total="4">
+<img class="chap__art" src="sections/memory.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Memori
+
+<p class="chap__desc">Bagian yang paling sering bikin pemula tersandung: ownership, borrowing, reference, lifetime, dan kapan pakai String atau &str.</p>
+<p class="chap__meta">4 bab · sekitar 15 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="memory/pointer-reference/" title="Cara Rust menyimpan data di memori, dan cara meminjam data itu lewat reference.">Stack, Heap, Pointer & Reference</a><small>3 mnt</small></li>
+<li><a href="memory/ownership-borrowing/" title="Aturan kepemilikan data di Rust, plus cara meminjamnya dengan aman.">Ownership & Borrowing</a><small>3 mnt</small></li>
+<li><a href="memory/lifetime/" title="Cara Rust memastikan reference nggak pernah hidup lebih lama dari datanya.">Lifetime</a><small>3 mnt</small></li>
+<li><a href="memory/string-vs-str/" title="Beda String dan &str, konsep slice, cara konversi, dan method String yang sering dipakai.">String vs &str</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="abstractions" data-total="4">
+<img class="chap__art" src="sections/abstractions.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Abstraksi
+
+<p class="chap__desc">Trait dan generics buat kode yang bisa dipakai ulang, plus closure dan iterator buat mengolah data.</p>
+<p class="chap__meta">4 bab · sekitar 15 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="abstractions/traits/" title="Mendefinisikan perilaku yang bisa diterapkan ke banyak tipe sekaligus.">Traits</a><small>3 mnt</small></li>
+<li><a href="abstractions/generics/" title="Menulis fungsi, struct, dan enum yang jalan buat banyak tipe tanpa duplikasi kode.">Generics</a><small>3 mnt</small></li>
+<li><a href="abstractions/closures/" title="Fungsi anonim yang bisa menangkap variabel di sekitarnya, plus tiga trait yang mengaturnya.">Closure & Trait Fn, FnMut, FnOnce</a><small>3 mnt</small></li>
+<li><a href="abstractions/iterator/" title="Memproses deretan data pakai iter, map, filter, collect, dan bikin iterator sendiri.">Iterator</a><small>4 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="code-organization" data-total="2">
+<img class="chap__art" src="sections/code-organization.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Organisasi Kode
+
+<p class="chap__desc">Memecah program ke beberapa module dan memakai attribute.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="code-organization/module/" title="Cara Rust mengelompokkan kode lewat package, crate, dan module, plus aturan visibilitas dan use.">Module System</a><small>3 mnt</small></li>
+<li><a href="code-organization/attributes/" title="Metadata #[...] yang mengubah cara compiler memperlakukan kode, dari derive sampai test.">Attributes</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="practical" data-total="3">
+<img class="chap__art" src="sections/practical.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Praktis
+
+<p class="chap__desc">Menangani error, mengolah tanggal dan waktu, serta membaca dan menulis file.</p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="practical/error-handling/" title="Cara Rust menangani kegagalan, dari panic yang menghentikan program sampai Result yang bisa dipulihkan.">Error Handling</a><small>3 mnt</small></li>
+<li><a href="practical/date-time/" title="Mengukur durasi pakai std::time, lalu mengolah tanggal dan jam kalender pakai crate chrono.">Tanggal & Waktu</a><small>3 mnt</small></li>
+<li><a href="practical/file-path-directory/" title="Membaca dan menulis file, mengolah path, plus membuat, membaca, dan menghapus direktori pakai std::fs.">File, Path & Direktori</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
 </div>
 
 <div class="home-sample">
@@ -131,108 +213,6 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 5. Tutup dengan [Trait](abstractions/traits/), [Iterator](abstractions/iterator/), dan [Error Handling](practical/error-handling/).
 
 </Steps>
-
-</div>
-
-## Semua bab
-
-<div class="home-chapters">
-
-<section class="chap">
-<img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Mulai
-
-<ol class="chap__list">
-<li><a href="getting-started/introduction/" title="Asal-usul Rust, apa yang bikin bahasanya aman sekaligus cepat, dan proyek yang cocok ditulis pakai Rust.">Pengenalan Rust</a><small>4 mnt</small></li>
-<li><a href="getting-started/installation-editor/" title="Memasang Rust lewat rustup di Windows, macOS, atau Linux, mengecek hasilnya, lalu menyiapkan VS Code dengan rust-analyzer.">Instalasi & Editor</a><small>3 mnt</small></li>
-<li><a href="getting-started/hello-world/" title="Proyek Rust pertama dari cargo new sampai cargo run, isi folder proyeknya, build release, dan empat jenis komentar.">Hello World, Cargo & Komentar</a><small>4 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/basics.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Dasar
-
-<ol class="chap__list">
-<li><a href="basics/variables-constants/" title="Menyimpan nilai pakai let dan mut, nilai tetap pakai const dan static, dan memakai ulang nama variabel lewat shadowing.">Variabel, Konstanta & Shadowing</a><small>4 mnt</small></li>
-<li><a href="basics/data-types/" title="Memilih tipe angka yang cocok buat datamu, plus bool, char, string literal, type alias, dan konversi tipe pakai as.">Tipe Data Dasar</a><small>3 mnt</small></li>
-<li><a href="basics/operator/" title="Operator aritmatika, perbandingan, logika, dan bitwise, beserta bagian-bagian yang beda dari bahasa lain dan urutan prioritasnya.">Operator</a><small>3 mnt</small></li>
-<li><a href="basics/conditionals/" title="Percabangan dengan if/else dan cara Rust memperlakukan blok kode sebagai expression.">if, else & Block Expression</a><small>3 mnt</small></li>
-<li><a href="basics/loops/" title="while, loop dengan break bernilai, for in dengan range, continue, dan label.">Perulangan</a><small>3 mnt</small></li>
-<li><a href="basics/collections/" title="Empat cara dasar mengelompokkan banyak nilai di Rust dan kapan memakai masing-masing.">Array, Slice, Tuple & Vector</a><small>3 mnt</small></li>
-<li><a href="basics/function/" title="Membuat function dengan parameter, nilai balik, return lebih awal, dan tuple sebagai hasil.">Function</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/data-structures.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Struktur Data
-
-<ol class="chap__list">
-<li><a href="data-structures/struct-method/" title="Mengelompokkan data jadi tipe sendiri dengan struct, lalu menempelkan perilaku lewat impl.">Struct, Associated Function & Method</a><small>3 mnt</small></li>
-<li><a href="data-structures/enum-match/" title="Memodelkan nilai yang bisa berupa salah satu dari beberapa varian, lalu membongkarnya dengan match dan kawan-kawan.">Enum & Pattern Matching</a><small>3 mnt</small></li>
-<li><a href="data-structures/option-result/" title="Cara Rust menyatakan nilai mungkin nggak ada dan operasi mungkin gagal tanpa null dan tanpa exception.">Option, Result & Operator ?</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/memory.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Memori
-
-<ol class="chap__list">
-<li><a href="memory/pointer-reference/" title="Cara Rust menyimpan data di memori, dan cara meminjam data itu lewat reference.">Stack, Heap, Pointer & Reference</a><small>3 mnt</small></li>
-<li><a href="memory/ownership-borrowing/" title="Aturan kepemilikan data di Rust, plus cara meminjamnya dengan aman.">Ownership & Borrowing</a><small>3 mnt</small></li>
-<li><a href="memory/lifetime/" title="Cara Rust memastikan reference nggak pernah hidup lebih lama dari datanya.">Lifetime</a><small>3 mnt</small></li>
-<li><a href="memory/string-vs-str/" title="Beda String dan &str, konsep slice, cara konversi, dan method String yang sering dipakai.">String vs &str</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/abstractions.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Abstraksi
-
-<ol class="chap__list">
-<li><a href="abstractions/traits/" title="Mendefinisikan perilaku yang bisa diterapkan ke banyak tipe sekaligus.">Traits</a><small>3 mnt</small></li>
-<li><a href="abstractions/generics/" title="Menulis fungsi, struct, dan enum yang jalan buat banyak tipe tanpa duplikasi kode.">Generics</a><small>3 mnt</small></li>
-<li><a href="abstractions/closures/" title="Fungsi anonim yang bisa menangkap variabel di sekitarnya, plus tiga trait yang mengaturnya.">Closure & Trait Fn, FnMut, FnOnce</a><small>3 mnt</small></li>
-<li><a href="abstractions/iterator/" title="Memproses deretan data pakai iter, map, filter, collect, dan bikin iterator sendiri.">Iterator</a><small>4 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/code-organization.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Organisasi Kode
-
-<ol class="chap__list">
-<li><a href="code-organization/module/" title="Cara Rust mengelompokkan kode lewat package, crate, dan module, plus aturan visibilitas dan use.">Module System</a><small>3 mnt</small></li>
-<li><a href="code-organization/attributes/" title="Metadata #[...] yang mengubah cara compiler memperlakukan kode, dari derive sampai test.">Attributes</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/practical.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Praktis
-
-<ol class="chap__list">
-<li><a href="practical/error-handling/" title="Cara Rust menangani kegagalan, dari panic yang menghentikan program sampai Result yang bisa dipulihkan.">Error Handling</a><small>3 mnt</small></li>
-<li><a href="practical/date-time/" title="Mengukur durasi pakai std::time, lalu mengolah tanggal dan jam kalender pakai crate chrono.">Tanggal & Waktu</a><small>3 mnt</small></li>
-<li><a href="practical/file-path-directory/" title="Membaca dan menulis file, mengolah path, plus membuat, membaca, dan menghapus direktori pakai std::fs.">File, Path & Direktori</a><small>3 mnt</small></li>
-</ol>
-
-</section>
 
 </div>
 
