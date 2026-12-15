@@ -16,7 +16,7 @@ hero:
       variant: minimal
 ---
 
-import { LinkCard, Steps } from '@astrojs/starlight/components';
+import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
 	<div><strong>26</strong><span>bab pendek</span></div>
@@ -213,96 +213,51 @@ Tiap bab pendek dan berisi contoh yang bisa kamu jalankan sendiri, lengkap denga
 
 </div>
 
-<div class="home-split">
-
-<section>
-
 ## Cocok untuk siapa
 
-- Pemula yang ingin belajar bahasa sistem modern dari awal.
-- Developer dari JavaScript, Python, atau PHP yang penasaran dengan ownership dan borrowing.
-- Siapa pun yang ingin membaca pesan error compiler tanpa panik.
-
-</section>
-
-<section>
-
-## Sebelum mulai
-
-- Paham dasar pemrograman seperti variabel, kondisi, dan perulangan, dalam bahasa apa pun.
-- Bisa memakai terminal.
-- Rust dan editor dipasang bersama di bab pertama, jadi belum perlu disiapkan sebelumnya.
-
-</section>
-
+<div class="fit">
+<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Pemula yang ingin belajar bahasa sistem</li><li>Developer JavaScript, Python, atau PHP</li><li>Yang ingin paham error compiler</li></ul></div>
+<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>Dasar pemrograman, bahasa apa pun</li><li>Bisa memakai terminal</li><li>Rust dipasang di bab pertama</li></ul></div>
+<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Paham ownership dan borrowing</li><li>Menulis struct, enum, dan trait</li><li>Membaca pesan error compiler</li></ul></div>
 </div>
-
-<div class="home-path">
 
 ## Jalur belajar
 
-Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberapa bab, jadi bisa dicicil.
+<ol class="path">
+<li><strong>Mulai</strong><span><a href="getting-started/installation-editor/">Instalasi dan Editor</a><a href="getting-started/hello-world/">Hello World</a></span></li>
+<li><strong>Dasar</strong><span><a href="basics/variables-constants/">Variabel dan Konstanta</a><a href="basics/data-types/">Tipe Data</a><a href="basics/loops/">Perulangan</a></span></li>
+<li><strong>Struktur Data</strong><span><a href="data-structures/struct-method/">Struct dan Method</a><a href="data-structures/option-result/">Option dan Result</a></span></li>
+<li><strong>Memori</strong><span><a href="memory/ownership-borrowing/">Ownership dan Borrowing</a><a href="memory/lifetime/">Lifetime</a></span></li>
+<li><strong>Abstraksi</strong><span><a href="abstractions/traits/">Trait</a><a href="abstractions/iterator/">Iterator</a><a href="practical/error-handling/">Error Handling</a></span></li>
+</ol>
 
-<Steps>
+## Cara belajar di sini
 
-1. Pasang toolchain di [Instalasi dan Editor](getting-started/installation-editor/), lalu jalankan program pertamamu di [Hello World](getting-started/hello-world/).
-2. Biasakan diri dengan [Variabel dan Konstanta](basics/variables-constants/), [Tipe Data](basics/data-types/), dan [Perulangan](basics/loops/).
-3. Bikin tipe sendiri lewat [Struct dan Method](data-structures/struct-method/), lalu tangani kemungkinan gagal dengan [Option dan Result](data-structures/option-result/).
-4. Masuk ke bagian yang bikin Rust terasa beda: [Ownership dan Borrowing](memory/ownership-borrowing/), disusul [Lifetime](memory/lifetime/).
-5. Tutup dengan [Trait](abstractions/traits/), [Iterator](abstractions/iterator/), dan [Error Handling](practical/error-handling/).
-
-</Steps>
-
-</div>
-
-<div class="home-split">
-
-<section>
-
-## Setelah belajar di sini
-
-- Menulis, mengompilasi, dan menjalankan program Rust dengan Cargo.
-- Membaca pesan error compiler soal ownership dan borrowing tanpa panik.
-- Memodelkan data dan kegagalan dengan struct, enum, Option, dan Result.
-- Menulis kode generik yang rapi memakai trait, closure, dan iterator.
-
-</section>
-
-<section>
-
-## Cara pakai situs ini
-
-Penjelasan di tiap bab sengaja dibuat pendek, karena sebagian besar isinya contoh kode. Di bawah contoh biasanya ada output yang seharusnya muncul di terminalmu, jadi kamu bisa mencocokkan hasilnya. Contoh yang kamu ketik ulang sendiri biasanya lebih gampang diingat daripada yang cuma dibaca, apalagi kalau sempat salah ketik dan melihat sendiri pesan error dari compiler. Ringkasan di akhir bab bisa kamu pakai buat mengulang.
-
-</section>
-
+<div class="how">
+<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 3 menit per bab</span></div>
+<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
+<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
+<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
 </div>
 
 ## Pertanyaan umum
 
-<div class="home-faq">
-
+<div class="faq">
 <details>
 <summary>Perlu pengalaman bahasa lain dulu?</summary>
-
-Sedikit pengalaman menulis program membantu, misalnya soal variabel, kondisi, dan fungsi. Bab dasar tetap menjelaskan semuanya dari awal.
-
+<p>Sebaiknya sudah paham dasar pemrograman, bahasa apa pun.</p>
 </details>
-
 <details>
-<summary>Kenapa contohnya pendek-pendek?</summary>
-
-Setiap bab fokus ke satu konsep dengan satu program kecil, jadi kamu bisa menyalin, menjalankan, lalu mengubahnya sendiri.
-
+<summary>Kenapa contohnya pendek?</summary>
+<p>Contoh pendek lebih mudah diketik ulang dan dicocokkan.</p>
 </details>
-
 <details>
 <summary>Harus dibaca urut?</summary>
-
-Bagian Mulai sampai Memori sebaiknya urut karena konsepnya saling bergantung. Sesudah itu kamu bebas memilih bab sesuai kebutuhan.
-
+<p>Disarankan urut, karena bab belakang memakai konsep bab sebelumnya.</p>
 </details>
-
 </div>
 
-<LinkCard title="Bab 1: Pengenalan Rust" href="getting-started/introduction/" description="Asal-usul Rust, kelebihannya dibanding C++ dan bahasa ber-GC, dan proyek yang cocok ditulis pakai Rust." />
+<div class="cta">
+<div><strong>Mulai dari bab 1</strong><span>Pengenalan Rust</span></div>
+<a href="getting-started/introduction/">Buka bab</a>
+</div>
