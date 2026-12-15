@@ -9,7 +9,7 @@ import { Aside } from '@astrojs/starlight/components';
 
 Pelanggan memesan pizza di warung yang nggak menjualnya, atau nasabah menarik uang melebihi saldo. Di banyak bahasa, kasus pertama dijawab dengan `null` dan kasus kedua dengan exception, dan dua-duanya gampang lupa ditangani. Rust nggak punya keduanya. Gantinya ada dua enum dari standard library: `Option<T>` buat nilai yang mungkin kosong, dan `Result<T, E>` buat operasi yang mungkin gagal. Karena keduanya tipe biasa, compiler memaksa kamu menangani kasus kosong atau gagal sebelum isinya bisa dipakai.
 
-## `Option<T>`: ada atau tidak ada
+## `Option<T>`: ada nilai atau kosong
 
 `search_price` nggak bisa menjamin setiap menu ada harganya, jadi hasilnya `Option<u32>`. Nilainya salah satu dari dua varian, `Some(score)` atau `None`. Keduanya otomatis tersedia, jadi `Option::` di depannya nggak perlu ditulis.
 
