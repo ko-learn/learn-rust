@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 380" width="480" height="380">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(22 55% 17%)"/><stop offset="1" stop-color="#0d1117"/></linearGradient></defs>
+<rect x="1" y="1" width="478" height="378" rx="18" fill="url(#bg)" stroke="hsl(22 45% 42%)" stroke-opacity=".6"/>
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="13">
+<text x="40" y="52" fill="#8b949e">stack</text><text x="300" y="52" fill="#8b949e">heap</text>
+<rect x="40" y="66" width="170" height="190" rx="12" fill="none" stroke="#30363d"/>
+<text x="62" y="124" fill="#8b949e" text-decoration="line-through">s1</text>
+<text x="62" y="204" fill="#e6edf3">s2</text>
+<rect x="104" y="106" width="52" height="24" rx="6" fill="hsl(0 75% 62%)" fill-opacity=".18" stroke="hsl(0 75% 62%)" stroke-opacity=".6"/><text x="113" y="123" fill="hsl(0 75% 62%)" font-size="11">moved</text>
+<rect x="104" y="186" width="52" height="24" rx="6" fill="hsl(22 85% 62%)" fill-opacity=".18" stroke="hsl(22 85% 62%)" stroke-opacity=".7"/><text x="113" y="203" fill="hsl(22 85% 62%)" font-size="11">owner</text>
+<rect x="290" y="108" width="160" height="104" rx="12" fill="none" stroke="#30363d"/>
+<rect x="304" y="142" width="30" height="36" rx="6" fill="hsl(22 85% 62%)" fill-opacity="0.16" stroke="hsl(22 85% 62%)" stroke-opacity=".6"/><text x="314" y="166" fill="#e6edf3">R</text>
+<rect x="340" y="142" width="30" height="36" rx="6" fill="hsl(22 85% 62%)" fill-opacity="0.2" stroke="hsl(22 85% 62%)" stroke-opacity=".6"/><text x="350" y="166" fill="#e6edf3">u</text>
+<rect x="376" y="142" width="30" height="36" rx="6" fill="hsl(22 85% 62%)" fill-opacity="0.24" stroke="hsl(22 85% 62%)" stroke-opacity=".6"/><text x="386" y="166" fill="#e6edf3">s</text>
+<rect x="412" y="142" width="30" height="36" rx="6" fill="hsl(22 85% 62%)" fill-opacity="0.28" stroke="hsl(22 85% 62%)" stroke-opacity=".6"/><text x="422" y="166" fill="#e6edf3">t</text>
+<path d="M170 196 C 230 196, 240 164, 286 162" fill="none" stroke="hsl(22 85% 62%)" stroke-width="2.5"/>
+<path d="M170 118 C 220 118, 240 150, 286 156" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M226 124 l16 16 M242 124 l-16 16" stroke="hsl(0 75% 62%)" stroke-width="3" stroke-linecap="round"/>
+<rect x="40" y="288" width="400" height="44" rx="10" fill="#0d1117" stroke="#30363d"/>
+<text x="60" y="315" fill="#e6edf3">let s2 = s1;  <tspan fill="#8b949e">// s1 is moved</tspan></text>
+</g></svg>

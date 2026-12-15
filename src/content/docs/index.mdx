@@ -5,7 +5,8 @@ template: splash
 hero:
   tagline: Belajar Rust dari nol dalam bahasa Indonesia. Babnya pendek, dan hampir tiap contoh kode disertai output yang bisa kamu cocokkan.
   image:
-    html: "<div class=\"hero-term\"><div class=\"hero-term__bar\"><i></i><i></i><i></i><span>main.rs</span></div><pre>fn main() {\n    let mut seconds = 3;\n    while seconds &gt; 0 {\n        println!(\"{seconds}...\");\n        seconds -= 1;\n    }\n    println!(\"Liftoff!\");\n}</pre><pre>3...\n2...\n1...\nLiftoff!</pre><a class=\"hero-term__link\" href=\"basics/loops/\">Dari bab Perulangan</a></div>"
+    file: ../../assets/hero.svg
+    alt: ""
   actions:
     - text: Mulai belajar
       link: getting-started/introduction/
@@ -15,7 +16,7 @@ hero:
       variant: minimal
 ---
 
-import { LinkCard, Steps } from '@astrojs/starlight/components';
+import { Icon, LinkCard, Steps } from '@astrojs/starlight/components';
 
 <div class="home-stats">
 	<div><strong>26</strong><span>bab pendek</span></div>
@@ -27,35 +28,68 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 
 <div class="topic-grid">
 <a class="topic" href="getting-started/introduction/" data-section="getting-started" data-total="3">
+<span class="topic__icon" style="--i: 0"><Icon name="rocket" size="1.5rem" /></span>
 <strong class="topic__title">Mulai</strong>
 <span class="topic__desc">Apa yang bikin Rust beda, cara memasang rustup dan VS Code, lalu proyek pertama dari <code>cargo new</code> sampai <code>cargo run</code>.</span>
 <span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="basics/variables-constants/" data-section="basics" data-total="7">
+<span class="topic__icon" style="--i: 1"><Icon name="pencil" size="1.5rem" /></span>
 <strong class="topic__title">Dasar</strong>
 <span class="topic__desc">Hal yang dipakai di hampir tiap program: variabel, tipe data, operator, <code>if</code>, perulangan, koleksi, dan function.</span>
 <span class="topic__meta">7 bab · sekitar 20 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="data-structures/struct-method/" data-section="data-structures" data-total="3">
+<span class="topic__icon" style="--i: 2"><Icon name="puzzle" size="1.5rem" /></span>
 <strong class="topic__title">Struktur Data</strong>
 <span class="topic__desc">Bikin tipe sendiri pakai struct dan enum, kasih method, lalu bongkar isinya dengan pattern matching. <code>Option</code> dan <code>Result</code> juga dibahas di sini.</span>
 <span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="memory/pointer-reference/" data-section="memory" data-total="4">
+<span class="topic__icon" style="--i: 3"><Icon name="setting" size="1.5rem" /></span>
 <strong class="topic__title">Memori</strong>
 <span class="topic__desc">Bagian yang paling sering bikin pemula tersandung: ownership, borrowing, reference, lifetime, dan kapan pakai <code>String</code> atau <code>&str</code>.</span>
 <span class="topic__meta">4 bab · sekitar 15 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="abstractions/traits/" data-section="abstractions" data-total="4">
+<span class="topic__icon" style="--i: 4"><Icon name="seti:rust" size="1.5rem" /></span>
 <strong class="topic__title">Abstraksi</strong>
 <span class="topic__desc">Trait dan generics buat kode yang bisa dipakai ulang, plus closure dan iterator buat mengolah data.</span>
 <span class="topic__meta">4 bab · sekitar 15 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="code-organization/module/" data-section="code-organization practical" data-total="5">
+<span class="topic__icon" style="--i: 5"><Icon name="open-book" size="1.5rem" /></span>
 <strong class="topic__title">Organisasi Kode & Praktis</strong>
 <span class="topic__desc">Memecah program ke beberapa module, memakai attribute, menangani error, mengolah tanggal-waktu, dan membaca atau menulis file.</span>
 <span class="topic__meta">5 bab · sekitar 15 menit<em data-progress></em></span>
 </a>
+</div>
+
+<div class="home-sample">
+
+<div class="home-sample__text">
+
+## Seperti ini isi babnya
+
+Tiap bab pendek dan berisi contoh yang bisa kamu jalankan sendiri, lengkap dengan output-nya.
+
+- Contoh yang bisa dijalankan dicek otomatis, jadi output di halaman sama dengan hasil sebenarnya.
+- Banyak bab punya catatan "Kalau dikerjakan AI agent", berisi hal konkret yang perlu kamu periksa.
+
+</div>
+
+<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>main.rs</span></div><pre>fn main() &#123;
+    let mut seconds = 3;
+    while seconds &gt; 0 &#123;
+        println!("&#123;seconds&#125;...");
+        seconds -= 1;
+    &#125;
+    println!("Liftoff!");
+&#125;</pre><pre>3...
+2...
+1...
+Liftoff!</pre><a class="hero-term__link" href="basics/loops/">Dari bab Perulangan</a></div>
+
 </div>
 
 <div class="home-split">
@@ -82,20 +116,7 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 
 </div>
 
-<div class="home-split">
-
-<section>
-
-## Setelah belajar di sini
-
-- Menulis, mengompilasi, dan menjalankan program Rust dengan Cargo.
-- Membaca pesan error compiler soal ownership dan borrowing tanpa panik.
-- Memodelkan data dan kegagalan dengan struct, enum, Option, dan Result.
-- Menulis kode generik yang rapi memakai trait, closure, dan iterator.
-
-</section>
-
-<section>
+<div class="home-path">
 
 ## Jalur belajar
 
@@ -110,8 +131,6 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 5. Tutup dengan [Trait](abstractions/traits/), [Iterator](abstractions/iterator/), dan [Error Handling](practical/error-handling/).
 
 </Steps>
-
-</section>
 
 </div>
 
@@ -200,15 +219,28 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 
 <section>
 
+## Setelah belajar di sini
+
+- Menulis, mengompilasi, dan menjalankan program Rust dengan Cargo.
+- Membaca pesan error compiler soal ownership dan borrowing tanpa panik.
+- Memodelkan data dan kegagalan dengan struct, enum, Option, dan Result.
+- Menulis kode generik yang rapi memakai trait, closure, dan iterator.
+
+</section>
+
+<section>
+
 ## Cara pakai situs ini
 
 Penjelasan di tiap bab sengaja dibuat pendek, karena sebagian besar isinya contoh kode. Di bawah contoh biasanya ada output yang seharusnya muncul di terminalmu, jadi kamu bisa mencocokkan hasilnya. Contoh yang kamu ketik ulang sendiri biasanya lebih gampang diingat daripada yang cuma dibaca, apalagi kalau sempat salah ketik dan melihat sendiri pesan error dari compiler. Ringkasan di akhir bab bisa kamu pakai buat mengulang.
 
 </section>
 
-<section>
+</div>
 
 ## Pertanyaan umum
+
+<div class="home-faq">
 
 <details>
 <summary>Perlu pengalaman bahasa lain dulu?</summary>
@@ -230,8 +262,6 @@ Setiap bab fokus ke satu konsep dengan satu program kecil, jadi kamu bisa menyal
 Bagian Mulai sampai Memori sebaiknya urut karena konsepnya saling bergantung. Sesudah itu kamu bebas memilih bab sesuai kebutuhan.
 
 </details>
-
-</section>
 
 </div>
 
