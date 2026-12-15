@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" width="240" height="96">
+<style>@media (prefers-reduced-motion: reduce) { .anim { display: none; } }</style>
+<rect x="0.5" y="0.5" width="239" height="95" rx="12" fill="#0d1117" stroke="#30363d"/>
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">
+
+<rect x="30" y="14" width="76" height="16" rx="4" fill="#161b22" stroke="#30363d"/>
+<path d="M44 30 V58 M44 44 H58 M44 58 H58" stroke="#484f58" stroke-width="1.5" fill="none"/>
+<rect x="58" y="36" width="76" height="16" rx="4" fill="#161b22" stroke="#30363d"/><rect x="58" y="58" width="76" height="16" rx="4" fill="#161b22" stroke="#30363d"/>
+<rect x="150" y="40" width="50" height="8" rx="4" fill="#30363d"/><rect x="150" y="62" width="34" height="8" rx="4" fill="#30363d"/>
+<circle class="anim" r="4" fill="hsl(22 80% 62%)"><animateMotion dur="3s" repeatCount="indefinite" path="M44 30 V44 H58 M44 44 V58 H58"/></circle>
+</g></svg>
