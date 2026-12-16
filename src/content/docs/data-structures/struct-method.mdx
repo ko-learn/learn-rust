@@ -1,17 +1,17 @@
 ---
-title: Struct, Associated Function & Method
-description: Mengelompokkan data jadi tipe sendiri dengan struct, lalu menempelkan perilaku lewat impl.
+title: "Structs, Associated Functions, and Methods"
+description: "Group data into your own type with a struct, then attach behavior through impl."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Produk di toko punya nama, harga, dan stok. Ketiganya bisa saja disimpan di tuple, tapi lama-lama kamu bakal lupa `.1` itu harga atau stok. Pakai `struct`, nilai yang saling terkait dibungkus jadi satu tipe baru, dan setiap field punya nama. Tambahkan blok `impl`, dan tipe itu bisa punya fungsi dan method sendiri. Kalau kamu pernah memakai class di Java atau Python, idenya mirip, cuma tanpa inheritance.
+A product in a shop has a name, a price, and a stock count. All three could be kept in a tuple, but after a while you will forget whether `.1` was the price or the stock. With a `struct`, related values are wrapped into one new type, and every field has a name. Add an `impl` block, and that type can have its own functions and methods. If you have used classes in Java or Python, the idea is similar, just without inheritance.
 
-## Struct biasa
+## Ordinary structs
 
-Deklarasikan nama field beserta tipenya, lalu bikin instance dengan mengisi semua field. Field dibaca dan diubah pakai titik, misalnya `coffee.stock -= 2`. Baris itu cuma boleh karena `coffee` dideklarasikan dengan `let mut`, dan yang jadi mutable itu seluruh instance-nya. Rust nggak menyediakan cara untuk menandai satu field saja sebagai `mut`.
+Declare the field names with their types, then make an instance by filling in every field. Fields are read and changed with a dot, for example `coffee.stock -= 2`. That line is only allowed because `coffee` was declared with `let mut`, and what becomes mutable is the whole instance. Rust has no way to mark just one field as `mut`.
 
 ```rust
 struct Product {
@@ -43,11 +43,11 @@ fn main() {
 Milk Coffee costs 18000 (10 left)
 Pulled Tea costs 12000 (0 left)
 ```
-`product_fresh` memakai field init shorthand. Nama parameternya sama dengan nama field, jadi cukup tulis `name` tanpa `name: name`. Stok teh tercetak 0 karena function itu mengisi `stock` dengan 0.
+`product_fresh` uses field init shorthand. The parameter name is the same as the field name, so you can just write `name` without `name: name`. The tea's stock is printed as 0 because that function fills `stock` with 0.
 
-## Update syntax & `#[derive(Debug)]`
+## Update syntax and `#[derive(Debug)]`
 
-Di menu pengaturan game, pemain biasanya cuma mengubah satu atau dua opsi dan membiarkan sisanya seperti bawaan. Sintaks `..instance_lain` dibuat untuk kasus ini: field yang nggak kamu tulis diisi dari instance lain, di contoh ini `default`. Supaya hasilnya bisa dicetak pakai `{:?}`, struct-nya perlu `#[derive(Debug)]`.
+In a game's settings menu, a player usually changes just one or two options and leaves the rest at their defaults. The syntax `..other_instance` is made for this case: fields you don't write are filled from another instance, here `default`. For the result to be printable with `{:?}`, the struct needs `#[derive(Debug)]`.
 
 ```rust
 #[derive(Debug)]
@@ -81,14 +81,14 @@ fullscreen: true, language: id
 default volume: 70
 ```
 <Aside type="caution">
-Update syntax memindahkan (*move*) field. `language` bertipe `String`, jadi nilainya udah pindah ke `custom` dan `default.language` nggak bisa dipakai lagi. `volume` bertipe `Copy`, makanya baris terakhir program masih bisa mencetak `default.volume`.
+Update syntax moves (*move*) fields. `language` has the type `String`, so its value has already moved into `custom` and `default.language` can't be used any more. `volume` is a `Copy` type, which is why the last line of the program can still print `default.volume`.
 </Aside>
 
-## Tuple struct & unit struct
+## Tuple structs and unit structs
 
-Jarak dalam meter dan berat dalam kilogram sama-sama bisa disimpan sebagai `f64`, dan justru karena itu keduanya gampang tertukar. Tuple struct seperti `Meter(f64)` membungkus nilainya jadi tipe sendiri, jadi `Meter` nggak bisa tertukar dengan, misalnya, `Kilogram(f64)`. Field-nya nggak bernama dan diakses lewat `.0`, `.1`, dan seterusnya.
+A distance in meters and a weight in kilograms can both be stored as `f64`, and for exactly that reason they are easy to mix up. A tuple struct like `Meter(f64)` wraps its value into a type of its own, so `Meter` can't be swapped with, say, `Kilogram(f64)`. Its fields have no names and are accessed with `.0`, `.1`, and so on.
 
-Unit struct bahkan sama sekali nggak punya field, dan ukurannya nol byte. Biasanya ia dipakai sebagai penanda atau tempat menempelkan trait.
+A unit struct has no fields at all, and takes zero bytes. It is usually used as a marker or a place to attach a trait.
 
 ```rust
 struct Rgb(u8, u8, u8);
@@ -116,17 +116,17 @@ distance: 42.5 m
 total: 420
 size of Marker: 0 bytes
 ```
-Komponen warna diubah ke `u32` dulu sebelum dijumlahkan, karena totalnya (420) melebihi batas `u8`.
+The color components are turned into `u32` before being added, because the total (420) goes past the limit of `u8`.
 
-## `impl`: associated function & method
+## `impl`: associated functions and methods
 
-Rekening bank perlu dibuat, dilihat saldonya, ditambah, lalu suatu saat ditutup. Semua perilaku itu ditulis di blok `impl Account`. Semua fungsi di blok `impl` disebut *associated function*. Yang nggak punya parameter `self`, seperti `new`, dipanggil pakai `NamaStruct::fungsi()`, di sini `Account::new("Dina")`. Konvensinya, constructor dinamai `new` dan mengembalikan `Self` (alias buat tipe yang sedang di-`impl`).
+A bank account needs to be created, have its balance viewed, have money added, and some day be closed. All of that behavior is written in the block `impl Account`. Every function in an `impl` block is called an *associated function*. One with no `self` parameter, like `new`, is called with `StructName::function()`, here `Account::new("Dina")`. By convention, a constructor is named `new` and returns `Self` (an alias for the type being implemented).
 
-Fungsi yang parameter pertamanya `self` disebut *method*, dan dipanggil pakai titik. Bentuk `self` menentukan apa yang boleh dikerjakan method itu:
+A function whose first parameter is `self` is called a *method*, and is called with a dot. The form of `self` decides what that method may do:
 
-- `&self` cuma membaca data. `info` cukup memakai ini.
-- `&mut self` boleh mengubah data, asal instance-nya `mut`. Contohnya `deposit`.
-- `self` mengambil alih (move) instance, jadi variabel aslinya nggak bisa dipakai lagi sesudah `close` dipanggil.
+- `&self` only reads data. `info` just needs this.
+- `&mut self` may change data, as long as the instance is `mut`. An example is `deposit`.
+- `self` takes over (moves) the instance, so the original variable can't be used any more after `close` is called.
 
 ```rust
 struct Account {
@@ -174,9 +174,9 @@ Dina: Rp75000
 account Dina closed
 money returned: Rp75000
 ```
-Setoran kedua sengaja ditulis `Account::deposit(&mut r, 25000)`, bentuk lengkap dari `r.deposit(25000)`. Saat kamu memakai titik, Rust otomatis menambahkan `&mut`, jadi kamu nggak perlu menulis `(&mut r).deposit(...)`. Satu struct juga boleh punya beberapa blok `impl`.
+The second deposit is deliberately written `Account::deposit(&mut r, 25000)`, the full form of `r.deposit(25000)`. When you use a dot, Rust adds `&mut` automatically, so you don't need to write `(&mut r).deposit(...)`. One struct may also have several `impl` blocks.
 
-Lalu bagaimana kalau `r` masih dipakai setelah `close`? Method itu menerima `self`, jadi `r` sudah pindah ke dalamnya, dan compiler menolak pemanggilan `info` berikutnya:
+Now what if `r` is still used after `close`? That method takes `self`, so `r` has moved into it, and the compiler refuses the later call to `info`:
 
 ```rust title="error"
 struct Account {
@@ -213,13 +213,13 @@ error[E0382]: borrow of moved value: `r`
 ```
 
 <Aside>
-`self` cocok untuk method yang memang "mengakhiri" atau mengubah wujud nilai, misalnya `close`, `into_string`, atau builder yang mengembalikan versi barunya.
+`self` suits methods that really "end" a value or change its shape, for example `close`, `into_string`, or a builder that returns its new version.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `struct` memberi nama pada setiap field, dan field cuma bisa diubah kalau binding-nya `mut`.
-- Field init shorthand dan update syntax `..lain` menyingkat pembuatan instance, tapi update syntax memindahkan field non-`Copy`.
-- Tuple struct seperti `Meter(f64)` mencegah nilai setipe tertukar, dan unit struct seperti `Marker` nggak punya field sama sekali.
-- Di `impl`, fungsi tanpa `self` dipanggil lewat `Tipe::fungsi()`, dan constructor lazimnya bernama `new`.
-- Method membaca lewat `&self`, mengubah lewat `&mut self`, dan mengambil alih instance lewat `self`.
+- A `struct` gives every field a name, and a field can only be changed if its binding is `mut`.
+- Field init shorthand and the update syntax `..other` shorten making an instance, but update syntax moves non-`Copy` fields.
+- A tuple struct like `Meter(f64)` stops values of the same type from being swapped, and a unit struct like `Marker` has no fields at all.
+- In `impl`, a function with no `self` is called through `Type::function()`, and a constructor is usually named `new`.
+- A method reads through `&self`, changes through `&mut self`, and takes over the instance through `self`.

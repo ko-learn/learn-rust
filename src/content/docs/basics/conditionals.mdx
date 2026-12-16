@@ -1,17 +1,17 @@
 ---
-title: if, else & Block Expression
-description: Percabangan dengan if/else dan cara Rust memperlakukan blok kode sebagai expression.
+title: "if, else, and Block Expressions"
+description: "Branching with if/else and how Rust treats a block of code as an expression."
 sidebar:
   order: 4
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Hampir semua program perlu mengambil keputusan: ongkir gratis atau bayar, nilai lulus atau belum. Di Rust, keputusan kayak gini ditulis pakai `if`. Bedanya dengan banyak bahasa lain, `if` di Rust termasuk **expression**, sama seperti blok `{}`, jadi hasilnya bisa langsung kamu simpan ke variabel.
+Almost every program has to make decisions: free shipping or pay, a passing score or not yet. In Rust, a decision like this is written with `if`. Unlike in many other languages, `if` in Rust is an **expression**, just like a `{}` block, so its result can go straight into a variable.
 
 ## if, else if, else
 
-Kondisinya nggak perlu dikurung. Kurung kurawal di badannya justru wajib, walaupun isinya cuma satu baris. Rust mengecek cabang dari atas, dan cabang pertama yang kondisinya `true` yang dijalankan.
+The condition doesn't need parentheses. The curly braces around the body, on the other hand, are required, even when it is only one line. Rust checks the branches from the top, and the first branch whose condition is `true` is the one that runs.
 
 ```rust
 fn main() {
@@ -32,11 +32,11 @@ fn main() {
 Grade B
 ```
 
-Nilai 78 gagal di cek pertama, lolos di `>= 70`, dan berhenti di situ. Cabang `>= 55` nggak sempat dicek sama sekali.
+The score 78 fails the first check, passes `>= 70`, and stops there. The `>= 55` branch never gets checked at all.
 
-### Kondisi harus `bool`
+### The condition must be a `bool`
 
-Kalau kamu terbiasa dengan JavaScript atau Python, mungkin kamu pernah menulis `if queue` buat mengecek angkanya bukan nol. Di Rust cara itu nggak jalan. Rust nggak kenal nilai "truthy", jadi angka, string kosong, atau tipe lain nggak pernah otomatis dianggap `true` atau `false`.
+If you are used to JavaScript or Python, you may have written `if queue` to check that a number isn't zero. In Rust that doesn't work. Rust has no "truthy" values, so a number, an empty string, or any other type is never automatically treated as `true` or `false`.
 
 ```rust title="error"
 fn main() {
@@ -51,11 +51,11 @@ fn main() {
 error[E0308]: mismatched types
 ```
 
-Perbandingannya harus kamu tulis lengkap, misalnya `if queue > 0 { ... }`.
+The comparison has to be written out in full, for example `if queue > 0 { ... }`.
 
-## if sebagai expression
+## if as an expression
 
-Rust nggak punya operator ternary `? :`. Sebagai gantinya, tulis `if` langsung di sebelah kanan `let`, dan nilai dari cabang yang terpilih akan masuk ke variabel.
+Rust has no ternary operator `? :`. Instead, write the `if` right on the right side of `let`, and the value from the chosen branch goes into the variable.
 
 ```rust
 fn main() {
@@ -73,7 +73,7 @@ fn main() {
 Shipping: 0
 Advice: bring drinking water
 ```
-Supaya bisa dipakai begini, semua cabang harus menghasilkan tipe yang sama dan `else` wajib ada. Kalau `else` dihapus, cabang yang hilang dianggap menghasilkan `()`, dan tipenya jadi nggak cocok. Contoh di bawah gagal karena satu cabang menghasilkan teks, sementara cabang lainnya angka:
+To be used this way, every branch must produce the same type and the `else` is required. If the `else` is removed, the missing branch is taken to produce `()`, and the types no longer match. The example below fails because one branch produces text while the other produces a number:
 
 ```rust title="error"
 fn main() {
@@ -87,9 +87,9 @@ fn main() {
 error[E0308]: `if` and `else` have incompatible types
 ```
 
-## Block expression
+## Block expressions
 
-Blok `{ ... }` biasa juga punya nilai, yaitu baris terakhirnya, asal baris itu nggak diakhiri titik koma. Ini berguna buat hitungan sementara. Variabel yang kamu bikin di dalam blok cuma hidup di situ, jadi nggak ikut memenuhi scope di luarnya.
+An ordinary `{ ... }` block has a value too, which is its last line, as long as that line doesn't end in a semicolon. This is useful for temporary calculations. Variables you create inside the block only live there, so they don't clutter the scope outside.
 
 ```rust
 fn main() {
@@ -106,11 +106,11 @@ fn main() {
 ```text
 Total to pay: 49950
 ```
-Setelah blok selesai, `discount` dan `tax` udah nggak bisa diakses lagi dari `main`.
+After the block ends, `discount` and `tax` can no longer be reached from `main`.
 
 ### Statement vs expression
 
-Expression yang diberi `;` berubah jadi statement, dan nilainya dibuang. Kalau baris terakhir sebuah blok kebetulan diberi `;`, blok itu menghasilkan `()` (dibaca "unit"), tipe yang artinya "nggak ada nilai".
+An expression given a `;` becomes a statement, and its value is thrown away. If the last line of a block happens to get a `;`, the block produces `()` (read "unit"), a type that means "no value".
 
 ```rust title="error"
 fn main() {
@@ -127,15 +127,15 @@ fn main() {
 error[E0308]: mismatched types
 ```
 
-Untungnya, compiler biasanya langsung menyarankan "remove this semicolon". Hapus `;` di baris terakhir, dan nilai `price - discount` kembali jadi hasil blok.
+Luckily, the compiler usually suggests "remove this semicolon" right away. Delete the `;` on the last line, and the value of `price - discount` becomes the result of the block again.
 
 <Aside type="caution">
-Kalau kamu ketemu error `mismatched types` yang menyebut `found ()`, tersangka pertamanya biasanya titik koma yang kelebihan di akhir blok.
+If you run into a `mismatched types` error that mentions `found ()`, the first suspect is usually an extra semicolon at the end of a block.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Kondisi `if` ditulis tanpa kurung dan wajib bertipe `bool`. Rust nggak mengenal nilai truthy.
-- `if` bisa langsung jadi nilai, misalnya `let x = if c { a } else { b };`, asal semua cabangnya setipe dan `else`-nya ada.
-- Blok `{}` menghasilkan nilai dari baris terakhir yang nggak diakhiri titik koma.
-- Variabel di dalam blok cuma hidup di blok itu, dan blok yang diakhiri `;` menghasilkan `()`.
+- An `if` condition is written without parentheses and must be a `bool`. Rust has no truthy values.
+- An `if` can be a value right away, for example `let x = if c { a } else { b };`, as long as all branches have the same type and the `else` is there.
+- A `{}` block produces the value of its last line that doesn't end in a semicolon.
+- Variables inside a block only live in that block, and a block that ends with `;` produces `()`.

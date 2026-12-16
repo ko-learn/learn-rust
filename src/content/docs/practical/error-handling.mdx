@@ -1,17 +1,17 @@
 ---
-title: Error Handling
-description: Cara Rust menangani kegagalan, dari panic yang menghentikan program sampai Result yang bisa dipulihkan.
+title: "Error Handling"
+description: "How Rust deals with failure, from a panic that stops the program to a Result you can recover from."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Tagihan patungan yang dibagi ke nol orang, input nilai berisi "A+", saldo yang nggak cukup: kegagalan kayak gini pasti kamu temui. Kalau kamu terbiasa dengan Java atau Python, mungkin kamu langsung mencari `try`/`catch`, tapi Rust nggak punya exception. Kegagalan dibagi dua, yaitu yang nggak bisa dipulihkan (`panic!`) dan yang bisa ditangani (`Result`). Karena `Result` cuma tipe biasa, compiler memaksa kamu memikirkan jalur gagal sejak awal.
+A bill split between zero people, a score input of "A+", a balance that isn't enough: failures like these will come up. If you are used to Java or Python, you may look for `try`/`catch` right away, but Rust has no exceptions. Failures are split in two: the kind that can't be recovered from (`panic!`) and the kind that can be handled (`Result`). Because `Result` is just an ordinary type, the compiler makes you think about the failing path from the start.
 
-## `panic!`: berhenti total
+## `panic!`: stop completely
 
-`divide_average` di bawah nggak masuk akal kalau `people` bernilai nol, dan kondisi yang mestinya mustahil kayak gini, entah akibat bug atau asumsi yang dilanggar, cocok ditangani `panic!`. Thread langsung berhenti, pesannya dicetak ke stderr, dan program keluar dengan kode non-zero.
+`divide_average` below makes no sense if `people` is zero, and a condition that should be impossible like this, whether from a bug or a broken assumption, is a good fit for `panic!`. The thread stops right away, the message is printed to stderr, and the program exits with a non-zero code.
 
 ```rust title="main.rs"
 fn divide_average(total: u32, people: u32) -> u32 {
@@ -36,13 +36,13 @@ number of people must not be zero
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ```
 
-Baris ketiga di `main` nggak pernah dijalankan. Angka dalam kurung di pesan panic itu ID thread, yang bisa beda tiap kali dijalankan. Kode keluarnya 101.
+The third line in `main` is never run. The number in parentheses in the panic message is the thread ID, which can differ each time it runs. The exit code is 101.
 
-Panic juga bisa terpicu tanpa `panic!`, misalnya dari akses index di luar batas atau pembagian integer dengan nol.
+A panic can also be triggered without `panic!`, for example by an out-of-bounds index access or an integer division by zero.
 
-## `unwrap` dan `expect`
+## `unwrap` and `expect`
 
-Kadang kamu yakin sebuah operasi pasti berhasil, misalnya waktu mem-parse `"88"`. `unwrap()` mengambil isi `Ok` atau `Some`, dan panic kalau ternyata isinya `Err` atau `None`. `expect("message")` sama, tapi pesan panic-nya kamu tulis sendiri jadi lebih gampang dilacak. Untuk nilai cadangan tanpa panic, ada `unwrap_or` dan `unwrap_or_default`.
+Sometimes you are sure an operation will succeed, for example when parsing `"88"`. `unwrap()` takes the contents of an `Ok` or `Some`, and panics if it turns out to be an `Err` or `None`. `expect("message")` does the same, but the panic message is one you write yourself, so it is easier to trace. For a fallback value without a panic, there are `unwrap_or` and `unwrap_or_default`.
 
 ```rust
 fn main() {
@@ -59,11 +59,11 @@ fn main() {
 score=88 level=3 bonus=0 lives=0
 ```
 
-Coba ganti `"3"` jadi `"three"`, dan `expect` bakal panic dengan pesan `level harus angka: ParseIntError { kind: InvalidDigit }`.
+Try changing `"3"` to `"three"`, and `expect` will panic with the message `level must be a number: ParseIntError { kind: InvalidDigit }`.
 
-## `Result` dan `match`
+## `Result` and `match`
 
-Untuk kegagalan yang wajar, kayak input nilai yang bukan angka, fungsi mengembalikan `Result<T, E>`. Isinya `Ok(T)` kalau berhasil atau `Err(E)` kalau gagal, dan pemanggil yang memutuskan mau diapakan. `check_score` membawa pesan gagalnya sebagai `String`.
+For failures that are normal, like a score input that isn't a number, a function returns `Result<T, E>`. It holds `Ok(T)` if it worked or `Err(E)` if it failed, and the caller decides what to do. `check_score` carries its failure message as a `String`.
 
 ```rust
 fn check_score(input: &str) -> Result<u8, String> {
@@ -92,11 +92,11 @@ Valid score: 85
 Rejected: score 120 exceeds 100
 Rejected: 'A+' is not a number
 ```
-`"120"` lolos parsing tapi gagal di cek batas, sementara `"A+"` udah gagal sejak parsing.
+`"120"` passes parsing but fails the range check, while `"A+"` already fails at parsing.
 
-## Propagasi dengan `?`
+## Propagating with `?`
 
-Operator `?` di belakang ekspresi `Result` mengambil isinya kalau hasilnya `Ok`, atau langsung me-`return` error-nya ke pemanggil kalau `Err`, setelah dikonversi lewat `From` kalau tipenya beda. Fungsinya sendiri harus mengembalikan `Result` (atau `Option`) supaya `?` bisa dipakai.
+The `?` operator after a `Result` expression takes the contents if the result is `Ok`, or `return`s the error straight to the caller if it is `Err`, after converting it through `From` if the type differs. The function itself must return a `Result` (or `Option`) so `?` can be used.
 
 ```rust
 use std::num::ParseIntError;
@@ -118,11 +118,11 @@ Ok(36000)
 Err(ParseIntError { kind: InvalidDigit })
 ```
 
-Di panggilan kedua, `?` di baris `j` langsung mengembalikan error sebelum `h * j` sempat dihitung.
+In the second call, the `?` on the line `j` returns the error right away before `h * j` gets worked out.
 
-## Custom error dengan enum
+## Custom errors with an enum
 
-Error berupa `String` gampang dibuat, tapi pemanggil nggak bisa membedakan jenisnya tanpa membaca teks. Untuk error domain aplikasimu, bikin `enum` berisi semua kemungkinan gagal, kayak `OrderError`, lalu implementasikan `Display` untuk pesan yang dibaca manusia, dan `std::error::Error` biar diakui sebagai error standar. Blok `impl` untuk `Error` boleh kosong karena method-nya udah punya implementasi default.
+An error as a `String` is easy to make, but the caller can't tell its kind apart without reading the text. For the domain errors of your application, make an `enum` holding every way it can fail, like `OrderError`, then implement `Display` for a message a human can read, and `std::error::Error` so it is recognized as a standard error. The `impl` block for `Error` may be empty because its methods already have default implementations.
 
 ```rust
 use std::fmt;
@@ -174,11 +174,11 @@ Success, remaining stock 6
 Failed: tea is out of stock
 Failed: quantity 0 is invalid (debug: InvalidQuantity(0))
 ```
-Di baris terakhir, `{e}` memakai `Display` yang kamu tulis, dan `{e:?}` memakai `Debug` hasil `derive`.
+On the last line, `{e}` uses the `Display` you wrote, and `{e:?}` uses the `Debug` from `derive`.
 
-## `Box<dyn Error>` di `main`
+## `Box<dyn Error>` in `main`
 
-`main` juga boleh mengembalikan `Result`. Yang di bawah bisa ketemu `ParseIntError` dari `parse` dan `InsufficientBalance` dari `pay`, jadi tipe error-nya dibuat `Box<dyn std::error::Error>`, yang menampung error apa aja yang mengimplementasikan trait `Error`. Kalau `main` akhirnya mengembalikan `Err`, Rust mencetak `Error: ...` dalam format `Debug` ke stderr lalu keluar dengan kode 1.
+`main` may return a `Result` too. The one below can meet a `ParseIntError` from `parse` and an `InsufficientBalance` from `pay`, so the error type is made `Box<dyn std::error::Error>`, which holds any error that implements the `Error` trait. If `main` ends up returning an `Err`, Rust prints `Error: ...` in `Debug` format to stderr, then exits with code 1.
 
 ```rust
 use std::error::Error;
@@ -220,15 +220,15 @@ fn main() -> Result<(), Box<dyn Error>> {
 Remaining balance: 15000
 Second transaction failed: insufficient balance 5000
 ```
-Kalau transaksi kedua memakai `?` alih-alih `if let`, `main` bakal berhenti dengan `Error: InsufficientBalance { short: 5000 }`.
+If the second transaction used `?` instead of `if let`, `main` would stop with `Error: InsufficientBalance { short: 5000 }`.
 
 <Aside type="caution">
-`unwrap()` memang praktis waktu belajar atau di test, tapi di kode beneran ia menyembunyikan jalur gagal. Untuk operasi yang kamu yakin nggak bakal gagal, pakai `expect` dengan pesan yang jelas, dan sisanya serahkan ke `?` atau `match`. Satu lagi: compiler menolak `?` di dalam `fn main()` yang nggak mengembalikan `Result`.
+`unwrap()` is handy while learning or in tests, but in real code it hides the failing path. For an operation you are sure won't fail, use `expect` with a clear message, and leave the rest to `?` or `match`. One more thing: the compiler refuses `?` inside a `fn main()` that doesn't return a `Result`.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `panic!` menghentikan program untuk kondisi yang nggak bisa dipulihkan.
-- `unwrap` dan `expect` mengambil isi `Result`/`Option` atau panic, dan `unwrap_or` memberi nilai cadangan.
-- Kegagalan yang wajar dikembalikan sebagai `Result<T, E>`, lalu ditangani dengan `match` atau diteruskan ke pemanggil lewat `?`.
-- Error domain sendiri cukup berupa `enum` plus `impl Display` dan `impl std::error::Error`, dan `Box<dyn Error>` di `main` menampung berbagai jenis error sekaligus.
+- `panic!` stops the program for a condition that can't be recovered from.
+- `unwrap` and `expect` take the contents of a `Result`/`Option` or panic, and `unwrap_or` gives a fallback value.
+- A failure that is normal is returned as a `Result<T, E>`, then handled with `match` or passed to the caller through `?`.
+- A domain error of your own can just be an `enum` plus `impl Display` and `impl std::error::Error`, and `Box<dyn Error>` in `main` holds many kinds of error at once.

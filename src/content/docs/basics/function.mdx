@@ -1,17 +1,17 @@
 ---
-title: Function
-description: Membuat function dengan parameter, nilai balik, return lebih awal, dan tuple sebagai hasil.
+title: "Functions"
+description: "Create functions with parameters, return values, early returns, and tuples as results."
 sidebar:
   order: 7
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Menyapa pelanggan kafe satu per satu dengan kalimat yang sama bakal bikin `println!` yang mirip ditulis berkali-kali. Lebih rapi kalau langkahnya dibungkus di bawah satu nama, lalu dipanggil dengan nama pelanggan yang berbeda. Bungkusan itu namanya function, dan kamu sebenarnya udah pakai satu dari awal: `main`, titik masuk tiap program Rust.
+Greeting cafe customers one by one with the same sentence would mean writing a similar `println!` over and over. It is tidier to wrap the steps under one name, then call it with different customer names. That wrapper is called a function, and you have actually used one from the start: `main`, the entry point of every Rust program.
 
-## Mendefinisikan dan memanggil
+## Defining and calling
 
-Function dibikin pakai `fn`, dan namanya ditulis dalam `snake_case`. Setiap parameter wajib diberi tipe, seperti `name: &str` dan `table: u8` di bawah. `greet_customer` ditulis di bawah `main` dan tetap bisa dipanggil, karena urutan definisi function di Rust bebas.
+A function is made with `fn`, and its name is written in `snake_case`. Every parameter must be given a type, like `name: &str` and `table: u8` below. `greet_customer` is written below `main` and can still be called, because the order of function definitions in Rust is free.
 
 ```rust
 fn main() {
@@ -28,11 +28,11 @@ fn greet_customer(name: &str, table: u8) {
 Hello Rina, please sit at table 2.
 Hello Dodi, please sit at table 1.
 ```
-Kalau kamu datang dari Python atau C++, mungkin kamu bakal mencari parameter default atau overloading (dua function dengan nama sama). Rust nggak punya keduanya. Kalau butuh variasi, bikin aja function dengan nama lain.
+If you come from Python or C++, you may go looking for default parameters or overloading (two functions with the same name). Rust has neither. If you need variations, just make a function with another name.
 
-## Nilai balik
+## Return values
 
-`area_room` dan `price_after_discount` sama-sama menghitung sesuatu lalu menyerahkan hasilnya ke pemanggil. Tipe hasilnya ditulis sesudah `->`. Di akhir badannya nggak ada `return`, karena badan function juga block expression: expression terakhir yang nggak diberi titik koma otomatis jadi nilai yang dikembalikan.
+`area_room` and `price_after_discount` both work something out and hand the result to the caller. The type of the result is written after `->`. At the end of the body there is no `return`, because a function body is also a block expression: the last expression, with no semicolon, automatically becomes the value that is returned.
 
 ```rust
 fn area_room(length: f64, width: f64) -> f64 {
@@ -54,11 +54,11 @@ fn main() {
 Room area: 14 m2
 Jacket price: 200000
 ```
-Luasnya tercetak `14`, bukan `14.0`, karena `{}` menampilkan `f64` yang bulat tanpa angka di belakang koma. Function tanpa `->`, seperti `greet_customer` tadi, sebenarnya tetap mengembalikan `()`.
+The area is printed as `14`, not `14.0`, because `{}` shows a whole `f64` with no digits after the decimal point. A function with no `->`, like `greet_customer` above, actually still returns `()`.
 
-### Jebakan titik koma
+### The semicolon trap
 
-Aturan titik koma dari bab if/else berlaku juga di sini. `x * x;` di baris terakhir berubah jadi statement, jadi `square` menghasilkan `()` padahal tipe baliknya `i32`.
+The semicolon rule from the if/else chapter applies here too. `x * x;` on the last line becomes a statement, so `square` produces `()` even though its return type is `i32`.
 
 ```rust title="error"
 fn square(x: i32) -> i32 {
@@ -74,11 +74,11 @@ fn main() {
 error[E0308]: mismatched types
 ```
 
-Untungnya pesan lengkapnya cukup jelas. Compiler menyebut function ini "implicitly returns `()`" dan menyarankan titik komanya dihapus.
+Luckily, the full message is clear enough. The compiler says this function "implicitly returns `()`" and suggests removing the semicolon.
 
-## return lebih awal
+## Returning early
 
-Nilai di atas 100 jelas salah input, dan lebih enak disingkirkan sebelum logika utamanya jalan. Keyword `return` menghentikan function saat itu juga, jadi cocok buat menangani kasus khusus di awal. Pola ini sering disebut guard. Jalur normalnya tetap ditulis sebagai expression di akhir.
+A value above 100 is clearly a wrong input, and it is nicer to get rid of it before the main logic runs. The keyword `return` stops the function right there, so it suits handling special cases at the start. This pattern is often called a guard. The normal path is still written as an expression at the end.
 
 ```rust
 fn letter_grade(score: u32) -> char {
@@ -110,11 +110,11 @@ fn main() {
 150 -> ?
 ```
 
-Angka 150 tertangkap guard dan langsung keluar sebagai `'?'` tanpa sempat masuk ke rantai `if` di bawahnya.
+The number 150 is caught by the guard and leaves straight away as `'?'` without ever reaching the `if` chain below it.
 
-## Mengembalikan beberapa nilai
+## Returning several values
 
-Dari satu daftar nilai kelas, kamu mungkin butuh tiga angka sekaligus: terendah, tertinggi, dan rata-rata. Function cuma punya satu nilai balik, tapi nilai itu boleh berupa tuple, dan pemanggil tinggal membongkarnya lewat destructuring. Parameternya bertipe `&[i32]`, yaitu slice, jadi `stats` bisa menerima array ukuran berapa pun.
+From a list of class scores, you may need three numbers at once: the lowest, the highest, and the average. A function has only one return value, but that value may be a tuple, and the caller just takes it apart with destructuring. The parameter has the type `&[i32]`, a slice, so `stats` can accept an array of any size.
 
 ```rust
 fn stats(score: &[i32]) -> (i32, i32, f64) {
@@ -143,15 +143,15 @@ fn main() {
 ```text
 Lowest 60, highest 95, average 79.2
 ```
-Di dalam perulangannya, `for &n in score` langsung mengambil angka dari tiap elemen slice, jadi `n` bertipe `i32` biasa. Rata-rata 79.2 muncul karena `total` diubah ke `f64` dulu sebelum dibagi, lalu `{average:.1}` menampilkannya dengan satu angka desimal.
+Inside the loop, `for &n in score` takes the number straight from each slice element, so `n` is a plain `i32`. The average 79.2 appears because `total` is turned into `f64` before dividing, then `{average:.1}` shows it with one decimal digit.
 
 <Aside type="caution">
-`stats` punya satu titik lemah: `score[0]` bakal panic kalau slice-nya kosong. Di kode sungguhan, cek dulu pakai `score.is_empty()`, atau kembalikan `Option`, yang nanti punya bab sendiri.
+`stats` has one weak point: `score[0]` will panic if the slice is empty. In real code, check first with `score.is_empty()`, or return an `Option`, which will get its own chapter later.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Function ditulis `fn name(param: Tipe) -> TipeBalik { ... }`, dan setiap parameter wajib bertipe. Parameter default dan overloading nggak ada.
-- Nilai balik diambil dari expression terakhir tanpa `;`. Function tanpa `->` mengembalikan `()`.
-- `return` biasanya dipakai sebagai guard untuk keluar lebih awal.
-- Beberapa nilai bisa dikembalikan sekaligus lewat tuple, dan parameter slice `&[T]` menerima array ukuran apa pun.
+- A function is written `fn name(param: Type) -> ReturnType { ... }`, and every parameter must have a type. There are no default parameters or overloading.
+- The return value comes from the last expression with no `;`. A function with no `->` returns `()`.
+- `return` is mostly used as a guard to leave early.
+- Several values can be returned at once through a tuple, and a slice parameter `&[T]` accepts an array of any size.

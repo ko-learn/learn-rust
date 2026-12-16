@@ -1,17 +1,17 @@
 ---
-title: Tanggal & Waktu
-description: Mengukur durasi pakai std::time, lalu mengolah tanggal dan jam kalender pakai crate chrono.
+title: "Dates and Time"
+description: "Measure durations with std::time, then work with dates and calendar time using the chrono crate."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Menghitung tenggat pengembalian buku atau menjumlahkan durasi latihan lari kelihatannya sepele, sampai kamu harus memikirkan pergantian bulan. Standard library Rust cuma menyediakan alat dasarnya, yaitu mengukur durasi dan membaca jam sistem. Untuk urusan kalender kayak format tanggal, parsing, atau menambah hari, hampir semua proyek memakai crate `chrono`.
+Working out the return deadline for a book or adding up the length of running workouts looks trivial, until you have to think about the change of month. Rust's standard library only gives the basic tools: measuring durations and reading the system clock. For calendar work like formatting dates, parsing, or adding days, almost every project uses the `chrono` crate.
 
-## `Duration`: panjang waktu
+## `Duration`: a length of time
 
-Durasi latihan di bawah disimpan sebagai `std::time::Duration`, yang mencatat panjang rentang waktu, misalnya "5 menit", tanpa tahu kapan rentang itu dimulai. Nilainya bisa dibuat dari detik, milidetik, dan satuan lain, lalu dijumlahkan atau dikalikan kayak angka biasa.
+The workout durations below are kept as `std::time::Duration`, which records the length of a span of time, for example "5 minutes", without knowing when that span began. Its value can be made from seconds, milliseconds, and other units, then added or multiplied like an ordinary number.
 
 ```rust
 use std::time::Duration;
@@ -32,11 +32,11 @@ Total: 3901s
 In seconds: 3901
 In minutes: 65.02
 ```
-Pemanasan 300 detik ditambah dua kali lari 1800,5 detik menghasilkan 3901 detik, dan format `{:?}` menampilkannya lengkap dengan satuan `s`.
+A 300 second warm-up plus two runs of 1800.5 seconds gives 3901 seconds, and the format `{:?}` shows it with the unit `s`.
 
-## `Instant`: stopwatch
+## `Instant`: a stopwatch
 
-Untuk mengukur berapa lama sebuah proses berjalan, kamu butuh stopwatch. `Instant::now()` mencatat titik waktu dari jam monotonic, alias jam yang nggak pernah mundur walaupun jam sistem diubah, lalu `elapsed()` menghitung waktu yang udah lewat sejak titik itu.
+To measure how long a process takes, you need a stopwatch. `Instant::now()` records a point in time from a monotonic clock, a clock that never goes backward even if the system time is changed, then `elapsed()` works out the time that has passed since that point.
 
 ```rust title="main.rs"
 use std::time::Instant;
@@ -60,11 +60,11 @@ Count 14999995, finished in 31.2521ms
 Or 31 milliseconds
 ```
 
-Angka `31.2521ms` tergantung kecepatan komputer, jadi hasil di komputermu bakal beda.
+The number `31.2521ms` depends on the speed of the computer, so the result on your computer will differ.
 
-## `SystemTime`: jam dinding
+## `SystemTime`: the wall clock
 
-Kalau yang kamu perlukan Unix timestamp, alias jumlah detik sejak 1 Januari 1970 UTC, baca jam sistem lewat `SystemTime::now()`. `duration_since` mengembalikan `Result`, karena jam sistem bisa aja disetel mundur sampai sebelum `UNIX_EPOCH`.
+If what you need is a Unix timestamp, the number of seconds since 1 January 1970 UTC, read the system clock through `SystemTime::now()`. `duration_since` returns a `Result`, because the system clock may have been set back to before `UNIX_EPOCH`.
 
 ```rust title="main.rs"
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -82,26 +82,26 @@ fn main() {
 Unix timestamp: 1796942450
 ```
 
-Nilainya bertambah tiap detik. `SystemTime` nggak mengenal tanggal, bulan, atau zona waktu, jadi untuk urusan itu kamu perlu `chrono`.
+The value goes up every second. `SystemTime` knows nothing about dates, months, or time zones, so for those you need `chrono`.
 
-## Menambahkan `chrono`
+## Adding `chrono`
 
-Karena `chrono` bukan bagian dari standard library, tambahkan dulu lewat Cargo dari folder proyekmu:
+Because `chrono` isn't part of the standard library, add it first through Cargo from your project folder:
 
 ```bash
 cargo add chrono
 ```
 
-Setelah itu `Cargo.toml` punya satu baris baru. Cargo biasanya menulis nomor versi lengkap, kayak `0.4.46`, dan bentuk singkat di bawah juga sah:
+After that, `Cargo.toml` has one new line. Cargo usually writes the full version number, like `0.4.46`, and the short form below is valid too:
 
 ```toml
 [dependencies]
 chrono = "0.4"
 ```
 
-## Waktu sekarang dan format
+## The current time and formatting
 
-`Local::now()` memberi tanggal dan jam menurut zona waktu komputer, lengkap sampai pecahan detik dan offset-nya. Bentuk mentah kayak gitu jarang ditampilkan apa adanya. Biasanya kamu merapikannya dengan `format` dan pola kayak `%Y` untuk tahun, `%m` bulan, `%d` tanggal, `%H:%M:%S` jam, `%A` nama hari, dan `%B` nama bulan. Kalau yang kamu perlukan angkanya, trait `Datelike` dan `Timelike` menyediakan method kayak `year()` dan `hour()`.
+`Local::now()` gives the date and time in the computer's time zone, down to fractions of a second and the offset. A raw form like that is rarely shown as it is. Usually you tidy it with `format` and patterns like `%Y` for the year, `%m` for the month, `%d` for the day of the month, `%H:%M:%S` for the time, `%A` for the weekday name, and `%B` for the month name. If you need the numbers, the traits `Datelike` and `Timelike` give methods like `year()` and `hour()`.
 
 ```rust title="src/main.rs"
 use chrono::{Datelike, Local, Timelike};
@@ -125,11 +125,11 @@ Full      : Friday, 11 December 2026 05:40
 Year 2026 month 12 hour 5
 ```
 
-Output di atas cuma contoh, karena yang muncul di layarmu waktu saat program dijalankan. Perhatikan juga `hour()` yang menghasilkan 5 tanpa nol di depan, beda dengan `%H`. Secara default, nama hari dan bulan dari `chrono` dalam bahasa Inggris.
+The output above is only an example, because what shows on your screen is the time when the program runs. Notice also that `hour()` gives 5 with no leading zero, unlike `%H`. By default, the weekday and month names from `chrono` are in English.
 
-## Parsing teks jadi tanggal
+## Parsing text into a date
 
-Tanggal sering datang sebagai teks, misalnya "17-08-2005" dari formulir. `NaiveDate` (tanggal tanpa zona waktu) dan `NaiveDateTime` (tanggal plus jam) sama-sama punya `parse_from_str`, dengan pola yang sama seperti `format`. Hasilnya `Result`, karena teksnya bisa aja nggak valid.
+Dates often arrive as text, for example "17-08-2005" from a form. `NaiveDate` (a date with no time zone) and `NaiveDateTime` (a date plus a time) both have `parse_from_str`, with the same patterns as `format`. The result is a `Result`, because the text may not be valid.
 
 ```rust title="src/main.rs"
 use chrono::{Datelike, NaiveDate, NaiveDateTime};
@@ -156,11 +156,11 @@ Concert: 01 Mar 2025 at 19.30
 Failed to parse: input is out of range
 ```
 
-Teks "31-02-2025" cocok dengan polanya, tapi tetap ditolak karena 31 Februari memang nggak ada.
+The text "31-02-2025" fits the pattern, but is still rejected because 31 February doesn't exist.
 
-## Durasi dan menambah hari
+## Durations and adding days
 
-Kembali ke perpustakaan. Buku dipinjam 25 Januari dengan masa pinjam 14 hari. Menambahkan `Days::new(14)` ke tanggal itu menghasilkan 8 Februari, dan pergantian bulannya diurus `chrono`. Selisih dua tanggal dihitung pakai `signed_duration_since`, yang menghasilkan `TimeDelta`, lalu nilainya bisa dibaca lewat `num_days()`, `num_hours()`, dan sejenisnya.
+Back to the library. A book is borrowed on 25 January with a loan period of 14 days. Adding `Days::new(14)` to that date gives 8 February, and `chrono` takes care of the change of month. The difference between two dates is worked out with `signed_duration_since`, which gives a `TimeDelta`, and its value can then be read through `num_days()`, `num_hours()`, and similar methods.
 
 ```rust title="src/main.rs"
 use chrono::{Days, NaiveDate, TimeDelta};
@@ -189,15 +189,15 @@ Movie 2 hours 15 minutes
 30 days before the due date: 2025-01-09
 ```
 
-Buku baru kembali 12 Februari, empat hari lewat tenggat, jadi dendanya 4 kali Rp2.000.
+The book was returned on 12 February, four days past the deadline, so the fine is 4 times Rp2,000.
 
 <Aside type="caution">
-`from_ymd_opt` mengembalikan `Option` karena tanggal kayak 2025-02-30 nggak valid. Untuk data dari input pengguna, tangani `None` atau `Err` dengan benar, jangan langsung `unwrap()`. Satu hal lagi: lama proses sebaiknya diukur dengan `Instant`, karena jam sistem yang dibaca `SystemTime` bisa berubah akibat sinkronisasi NTP atau diubah manual.
+`from_ymd_opt` returns an `Option` because a date like 2025-02-30 is invalid. For data from user input, handle `None` or `Err` properly, and don't just `unwrap()`. One more thing: how long a process takes should be measured with `Instant`, because the system clock that `SystemTime` reads can change through NTP synchronization or be changed by hand.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Dari standard library, `Duration` menyimpan rentang waktu, `Instant` jadi stopwatch monotonic, dan `SystemTime` membaca jam sistem untuk timestamp.
-- Untuk urusan kalender, pasang `chrono` dengan `cargo add chrono`, lalu tampilkan `Local::now()` lewat pola kayak `format("%d/%m/%Y")`.
-- `NaiveDate::parse_from_str` mengubah teks jadi tanggal dan mengembalikan `Result`, jadi tanggal mustahil kayak 31 Februari ketahuan.
-- Tanggal bisa digeser dengan `+ Days::new(n)`, dan selisihnya dihitung pakai `signed_duration_since`.
+- From the standard library, `Duration` holds a span of time, `Instant` is a monotonic stopwatch, and `SystemTime` reads the system clock for timestamps.
+- For calendar work, add `chrono` with `cargo add chrono`, then show `Local::now()` through patterns like `format("%d/%m/%Y")`.
+- `NaiveDate::parse_from_str` turns text into a date and returns a `Result`, so an impossible date like 31 February is caught.
+- A date can be shifted with `+ Days::new(n)`, and the difference is worked out with `signed_duration_since`.

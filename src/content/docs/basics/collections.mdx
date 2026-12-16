@@ -1,17 +1,17 @@
 ---
-title: Array, Slice, Tuple & Vector
-description: Empat cara dasar mengelompokkan banyak nilai di Rust dan kapan memakai masing-masing.
+title: "Arrays, Slices, Tuples, and Vectors"
+description: "Four basic ways to group many values in Rust, and when to use each one."
 sidebar:
   order: 6
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Suhu tujuh hari atau isi keranjang belanja bakal repot kalau disimpan di variabel terpisah satu per satu. Untuk menampung banyak nilai sekaligus, Rust punya empat alat dasar: array, slice, tuple, dan vector. Kebutuhan tiap alat sedikit berbeda, dan tabel di akhir bab merangkum kapan memakai yang mana.
+Seven days of temperatures or the contents of a shopping cart would be a hassle to keep in separate variables one by one. To hold many values at once, Rust has four basic tools: arrays, slices, tuples, and vectors. Each tool serves a slightly different need, and the table at the end of the chapter sums up when to use which.
 
-## Array
+## Arrays
 
-Array cocok untuk data yang jumlahnya sudah pasti, seperti empat nilai ujian. Semua elemennya harus setipe dan jumlahnya nggak bisa berubah, makanya ukurannya ikut ditulis di tipe: `[T; N]`, misalnya `[i32; 4]`. Index dimulai dari 0, dan elemen cuma bisa diubah kalau variabelnya `mut`, seperti `seat_empty` di bawah.
+An array suits data whose count is already fixed, like four exam scores. All elements must be the same type and the count can't change, which is why the size is written into the type: `[T; N]`, for example `[i32; 4]`. Indexes start at 0, and an element can only be changed if the variable is `mut`, like `seat_empty` below.
 
 ```rust
 fn main() {
@@ -37,9 +37,9 @@ Number of scores: 4
 Seats: [true, true, false, true, true]
 Average: 83
 ```
-Baris `Kursi` dicetak pakai `{:?}`, format Debug yang praktis buat melihat isi koleksi. Rata-ratanya keluar 83, padahal hasil pastinya 83,75, karena pembagian antar `i32` membuang pecahan.
+The `Seats` line is printed with `{:?}`, the Debug format that is handy for looking inside a collection. The average comes out as 83, although the exact result is 83.75, because division between `i32` values drops the fraction.
 
-Di C, index yang kelewatan bisa diam-diam membaca memori di luar array. Rust nggak membiarkan hal itu. Kalau compiler sudah bisa melihat index-nya salah, seperti `podium[3]` pada array berisi tiga nama, programnya langsung ditolak.
+In C, an index that goes too far can quietly read memory outside the array. Rust doesn't allow that. If the compiler can already see the index is wrong, like `podium[3]` on an array holding three names, the program is rejected right away.
 
 ```rust title="error"
 fn main() {
@@ -52,11 +52,11 @@ fn main() {
 error: this operation will panic at runtime
 ```
 
-Kalau salahnya baru ketahuan waktu program berjalan, misalnya index-nya berasal dari input, program berhenti dengan panic `index out of bounds`.
+If the mistake is only discovered while the program runs, for example when the index comes from input, the program stops with a panic `index out of bounds`.
 
-## Slice
+## Slices
 
-Dari data suhu seminggu, kadang yang kamu butuhkan cuma lima hari kerja. Slice memberi semacam "jendela" ke elemen-elemen berurutan dari array (atau vector) tanpa menyalin datanya. Tipenya `&[T]`, dan cara bikinnya pakai range: `&data[awal..end]`. Batas awal atau akhirnya boleh dikosongkan, seperti `[5..]` dan `[..3]` di contoh ini.
+From a week of temperature data, sometimes all you need is the five working days. A slice gives you a kind of "window" onto consecutive elements of an array (or vector) without copying the data. Its type is `&[T]`, and you make one with a range: `&data[start..end]`. The start or end bound may be left empty, like `[5..]` and `[..3]` in this example.
 
 ```rust
 fn main() {
@@ -82,15 +82,15 @@ First three days: [27, 29, 31]
 Saturday: 26
 Abbreviation: Yogy
 ```
-Potongan `&city[0..4]` bekerja dengan cara yang sama, karena string literal `&str` sebenarnya juga slice, cuma isinya teks. Simbol `&` di depannya artinya "meminjam" data tanpa jadi pemiliknya. Detailnya dibahas di bagian ownership dan borrowing.
+The cut `&city[0..4]` works the same way, because a string literal `&str` is really a slice too, only one that holds text. The `&` in front means "borrow" the data without becoming its owner. The details are covered in the section on ownership and borrowing.
 
 <Aside type="caution">
-Range di `&str` dihitung per byte, dan satu huruf bisa butuh lebih dari satu byte. `Yogy` aman karena semua hurufnya ASCII. Kalau potongannya jatuh di tengah karakter multi-byte seperti `é` atau emoji, program bakal panic.
+A range on a `&str` is counted in bytes, and one letter can take more than one byte. `Yogy` is safe because all its letters are ASCII. If the cut lands in the middle of a multi-byte character like `é` or an emoji, the program will panic.
 </Aside>
 
-## Tuple
+## Tuples
 
-Data satu produk di kasir biasanya campuran: nama berupa teks, harga berupa angka, dan status stok berupa `bool`. Tuple bisa menampung semuanya dalam jumlah tetap walaupun tipenya beda-beda. Elemennya diakses pakai `.0`, `.1`, dan seterusnya, atau dibongkar sekaligus lewat destructuring.
+The data for one product at a cash register is usually mixed: a name as text, a price as a number, and the stock status as a `bool`. A tuple can hold all of it in a fixed count even though the types differ. Its elements are accessed with `.0`, `.1`, and so on, or taken apart in one go through destructuring.
 
 ```rust
 fn main() {
@@ -112,11 +112,11 @@ Milk Coffee costs 18000 (available: true)
 Milk Coffee -> 18000
 Player position: (3, -2)
 ```
-Di baris `let (name, price, _)`, tanda `_` membuat nilai ketiga diabaikan. Tuple kosong `()` juga udah pernah muncul di bab if/else sebagai tipe unit.
+In the line `let (name, price, _)`, the `_` makes the third value ignored. The empty tuple `()` also showed up in the if/else chapter as the unit type.
 
-## Vector
+## Vectors
 
-Jumlah barang di keranjang belanja nggak bisa ditebak dari awal. Untuk data kayak gini ada `Vec<T>`, yang mirip array tapi ukurannya bisa bertambah dan berkurang selama program berjalan. Vector dibuat pakai `Vec::new()` atau macro `vec![...]`, diisi lewat `push`, dan `pop` mengambil elemen terakhirnya.
+The number of items in a shopping cart can't be guessed in advance. For data like this there is `Vec<T>`, which is like an array but whose size can grow and shrink while the program runs. A vector is made with `Vec::new()` or the macro `vec![...]`, filled with `push`, and `pop` takes out its last element.
 
 ```rust
 fn main() {
@@ -146,22 +146,22 @@ Removed: Some("milk")
 - 21000
 Item 10: None
 ```
-Yang dikeluarkan `pop()` tercetak sebagai `Some("milk")`, dan `price.get(9)` menghasilkan `None` tanpa panic. Keduanya mengembalikan `Option`: `Some(score)` kalau ada, `None` kalau vector-nya kosong atau index-nya di luar batas. `Option` nanti punya bab sendiri.
+What `pop()` returns is printed as `Some("milk")`, and `price.get(9)` gives `None` with no panic. Both return an `Option`: `Some(score)` if there is a value, `None` if the vector is empty or the index is out of bounds. `Option` will get its own chapter later.
 
-Perulangannya ditulis `for h in &price`. Karena ada `&`, vector-nya cuma dipinjam, jadi `price` masih bisa dipakai lagi di baris `get` sesudahnya.
+The loop is written `for h in &price`. Because of the `&`, the vector is only borrowed, so `price` can still be used on the `get` line that follows.
 
-## Kapan pakai yang mana?
+## Which one to use?
 
-| Kebutuhan | Pilihan |
+| Need | Choice |
 | --- | --- |
-| Jumlah tetap, tipe sama | Array `[T; N]` |
-| Melihat sebagian data tanpa menyalin | Slice `&[T]` |
-| Beberapa nilai beda tipe yang terkait | Tuple `(A, B, C)` |
-| Jumlah berubah-ubah saat runtime | Vector `Vec<T>` |
+| Fixed count, same type | Array `[T; N]` |
+| Looking at part of the data without copying | Slice `&[T]` |
+| A few related values of different types | Tuple `(A, B, C)` |
+| A count that changes at runtime | Vector `Vec<T>` |
 
-## Ringkasan
+## Summary
 
-- Array `[T; N]` menyimpan data setipe yang jumlahnya tetap, dan index yang kelewatan berakhir di error compile atau panic.
-- Slice `&data[a..b]` melihat sebagian array, vector, atau teks tanpa menyalin. `&str` juga termasuk slice.
-- Tuple mengikat beberapa nilai beda tipe, yang bisa diambil lewat `.0`, `.1`, atau destructuring.
-- `Vec<T>` tumbuh lewat `push` dan menyusut lewat `pop`. Untuk index yang belum tentu valid, `get` lebih aman daripada `[i]`.
+- An array `[T; N]` holds data of one type in a fixed count, and an index that goes too far ends in a compile error or a panic.
+- A slice `&data[a..b]` looks at part of an array, vector, or text without copying. `&str` is a slice too.
+- A tuple binds a few values of different types, which can be taken out with `.0`, `.1`, or destructuring.
+- `Vec<T>` grows with `push` and shrinks with `pop`. For an index that may not be valid, `get` is safer than `[i]`.

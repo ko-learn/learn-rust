@@ -20,13 +20,13 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `getting-started/` | Introduction, installation, Hello World |
-| `basics/` | Variables, data types, operators, conditionals, loops, collections, functions |
-| `data-structures/` | Structs, enums, pattern matching, Option and Result |
-| `memory/` | Stack and heap, ownership, borrowing, lifetimes, String vs &str |
-| `abstractions/` | Traits, generics, closures, iterators |
-| `code-organization/` | Module system, attributes |
-| `practical/` | Error handling, date and time, files and directories |
+| `getting-started/` | Introduction to Rust, Installation and Editor, Hello World, Cargo, and Comments |
+| `basics/` | Variables, Constants, and Shadowing, Basic Data Types, Operators, if, else, and Block Expressions, Loops, Arrays, Slices, Tuples, and Vectors, Functions, Slices |
+| `data-structures/` | Structs, Associated Functions, and Methods, Enums and Pattern Matching, Option, Result, and the ? Operator |
+| `memory/` | Stack, Heap, Pointers, and References, Ownership and Borrowing, Lifetimes, String vs &str |
+| `abstractions/` | Traits, Generics, Closures and the Fn, FnMut, FnOnce Traits, Iterators, Box and Rc |
+| `code-organization/` | The Module System, Attributes |
+| `practical/` | Error Handling, Dates and Time, Files, Paths, and Directories |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

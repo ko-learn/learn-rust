@@ -1,17 +1,17 @@
 ---
-title: Variabel, Konstanta & Shadowing
-description: Menyimpan nilai pakai let dan mut, nilai tetap pakai const dan static, dan memakai ulang nama variabel lewat shadowing.
+title: "Variables, Constants, and Shadowing"
+description: "Store values with let and mut, fixed values with const and static, and reuse a variable name through shadowing."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Program kasir perlu menyimpan banyak hal: nama toko, stok yang terus berkurang, sampai tarif pajak yang nggak pernah berubah. Rust menyediakan `let` buat variabel, `const` buat konstanta, dan `static` buat nilai global.
+A cash register program needs to store many things: the shop name, stock that keeps going down, and a tax rate that never changes. Rust gives you `let` for variables, `const` for constants, and `static` for global values.
 
-## Deklarasi dengan `let`
+## Declaring with `let`
 
-Di contoh berikut, `name_shop` nggak diberi tipe, dan compiler menebaknya sendiri dari nilainya (*type inference*). Tipe `count_cashier` justru ditulis sendiri setelah tanda `:`, yaitu `u8`. Nama variabel ditulis dengan gaya `snake_case`.
+In the example below, `name_shop` is given no type, and the compiler guesses it from the value (*type inference*). The type of `count_cashier`, on the other hand, is written out after the `:`, which is `u8`. Variable names are written in `snake_case`.
 
 ```rust
 fn main() {
@@ -24,9 +24,9 @@ fn main() {
 ```text
 Prosperity Stall has 3 cashiers
 ```
-## Immutable secara default
+## Immutable by default
 
-Variabel yang dibuat dengan `let` nggak bisa diubah setelah diberi nilai. Mengganti `stock` dari 10 jadi 8 kayak di bawah langsung ditolak compiler:
+A variable made with `let` can't be changed once it has a value. Changing `stock` from 10 to 8 as below is rejected by the compiler right away:
 
 ```rust title="error"
 fn main() {
@@ -40,7 +40,7 @@ fn main() {
 error[E0384]: cannot assign twice to immutable variable `stock`
 ```
 
-Supaya boleh berubah, variabelnya harus ditandai `mut` sejak dideklarasikan:
+To allow it to change, the variable has to be marked `mut` when it is declared:
 
 ```rust
 fn main() {
@@ -55,11 +55,11 @@ fn main() {
 Initial stock: 10
 After selling 3: 7
 ```
-Aturan ini mungkin merepotkan, tapi membantu saat membaca kode panjang: variabel tanpa `mut` dijamin nggak berubah diam-diam di tengah program, dan variabel yang memang berubah langsung kelihatan dari tandanya.
+This rule may be a nuisance, but it helps when reading long code: a variable without `mut` is guaranteed not to change quietly in the middle of the program, and a variable that does change is obvious from its mark.
 
-### Deklarasi dulu, isi belakangan
+### Declare first, fill in later
 
-Kadang nilai variabel baru bisa ditentukan belakangan, misalnya diskon yang bergantung pada status member. Variabel kayak gini boleh dideklarasikan tanpa nilai awal, asal pasti diisi sebelum dipakai. Compiler mengecek tiap cabangnya, jadi kalau bagian `else` di bawah dihapus, `discount` dianggap mungkin belum terisi dan programnya ditolak.
+Sometimes a variable's value can only be decided later, for example a discount that depends on membership status. A variable like this may be declared with no starting value, as long as it is certainly filled before it is used. The compiler checks each branch, so if the `else` part below is deleted, `discount` is considered possibly unfilled and the program is rejected.
 
 ```rust
 fn main() {
@@ -77,11 +77,11 @@ fn main() {
 ```text
 Discount: 15%
 ```
-Compiler juga memberi warning buat variabel yang dibuat tapi nggak pernah dipakai. Kalau memang disengaja, awali namanya dengan underscore, misalnya `_backup`.
+The compiler also gives a warning for a variable that is made but never used. If it is on purpose, start its name with an underscore, for example `_backup`.
 
-## Konstanta dengan `const`
+## Constants with `const`
 
-Tarif pajak 11% dipakai di banyak tempat dan nggak pernah berubah selama program jalan, jadi cocok dijadikan `const`. Dibanding `let`, aturannya lebih ketat: tipenya wajib ditulis, namanya pakai `UPPER_SNAKE_CASE`, dan nilainya harus udah bisa dihitung saat compile. Konstanta juga boleh dideklarasikan di luar fungsi, kayak `TAX_PERCENT` di bawah, jadi bisa dipakai di mana aja.
+A tax rate of 11% is used in many places and never changes while the program runs, so it is a good fit for `const`. Compared with `let`, the rules are stricter: the type must be written, the name uses `UPPER_SNAKE_CASE`, and the value must already be computable at compile time. A constant may also be declared outside a function, like `TAX_PERCENT` below, so it can be used anywhere.
 
 ```rust
 const TAX_PERCENT: u32 = 11;
@@ -99,9 +99,9 @@ fn main() {
 Tax for 20000: 2200
 At most 50 items per transaction
 ```
-## Variabel global dengan `static`
+## Global variables with `static`
 
-Contoh di bawah bakal jalan persis sama kalau `static` diganti `const`. Bedanya ada di memori. Nilai `const` disalin ke tiap tempat yang memakainya, sementara `static` menempati satu lokasi tetap selama program berjalan. Di hampir semua kasus `const` udah cukup, dan `static` baru dibutuhkan kalau kamu perlu satu alamat memori yang sama.
+The example below would run exactly the same if `static` were changed to `const`. The difference is in memory. A `const` value is copied to every place that uses it, while a `static` takes one fixed location for as long as the program runs. In almost every case `const` is enough, and `static` is only needed when you require one and the same memory address.
 
 ```rust
 static APP_NAME: &str = "MyCashier";
@@ -116,12 +116,12 @@ fn main() {
 MyCashier version 1.4.0
 ```
 <Aside type="caution">
-Kamu mungkin bakal ketemu `static mut` di kode orang lain. Tiap akses ke variabel kayak gitu wajib dibungkus `unsafe`, karena dua thread bisa mengubahnya bersamaan dan memicu data race. Selama masih belajar dasar, anggap aja fitur ini nggak ada. Rust punya cara yang lebih aman buat berbagi data yang bisa berubah.
+You may meet `static mut` in other people's code. Every access to a variable like that has to be wrapped in `unsafe`, because two threads could change it at the same time and cause a data race. While you are still learning the basics, just act as if this feature doesn't exist. Rust has safer ways to share data that can change.
 </Aside>
 
 ## Shadowing
 
-Input dari pengguna sering datang sebagai teks, misalnya `"42"`, padahal yang kamu butuhkan angka. Daripada bikin nama baru kayak `input_text` dan `input_angka`, kamu boleh memakai `let` lagi dengan nama yang sama. Variabel baru itu "menutupi" (shadow) yang lama, dan tipenya boleh beda.
+Input from a user often arrives as text, for example `"42"`, when what you need is a number. Instead of making new names like `input_text` and `input_number`, you may use `let` again with the same name. The new variable "covers" (shadows) the old one, and its type may be different.
 
 ```rust
 fn main() {
@@ -144,11 +144,11 @@ Result: 84
 Inside block: 35
 Outside block: 30
 ```
-`input` punya tiga wujud: teks `"42"`, angka 42 hasil `parse()`, lalu 84. `unwrap()` mengambil hasil `parse()`, dan keduanya dibahas di bab error handling. Bagian `temperature` menunjukkan batasnya. Shadowing di dalam blok `{}` cuma berlaku sampai blok itu selesai, jadi di luar blok `temperature` tetap 30.
+`input` takes three forms: the text `"42"`, the number 42 from `parse()`, then 84. `unwrap()` takes the result of `parse()`, and both are covered in the error handling chapter. The `temperature` part shows the limit. Shadowing inside a `{}` block only lasts until that block ends, so outside the block `temperature` is still 30.
 
 ### Shadowing vs `mut`
 
-Dua-duanya bikin nilai kelihatan berubah, tapi caranya beda. `mut` mengganti isi variabel yang sama, jadi tipenya harus tetap. Contoh di bawah mencoba memasukkan panjang teks (`usize`) ke `code` yang bertipe `&str`:
+Both make a value look like it changes, but in different ways. `mut` replaces the contents of the same variable, so the type has to stay the same. The example below tries to put the length of a text (`usize`) into `code`, which has the type `&str`:
 
 ```rust title="error"
 fn main() {
@@ -162,11 +162,11 @@ fn main() {
 error[E0308]: mismatched types
 ```
 
-Coba ganti `code = code.len();` jadi `let code = code.len();`. Baris itu sekarang jadi shadowing yang bikin variabel baru bertipe `usize`, dan programnya mencetak 4.
+Try changing `code = code.len();` to `let code = code.len();`. That line is now shadowing, which makes a new variable of type `usize`, and the program prints 4.
 
-## Ringkasan
+## Summary
 
-- Variabel dari `let` nggak bisa diubah, kecuali dibuat pakai `let mut`, dan boleh diisi belakangan asal pasti terisi sebelum dipakai.
-- `const` cocok buat nilai tetap kayak tarif pajak. Tipenya wajib ditulis, namanya `UPPER_SNAKE_CASE`, dan nilainya dihitung saat compile.
-- `static` menempati satu lokasi memori selama program jalan. Versi `static mut` butuh `unsafe`, jadi hindari dulu.
-- Shadowing bikin variabel baru dengan nama yang sama, jadi tipenya boleh ganti, sementara `mut` cuma mengganti nilainya.
+- A variable from `let` can't be changed unless it is made with `let mut`, and it may be filled later as long as it is certainly filled before use.
+- `const` suits fixed values like a tax rate. Its type must be written, its name is `UPPER_SNAKE_CASE`, and its value is computed at compile time.
+- `static` takes one memory location while the program runs. The `static mut` version needs `unsafe`, so avoid it for now.
+- Shadowing makes a new variable with the same name, so the type may change, while `mut` only replaces the value.

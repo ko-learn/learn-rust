@@ -1,17 +1,17 @@
 ---
-title: Generics
-description: Menulis fungsi, struct, dan enum yang jalan buat banyak tipe tanpa duplikasi kode.
+title: "Generics"
+description: "Write functions, structs, and enums that work for many types without duplicating code."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Misalkan kamu butuh fungsi yang mencari nilai terbesar dari daftar nilai siswa, lalu dari daftar suhu, lalu dari sekumpulan huruf. Tanpa generics, fungsi yang isinya sama persis harus ditulis tiga kali, buat `i32`, `f64`, dan `char`. Generics membiarkan kamu menulis satu fungsi atau struct buat banyak tipe sekaligus. Sebenarnya kamu udah sering memakainya, karena `Vec<T>`, `Option<T>`, dan `Result<T, E>` semuanya generic.
+Say you need a function that finds the largest value in a list of student scores, then in a list of temperatures, then in a set of letters. Without generics, a function with exactly the same body has to be written three times, for `i32`, `f64`, and `char`. Generics let you write one function or struct for many types at once. You have actually been using them already, because `Vec<T>`, `Option<T>`, and `Result<T, E>` are all generic.
 
-## Fungsi generic
+## Generic functions
 
-Parameter tipe ditulis di dalam `<...>` setelah nama fungsi. `largest` di bawah juga memasang trait bound, karena tanpa bound, compiler nggak tahu operasi apa aja yang boleh dijalankan pada `T`.
+A type parameter is written inside `<...>` after the function name. `largest` below also adds a trait bound, because without a bound, the compiler doesn't know which operations are allowed on `T`.
 
 ```rust
 fn largest<T: PartialOrd + Copy>(data: &[T]) -> T {
@@ -40,7 +40,7 @@ Highest temperature: 31.2
 Highest score: 92
 Largest letter: x
 ```
-Bound `PartialOrd` dibutuhkan buat `>`, dan `Copy` dibutuhkan karena `data[0]` dan `&x` menyalin nilai keluar dari slice. Versi di bawah ditulis tanpa bound sama sekali. Kebutuhan `Copy` udah dihindari dengan mengembalikan `&T`, tapi kodenya tetap ditolak gara-gara `>`:
+The `PartialOrd` bound is needed for `>`, and `Copy` is needed because `data[0]` and `&x` copy a value out of the slice. The version below is written with no bounds at all. The need for `Copy` is avoided by returning `&T`, but the code is still rejected because of `>`:
 
 ```rust title="error"
 fn largest<T>(data: &[T]) -> &T {
@@ -62,9 +62,9 @@ fn main() {
 error[E0369]: binary operation `>` cannot be applied to type `&T`
 ```
 
-## Struct generic
+## Generic structs
 
-Catatan cuaca kadang berisi suhu, kadang cuma keterangan hujan atau nggak. `Record<T>` menampung dua-duanya dengan satu definisi. `Pair<K, V>` menunjukkan bahwa struct juga boleh punya lebih dari satu parameter tipe, dan tiap parameter boleh diisi tipe yang beda.
+A weather record sometimes holds a temperature, and sometimes only whether it rained. `Record<T>` holds both with one definition. `Pair<K, V>` shows that a struct may have more than one type parameter, and each parameter may be filled with a different type.
 
 ```rust
 struct Record<T> {
@@ -94,11 +94,11 @@ Bogor: true
 humidity = 80
 ```
 
-Walaupun struct-nya ditulis sekali, `temperature` bertipe `Record<f64>` dan `rain` bertipe `Record<bool>`.
+Even though the struct is written once, `temperature` has the type `Record<f64>` and `rain` has the type `Record<bool>`.
 
-## Method pada tipe generic
+## Methods on generic types
 
-Nggak semua method masuk akal buat semua tipe. Membulatkan bacaan sensor cuma berguna kalau bacaannya angka desimal. Karena itu Rust membiarkan kamu memilih: `impl<T>` buat method yang berlaku bagi semua `T`, `impl<T: Trait>` buat tipe yang memenuhi bound tertentu aja, atau `impl` khusus buat satu tipe konkret.
+Not every method makes sense for every type. Rounding a sensor reading is only useful if the reading is a decimal number. So Rust lets you choose: `impl<T>` for methods that apply to every `T`, `impl<T: Trait>` for types that meet a certain bound only, or an `impl` made for one concrete type.
 
 ```rust
 use std::fmt::Display;
@@ -140,11 +140,11 @@ Sensor reading: 12.7
 Rounded: 13
 Sensor reading: normal
 ```
-`wind` bertipe `Sensor<f64>`, jadi ketiga blok `impl` berlaku buatnya. `status` cuma dapat `new` dan `report`, dan `status.rounded()` nggak bakal compile karena method itu cuma ada buat `Sensor<f64>`.
+`wind` has the type `Sensor<f64>`, so all three `impl` blocks apply to it. `status` only gets `new` and `report`, and `status.rounded()` won't compile because that method exists only for `Sensor<f64>`.
 
-## Enum generic
+## Generic enums
 
-`Option<T>` dan `Result<T, E>` yang disebut di awal bab ternyata cuma enum generic biasa. `Forecast<T>` di bawah dibikin dengan cara yang sama, dengan varian yang membawa satu nilai, dua nilai, atau nggak membawa apa-apa.
+`Option<T>` and `Result<T, E>`, mentioned at the start of the chapter, turn out to be ordinary generic enums. `Forecast<T>` below is built the same way, with variants that carry one value, two values, or nothing.
 
 ```rust
 enum Forecast<T> {
@@ -173,9 +173,9 @@ Temperature tomorrow 30°C
 Temperature tomorrow 24-29°C
 Data not available yet
 ```
-## Menyebut tipe secara eksplisit (turbofish)
+## Naming a type explicitly (turbofish)
 
-Biasanya compiler bisa menebak `T` dari argumen. Method `parse` beda cerita, karena dari teks "42" aja compiler nggak bisa tahu kamu mau angka jenis apa. Di situasi kayak gini, sebutkan tipenya lewat anotasi variabel kayak di `a`, atau lewat sintaks turbofish `::<>` kayak di `b` dan `list`.
+Usually the compiler can guess `T` from the arguments. The method `parse` is a different story, because from the text "42" alone the compiler can't tell which kind of number you want. In a situation like this, name the type through a variable annotation as in `a`, or through the turbofish syntax `::<>` as in `b` and `list`.
 
 ```rust
 fn main() {
@@ -193,12 +193,12 @@ fn main() {
 ```
 
 <Aside>
-Saat compile, Rust bikin salinan kode buat tiap tipe yang benar-benar dipakai. Proses ini disebut monomorphization, dan hasilnya `largest::<i32>`, `largest::<f64>`, dan `largest::<char>` jadi tiga fungsi terpisah. Makanya generics nggak bikin program lebih lambat dibanding menulis ketiga fungsi itu sendiri.
+At compile time, Rust makes a copy of the code for each type that is actually used. This process is called monomorphization, and as a result `largest::<i32>`, `largest::<f64>`, and `largest::<char>` become three separate functions. That is why generics don't make a program slower than writing those three functions yourself.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Parameter tipe `<T>` bisa dipakai di fungsi, struct, enum, dan `impl`. Trait bound kayak `T: PartialOrd + Copy` menentukan operasi apa aja yang boleh dijalankan pada `T`.
-- `impl<T>` berlaku buat semua tipe, `impl Tipe<f64>` cuma buat satu tipe tertentu.
-- Kalau compiler nggak bisa menebak tipenya, pakai anotasi atau turbofish `::<T>`.
-- Generics diselesaikan saat compile lewat monomorphization, jadi nggak ada biaya runtime.
+- A type parameter `<T>` can be used in functions, structs, enums, and `impl`. Trait bounds like `T: PartialOrd + Copy` decide which operations are allowed on `T`.
+- `impl<T>` applies to every type, while `impl Type<f64>` applies to one particular type only.
+- If the compiler can't guess the type, use an annotation or the turbofish `::<T>`.
+- Generics are settled at compile time through monomorphization, so there is no runtime cost.

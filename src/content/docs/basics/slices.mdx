@@ -1,17 +1,17 @@
 ---
-title: Slice
-description: Mengambil sebagian dari array atau string tanpa menyalin datanya, dengan tipe slice &[T] dan &str, serta aturan rentang yang aman dari buffer overflow.
+title: "Slices"
+description: "Take part of an array or string without copying the data, with the slice types &[T] and &str, and range rules that are safe from buffer overflow."
 sidebar:
   order: 8
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Dari daftar skor ujian satu kelas, kamu cuma butuh tiga skor pertama untuk dirata-ratakan. Menyalinnya ke array baru boros, padahal datanya sudah ada. Rust punya slice: pandangan ke sebagian data yang sudah ada, tanpa menyalin dan tanpa memiliki.
+From the exam scores of a class, you only need the first three to work out an average. Copying them into a new array is wasteful, since the data is already there. Rust has slices: a view of part of data that already exists, with no copying and no ownership.
 
-## Mengambil rentang
+## Taking a range
 
-Slice dibuat dengan `&data[awal..akhir]`. Batas awal ikut, batas akhir nggak. Bentuk `&data[..3]` berarti dari awal sampai sebelum indeks 3, dan `&data[2..]` berarti dari indeks 2 sampai akhir.
+A slice is made with `&data[start..end]`. The start bound is included, and the end bound isn't. The form `&data[..3]` means from the start up to before index 3, and `&data[2..]` means from index 2 to the end.
 
 ```rust
 fn main() {
@@ -28,11 +28,11 @@ fn main() {
 [100, 60]
 ```
 
-Tipe `first_three` ialah `&[i32]`, yaitu slice dari bilangan bulat. Ia hanya meminjam data dari `scores`, jadi `scores` tetap bisa dipakai.
+The type of `first_three` is `&[i32]`, a slice of whole numbers. It only borrows the data from `scores`, so `scores` can still be used.
 
-## Slice sebagai parameter
+## Slices as parameters
 
-Fungsi yang menerima `&[i32]` bisa dipanggil dengan array, vektor, maupun potongan keduanya. Itu membuat fungsi lebih fleksibel daripada yang menerima tipe tertentu saja.
+A function that takes `&[i32]` can be called with an array, a vector, or a piece of either. That makes it more flexible than a function that accepts one specific type.
 
 ```rust
 fn average(values: &[i32]) -> f64 {
@@ -42,21 +42,21 @@ fn average(values: &[i32]) -> f64 {
 
 fn main() {
     let scores = vec![80, 90, 70, 100, 60];
-    println!("semua: {}", average(&scores));
+    println!("all: {}", average(&scores));
     println!("tiga pertama: {}", average(&scores[..3]));
 }
 ```
 
 ```text
-semua: 80
+all: 80
 tiga pertama: 80
 ```
 
-Fungsi `average` nggak peduli data berasal dari mana. Ia cukup melihat deretan bilangan bulat.
+The function `average` doesn't care where the data comes from. It only needs to see a row of whole numbers.
 
-## String slice
+## String slices
 
-`&str` sebenarnya slice dari teks. Memotong string memakai byte, bukan karakter, jadi rentangnya harus jatuh di batas karakter yang valid.
+A `&str` is really a slice of text. Cutting a string uses bytes, not characters, so the range has to land on a valid character boundary.
 
 ```rust
 fn main() {
@@ -70,11 +70,11 @@ fn main() {
 selamat
 ```
 
-Untuk teks ASCII seperti ini, byte dan karakter sama. Pada karakter multibyte seperti huruf beraksara non-Latin atau emoji, rentang yang memotong di tengah karakter menyebabkan panic. Kalau kamu butuh memotong teks sembarang, pakai metode seperti `chars()` atau `split_whitespace()`.
+For ASCII text like this, bytes and characters are the same. With multi-byte characters such as letters in non-Latin scripts or emoji, a range that cuts in the middle of a character causes a panic. If you need to cut arbitrary text, use methods like `chars()` or `split_whitespace()`.
 
-## Rentang di luar batas
+## A range out of bounds
 
-Rust memeriksa batas saat program berjalan. Rentang yang melebihi panjang data menghentikan program dengan panic, bukan membaca memori sembarangan.
+Rust checks bounds while the program runs. A range that goes past the length of the data stops the program with a panic, instead of reading memory at random.
 
 ```rust title="panic"
 fn main() {
@@ -90,15 +90,15 @@ thread 'main' panicked at src/main.rs:4:24:
 range end index 5 out of range for slice of length 3
 ```
 
-Panic itu jauh lebih aman daripada perilaku bahasa lain yang membiarkan program membaca memori di luar array. Kalau panjangnya berasal dari input pengguna, gunakan `scores.get(..end)` yang mengembalikan `Option`.
+That panic is far safer than the behavior of other languages that let a program read memory outside an array. If the length comes from user input, use `scores.get(..end)`, which returns an `Option`.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Cari `&teks[a..b]` pada string yang bisa berisi karakter non-ASCII di kode buatan agent, dan indeks yang dihitung dari input pengguna. Minta ia memakai `get(a..b)` supaya kegagalan jadi `None`, bukan panic.
+<Aside type="tip" title="If an AI agent does the work">
+In code written by an agent, look for `&text[a..b]` on strings that may hold non-ASCII characters, and for indexes calculated from user input. Ask it to use `get(a..b)` so a failure becomes `None`, not a panic.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Slice `&[T]` dan `&str` ialah pandangan ke sebagian data tanpa menyalin.
-- Rentang `a..b` memasukkan `a` dan mengecualikan `b`.
-- Fungsi yang menerima slice bisa dipanggil dengan array, vektor, atau potongannya.
-- Rentang di luar batas menyebabkan panic, dan `get` mengembalikan `Option` sebagai gantinya.
+- Slices `&[T]` and `&str` are views of part of the data with no copying.
+- A range `a..b` includes `a` and leaves out `b`.
+- A function that takes a slice can be called with an array, a vector, or a piece of one.
+- A range out of bounds causes a panic, and `get` returns an `Option` instead.

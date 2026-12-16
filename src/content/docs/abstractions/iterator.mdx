@@ -1,17 +1,17 @@
 ---
-title: Iterator
-description: Memproses deretan data pakai iter, map, filter, collect, dan bikin iterator sendiri.
+title: "Iterators"
+description: "Process a sequence of data with iter, map, filter, collect, and build your own iterator."
 sidebar:
   order: 4
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Bayangkan kamu punya daftar nilai satu kelas, lalu perlu menyaring yang lulus, menambah bonus, dan menghitung rata-ratanya. Dengan loop biasa, tiap langkah butuh variabel sementara dan `push` sendiri. Di Rust, pekerjaan kayak gini biasanya ditulis sebagai rantai method di atas **iterator**, objek yang menyerahkan nilai satu per satu, dan hasilnya tetap secepat loop manual.
+Imagine you have a list of scores for a class, and you need to pick out the ones who passed, add a bonus, and work out the average. With an ordinary loop, every step needs a temporary variable and its own `push`. In Rust, this kind of work is usually written as a chain of methods on an **iterator**, an object that hands over values one at a time, and the result is still as fast as a hand-written loop.
 
-## Trait `Iterator` dan `next`
+## The `Iterator` trait and `next`
 
-Cara kerja iterator paling gampang dilihat dengan memanggil `next` sendiri. Method ini satu-satunya yang wajib ada di trait `Iterator`: tiap panggilan mengembalikan `Some` berisi nilai berikutnya, dan `None` begitu datanya habis.
+The easiest way to see how an iterator works is to call `next` yourself. This method is the only one the `Iterator` trait requires: each call returns `Some` holding the next value, and `None` once the data runs out.
 
 ```rust
 fn main() {
@@ -32,13 +32,13 @@ Some("Cici")
 None
 ```
 
-`queue` cuma berisi tiga nama, jadi panggilan keempat menghasilkan `None`. Loop `for` melakukan hal yang sama di balik layar, yaitu memanggil `next` terus sampai ketemu `None`.
+`queue` only holds three names, so the fourth call gives `None`. A `for` loop does the same thing behind the scenes: it keeps calling `next` until it meets `None`.
 
-## `iter`, `iter_mut`, dan `into_iter`
+## `iter`, `iter_mut`, and `into_iter`
 
-Ketiga method ini sama-sama membuat iterator dari koleksi, tapi isi yang kamu terima di tiap langkah berbeda.
+These three methods all make an iterator from a collection, but what you receive at each step is different.
 
-`iter()` memberi pinjaman `&T`, sehingga `score` di bawah masih utuh dan bisa dipakai lagi. Kalau elemennya mau diubah, pakai `iter_mut()` yang memberi `&mut T`. `into_iter()` mengambil ownership tiap elemen (`T`), jadi `name` nggak bisa dipakai lagi setelah loop-nya selesai. Kalau kamu lebih sering menulis `for`, ketiganya setara dengan `for x in &v`, `for x in &mut v`, dan `for x in v`.
+`iter()` hands out `&T` borrows, so `score` below is still whole and can be used again. If you want to change the elements, use `iter_mut()`, which gives `&mut T`. `into_iter()` takes ownership of each element (`T`), so `name` can't be used any more after the loop finishes. If you write `for` more often, the three are equal to `for x in &v`, `for x in &mut v`, and `for x in v`.
 
 ```rust
 fn main() {
@@ -68,11 +68,11 @@ RINA
 DODI
 ```
 
-Di loop kedua, `*n += 5` mengubah angka langsung di dalam vector, makanya `score` berubah jadi `[75, 90, 65]`.
+In the second loop, `*n += 5` changes the numbers right inside the vector, which is why `score` turns into `[75, 90, 65]`.
 
-## Adapter dan consumer
+## Adapters and consumers
 
-Method di iterator kira-kira terbagi dua kelompok. **Adapter** kayak `map`, `filter`, `enumerate`, `zip`, `take`, `skip`, dan `rev` mengubah satu iterator jadi iterator baru. **Consumer** kayak `collect`, `sum`, `count`, `max`, `any`, `find`, dan `fold` menarik nilai dari iterator untuk menghasilkan satu nilai akhir. `any` dan `find` langsung berhenti begitu ketemu yang dicari, sisanya jalan sampai habis. Contoh berikut memakai nilai enam siswa:
+The methods on an iterator roughly fall into two groups. **Adapters** like `map`, `filter`, `enumerate`, `zip`, `take`, `skip`, and `rev` turn one iterator into a new iterator. **Consumers** like `collect`, `sum`, `count`, `max`, `any`, `find`, and `fold` pull values from the iterator to produce one final value. `any` and `find` stop as soon as they find what they are looking for, and the rest run until the end. The example below uses the scores of six students:
 
 ```rust
 fn main() {
@@ -99,9 +99,9 @@ Total: 418, average: 69.7
 Any score of 100? false
 Highest: Some(92)
 ```
-Nilai 45 dan 55 tersaring, sisanya masuk ke `pass`. Di rantai itu, `.copied()` mengubah `&i32` jadi `i32` biar pola `|&n|` di `filter` tetap sederhana. Anotasi `Vec<i32>` dan `i32` juga perlu ditulis, karena `collect` dan `sum` nggak bisa menebak sendiri tipe hasil yang kamu mau.
+The scores 45 and 55 are filtered out, and the rest go into `pass`. In that chain, `.copied()` turns `&i32` into `i32` so the `|&n|` pattern in `filter` stays simple. The annotations `Vec<i32>` and `i32` also have to be written, because `collect` and `sum` can't guess the result type you want.
 
-Rantainya boleh sepanjang yang kamu perlukan. Di bawah ini `zip` memasangkan nama dengan skor, `enumerate` menambahkan nomor urut, lalu beberapa kombinasi lain dicoba:
+The chain can be as long as you need. Below, `zip` pairs names with scores, `enumerate` adds a serial number, then a few other combinations are tried:
 
 ```rust
 fn main() {
@@ -136,11 +136,11 @@ Total letters: 16
 Some(("Citra", 95))
 ["Citra", "Bayu", "Ani"]
 ```
-Di `even_square`, `1..=10` sebenarnya punya lima angka genap, tapi `take(3)` cuma meneruskan tiga yang pertama.
+In `even_square`, `1..=10` actually has five even numbers, but `take(3)` only passes on the first three.
 
-## Iterator itu lazy
+## Iterators are lazy
 
-Coba perhatikan urutan output di bawah. Teks "nothing calculated yet" muncul duluan, padahal `map` ditulis di atasnya.
+Look at the order of the output below. The text "nothing calculated yet" shows up first, even though `map` is written above it.
 
 ```rust
 fn main() {
@@ -163,15 +163,15 @@ calculating 200
 calculating 300
 [200, 400, 600]
 ```
-Adapter nggak mengerjakan apa-apa sampai ada consumer yang menarik nilainya. Selama belum ada `collect` (atau `for`, `sum`, dan sejenisnya), `process` cuma rencana. Closure di dalam `map` baru jalan waktu `collect` meminta nilainya satu per satu.
+An adapter does nothing until a consumer pulls its values. As long as there is no `collect` (or `for`, `sum`, and the like), `process` is just a plan. The closure inside `map` only runs when `collect` asks for the values one by one.
 
 <Aside type="caution">
-Baris `v.iter().map(...);` tanpa consumer nggak pernah menjalankan closure-nya. Compiler biasanya mengingatkan lewat warning "unused `Map` that must be used". Kalau yang kamu perlukan cuma efek samping kayak `println!`, pakai `for` atau `for_each`.
+The line `v.iter().map(...);` with no consumer never runs its closure. The compiler usually warns you with "unused `Map` that must be used". If all you need is a side effect like `println!`, use `for` or `for_each`.
 </Aside>
 
-## Membuat iterator sendiri
+## Making your own iterator
 
-Iterator nggak harus berasal dari koleksi. Hitung mundur peluncuran roket, misalnya, cuma butuh satu angka yang terus berkurang. Cukup implementasikan trait `Iterator` untuk struct-mu dengan menentukan `type Item` dan menulis `next`. Semua adapter dan consumer (`filter`, `sum`, `for`, dan lainnya) langsung ikut bisa dipakai tanpa kode tambahan.
+An iterator doesn't have to come from a collection. A rocket launch countdown, for example, only needs one number that keeps shrinking. Just implement the `Iterator` trait for your struct by setting `type Item` and writing `next`. All the adapters and consumers (`filter`, `sum`, `for`, and the rest) can then be used with no extra code.
 
 ```rust
 struct Countdown {
@@ -210,11 +210,11 @@ fn main() {
 Liftoff!
 Sum of odd numbers from 5 to 1: 9
 ```
-Di baris terakhir, `filter` menyaring 5, 4, 3, 2, 1 dan menyisakan 5, 3, dan 1, yang jumlahnya 9.
+On the last line, `filter` goes through 5, 4, 3, 2, 1 and keeps 5, 3, and 1, which add up to 9.
 
-## Ringkasan
+## Summary
 
-- Inti setiap iterator ada di `next`, yang mengembalikan `Some(score)` sampai datanya habis, lalu `None`.
-- `iter()`, `iter_mut()`, dan `into_iter()` masing-masing memberi `&T`, `&mut T`, dan `T`.
-- Adapter seperti `map` dan `filter` menyusun rantai, lalu consumer seperti `collect` atau `sum` yang menjalankannya. Tanpa consumer, nggak ada yang dikerjakan.
-- Struct apa pun bisa jadi iterator cukup dengan `type Item` dan `next`, dan langsung dapat semua method lainnya.
+- The core of every iterator is `next`, which returns `Some(score)` until the data runs out, then `None`.
+- `iter()`, `iter_mut()`, and `into_iter()` give `&T`, `&mut T`, and `T` respectively.
+- Adapters like `map` and `filter` build a chain, and then a consumer like `collect` or `sum` runs it. With no consumer, nothing happens.
+- Any struct can become an iterator with just `type Item` and `next`, and it gets every other method for free.

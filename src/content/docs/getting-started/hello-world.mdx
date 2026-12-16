@@ -1,24 +1,24 @@
 ---
-title: Hello World, Cargo & Komentar
-description: Proyek Rust pertama dari cargo new sampai cargo run, isi folder proyeknya, build release, dan empat jenis komentar.
+title: "Hello World, Cargo, and Comments"
+description: "Your first Rust project from cargo new to cargo run, what is in the project folder, a release build, and the four kinds of comments."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Program pertamamu di sini cuma mencetak menu sebuah kedai kopi. Kecil, tapi alurnya (bikin proyek pakai Cargo, jalankan, ubah, jalankan lagi) bakal kamu ulangi di tiap bab berikutnya.
+Your first program here only prints the menu of a coffee shop. It is small, but the flow (make a project with Cargo, run it, change it, run it again) is what you will repeat in every chapter after this.
 
-## Membuat proyek dengan Cargo
+## Creating a project with Cargo
 
-Buka terminal di folder proyekmu, lalu jalankan:
+Open a terminal in your projects folder, then run:
 
 ```bash
 cargo new coffee_shop
 cd coffee_shop
 ```
 
-Cargo bikin folder `coffee_shop` berisi kerangka proyek, lengkap dengan repository git (`.git/` dan `.gitignore`), kecuali foldernya udah di dalam repository git lain:
+Cargo makes a folder `coffee_shop` holding the project skeleton, complete with a git repository (`.git/` and `.gitignore`), unless the folder is already inside another git repository:
 
 ```text
 coffee_shop/
@@ -29,7 +29,7 @@ coffee_shop/
     └── main.rs
 ```
 
-Konfigurasi proyek ada di `Cargo.toml`. Bagian `[package]` mencatat nama, versi, dan edition Rust, sementara `[dependencies]` masih kosong karena proyek ini belum memakai crate apa pun.
+The project configuration lives in `Cargo.toml`. The `[package]` section records the name, the version, and the Rust edition, while `[dependencies]` is still empty because this project doesn't use any crates yet.
 
 ```toml
 [package]
@@ -40,7 +40,7 @@ edition = "2024"
 [dependencies]
 ```
 
-Kodenya sendiri ada di `src/main.rs`, yang udah diisi Cargo dengan program Hello World. Ganti isinya dengan ini:
+The code itself is in `src/main.rs`, which Cargo has already filled with a Hello World program. Replace its contents with this:
 
 ```rust
 fn main() {
@@ -53,67 +53,67 @@ fn main() {
 Welcome to the Coffee Shop!
 Today's menu: milk coffee, pulled tea, hot chocolate
 ```
-Program mulai berjalan dari `fn main()`, dan tiap program executable wajib punya fungsi ini. Dua baris di dalamnya memanggil `println!`, yang mencetak teks lalu pindah baris. Tanda `!` menandakan `println!` itu **macro**, yang cara kerjanya beda dengan fungsi biasa. Tiap statement diakhiri titik koma `;`, dan indentasi standarnya 4 spasi.
+The program starts running from `fn main()`, and every executable program must have this function. The two lines inside call `println!`, which prints text and then moves to a new line. The `!` shows that `println!` is a **macro**, which works differently from an ordinary function. Each statement ends with a semicolon `;`, and the standard indentation is 4 spaces.
 
-## Menjalankan dan mem-build
+## Running and building
 
 ### `cargo run`
 
-`cargo run` meng-compile proyek lalu langsung menjalankannya. Selama belajar, perintah inilah yang paling sering kamu ketik.
+`cargo run` compiles the project and then runs it right away. While you are learning, this is the command you will type most.
 
 ```bash
 cargo run
 ```
 
 ```text
-   Compiling coffee_shop v0.1.0 (/home/kamu/coffee_shop)
+   Compiling coffee_shop v0.1.0 (/home/you/coffee_shop)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.96s
      Running `target/debug/coffee_shop`
 Welcome to the Coffee Shop!
 Today's menu: milk coffee, pulled tea, hot chocolate
 ```
 
-Baris `Compiling`, `Finished`, dan `Running` datang dari Cargo. Output programmu baru mulai di baris keempat. Coba jalankan `cargo run` sekali lagi tanpa mengubah kode, dan baris `Compiling` nggak bakal muncul, karena Cargo memakai hasil compile yang sebelumnya.
+The lines `Compiling`, `Finished`, and `Running` come from Cargo. Your program's output only starts on the fourth line. Try running `cargo run` once more without changing the code, and the `Compiling` line won't show up, because Cargo reuses the earlier compile.
 
-### `cargo build` dan `cargo check`
+### `cargo build` and `cargo check`
 
-`cargo build` cuma meng-compile tanpa menjalankan. Hasilnya ada di `target/debug/coffee_shop` (di Windows: `coffee_shop.exe`), dan file itu bisa kamu jalankan langsung. Kalau yang kamu perlukan cuma memastikan kode lolos compile, `cargo check` jauh lebih cepat karena nggak bikin executable, jadi enak dijalankan berkali-kali sambil menulis kode.
+`cargo build` only compiles without running. The result is in `target/debug/coffee_shop` (on Windows: `coffee_shop.exe`), and you can run that file directly. If all you need is to make sure the code compiles, `cargo check` is much faster because it doesn't produce an executable, so it is nice to run again and again while writing code.
 
-Build pertama juga memunculkan file `Cargo.lock`, yang mencatat versi pasti tiap dependency, dan folder `target/` tempat hasil compile disimpan.
+The first build also produces a `Cargo.lock` file, which records the exact version of each dependency, and a `target/` folder where the compile results are kept.
 
-### Build release
+### A release build
 
-Di log `cargo run` tadi ada tulisan `unoptimized`. Build biasa memakai profil `dev`, yang cepat di-compile tapi hasilnya belum dioptimasi. Buat versi final yang mau dibagikan atau diukur performanya, tambahkan flag `--release`:
+In the `cargo run` log above there was the word `unoptimized`. An ordinary build uses the `dev` profile, which compiles fast but isn't optimized. For the final version that you want to share or measure the performance of, add the flag `--release`:
 
 ```bash
 cargo build --release
 ```
 
-Compile-nya lebih lama, tapi program yang muncul di `target/release/` jalan jauh lebih cepat.
+Compiling takes longer, but the program that appears in `target/release/` runs much faster.
 
 <Aside type="caution">
-Kalau mau mengukur kecepatan program, selalu pakai build `--release`. Build `dev` bisa berkali-kali lipat lebih lambat, jadi angkanya bakal menyesatkan.
+If you want to measure how fast a program is, always use a `--release` build. A `dev` build can be many times slower, so the numbers would mislead you.
 </Aside>
 
-### Tanpa Cargo: `rustc`
+### Without Cargo: `rustc`
 
-Di bab instalasi kamu udah sempat memanggil `rustc` langsung. Buat program satu file, cara itu tetap jalan:
+In the installation chapter you already called `rustc` directly once. For a one-file program, that way still works:
 
 ```bash
 rustc src/main.rs
 ./main        # Windows: .\main.exe
 ```
 
-Cara ini praktis buat eksperimen kecil, tapi `rustc` nggak membaca `Cargo.toml`. Begitu proyek butuh dependency atau terdiri dari beberapa file, pakai Cargo aja.
+This is handy for small experiments, but `rustc` doesn't read `Cargo.toml`. Once a project needs dependencies or has several files, just use Cargo.
 
-## Komentar
+## Comments
 
-Program kasir di bawah memakai keempat jenis komentar yang ada di Rust. Dua di antaranya komentar biasa yang diabaikan compiler:
+The cash register program below uses all four kinds of comments in Rust. Two of them are ordinary comments that the compiler ignores:
 
-- `//` buat satu baris, di baris sendiri atau di ujung baris kode kayak `// show on screen`.
-- `/* ... */` buat komentar blok yang bisa beberapa baris.
+- `//` for one line, on a line of its own or at the end of a line of code like `// show on screen`.
+- `/* ... */` for a block comment that can span several lines.
 
-Dua sisanya **doc comment**, yang bisa berisi Markdown dan nantinya diubah jadi dokumentasi. `///` menjelaskan item di bawahnya (fungsi, struct, dan sejenisnya), di sini fungsi `calculate_total`. `//!` menjelaskan item yang membungkusnya, jadi biasanya ditaruh di baris paling atas file buat menjelaskan crate atau modul.
+The other two are **doc comments**, which can hold Markdown and are later turned into documentation. `///` describes the item below it (a function, a struct, and so on), here the function `calculate_total`. `//!` describes the item that wraps it, so it is usually put on the very first line of a file to describe the crate or module.
 
 ```rust
 //! A simple cashier program for the Coffee Shop.
@@ -141,11 +141,11 @@ fn main() {
 Total to pay: Rp54000
 ```
 
-Outputnya tetap 54000 (tiga gelas kali 18.000), sama persis seperti kalau semua komentar itu dihapus. Doc comment baru kelihatan gunanya saat kamu menjalankan `cargo doc --open`: Cargo mengubahnya jadi halaman dokumentasi HTML, lalu membukanya di browser.
-## Ringkasan
+The output is still 54000 (three cups times 18,000), exactly the same as if all those comments were deleted. Doc comments only show their use when you run `cargo doc --open`: Cargo turns them into HTML documentation pages, then opens them in the browser.
+## Summary
 
-- `cargo new name` menyiapkan `Cargo.toml`, `src/main.rs`, dan repository git.
-- `cargo run` meng-compile sekaligus menjalankan, `cargo check` cuma mengecek, dan `cargo build --release` menghasilkan versi yang dioptimasi.
-- Buat satu file tanpa dependency, `rustc file.rs` udah cukup.
-- Eksekusi dimulai dari `fn main()`, dan tanda `!` di `println!` menandakan macro.
-- `//` dan `/* */` komentar biasa, sementara `///` dan `//!` diubah jadi dokumentasi oleh `cargo doc`.
+- `cargo new name` sets up `Cargo.toml`, `src/main.rs`, and a git repository.
+- `cargo run` compiles and runs in one go, `cargo check` only checks, and `cargo build --release` produces the optimized version.
+- For a single file with no dependencies, `rustc file.rs` is enough.
+- Execution starts from `fn main()`, and the `!` in `println!` shows that it is a macro.
+- `//` and `/* */` are ordinary comments, while `///` and `//!` are turned into documentation by `cargo doc`.

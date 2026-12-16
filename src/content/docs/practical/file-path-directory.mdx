@@ -1,19 +1,19 @@
 ---
-title: File, Path & Direktori
-description: Membaca dan menulis file, mengolah path, plus membuat, membaca, dan menghapus direktori pakai std::fs.
+title: "Files, Paths, and Directories"
+description: "Read and write files, work with paths, and create, read, and delete directories with std::fs."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Daftar tugas yang disimpan ke file, log game yang terus bertambah, folder backup nilai siswa: begitu program perlu mengingat sesuatu setelah ditutup, kamu bakal berurusan dengan filesystem. Alatnya ada di module `std::fs` dan `std::path`. Operasi file dan folder di `std::fs` mengembalikan `Result`, jadi materi error handling langsung terpakai di sini.
+A to-do list saved to a file, a game log that keeps growing, a backup folder of student scores: as soon as a program needs to remember something after it is closed, you deal with the filesystem. The tools are in the modules `std::fs` and `std::path`. File and folder operations in `std::fs` return a `Result`, so the error handling chapter gets used right away.
 
-Semua contoh di bab ini memakai path relatif, sehingga file dibuat di folder tempat program dijalankan, dan tiap contoh menghapus file buatannya sendiri di akhir.
+All the examples in this chapter use relative paths, so files are made in the folder where the program is run, and each example deletes the files it made at the end.
 
-## Tulis dan baca sekaligus
+## Write and read in one go
 
-Contoh pertama menyimpan daftar tugas ke `todo.txt`, lalu membacanya lagi. `fs::write` membuat file baru, atau menimpa isinya kalau file itu udah ada, dan `fs::read_to_string` membaca seluruh isinya jadi satu `String`. `main` di sini mengembalikan `std::io::Result<()>`, jadi setiap langkah cukup diberi `?`.
+The first example saves a to-do list to `todo.txt`, then reads it back. `fs::write` makes a new file, or overwrites its contents if the file already exists, and `fs::read_to_string` reads all of its contents into one `String`. `main` here returns `std::io::Result<()>`, so every step can just get a `?`.
 
 ```rust
 use std::fs;
@@ -37,11 +37,11 @@ fn main() -> std::io::Result<()> {
 2. Pay electricity
 3. Service motorbike
 ```
-`lines()` memecah isi file per baris, dan `enumerate` memberi nomornya. Kalau file yang dibaca nggak ada, `read_to_string` mengembalikan `Err` dengan `ErrorKind::NotFound`, dan `?` meneruskannya keluar dari `main`.
+`lines()` splits the file contents by line, and `enumerate` gives the numbers. If the file being read doesn't exist, `read_to_string` returns an `Err` with `ErrorKind::NotFound`, and `?` passes it out of `main`.
 
-## Menambah isi dengan `OpenOptions`
+## Adding to a file with `OpenOptions`
 
-Untuk log, `fs::write` kurang cocok karena selalu menimpa, padahal baris baru harusnya masuk di bawah baris lama. Buka file pakai `OpenOptions`: `create(true)` membuat file kalau belum ada, dan `append(true)` membuat tulisan baru masuk di ujung file. Setelah itu tulis pakai `writeln!`, yang butuh trait `Write`.
+For a log, `fs::write` doesn't fit because it always overwrites, when new lines should go under the old ones. Open the file with `OpenOptions`: `create(true)` makes the file if it doesn't exist yet, and `append(true)` makes new writing go at the end of the file. After that, write with `writeln!`, which needs the `Write` trait.
 
 ```rust
 use std::fs::{self, OpenOptions};
@@ -73,11 +73,11 @@ fn main() -> std::io::Result<()> {
 [LOG] level 2 started
 [LOG] player left
 ```
-`record` membuka file ulang di setiap panggilan, tapi ketiga barisnya tetap tersusun berurutan karena mode append.
+`record` opens the file again on every call, but the three lines still come out in order because of append mode.
 
-## `Path` dan `PathBuf`
+## `Path` and `PathBuf`
 
-Mengambil nama file dari `"data/report/sales.csv"` dengan memotong string sendiri gampang salah. Rust punya dua tipe untuk path: `Path` mirip `&str`, yaitu path pinjaman, dan `PathBuf` mirip `String`, versi yang dimiliki dan bisa diubah. Keduanya paham pemisah folder, jadi nama file, ekstensi, atau folder induk bisa diambil lewat method.
+Getting the file name out of `"data/report/sales.csv"` by cutting the string yourself is easy to get wrong. Rust has two types for paths: `Path` is like `&str`, a borrowed path, and `PathBuf` is like `String`, the owned version that can be changed. Both understand folder separators, so the file name, the extension, or the parent folder can be fetched through methods.
 
 ```rust
 use std::path::Path;
@@ -102,9 +102,9 @@ Parent    : Some("data/report")
 Relative? : true
 Exists?   : false
 ```
-`exists()` menghasilkan `false` karena folder `data/report` memang nggak dibuat di contoh ini. Method lainnya cuma membaca teks path, tanpa menyentuh disk.
+`exists()` gives `false` because the folder `data/report` is never made in this example. The other methods only read the text of the path, without touching the disk.
 
-Menyusun path juga punya method sendiri. `file` di bawah dibangun dengan `join`, yang menghasilkan `PathBuf` baru, sementara `image` diubah langsung dengan `push`. Ekstensi bisa diganti lewat `set_extension`, dan waktu mencetak, pakai `display()`.
+Building paths has its own methods too. `file` below is built with `join`, which gives a new `PathBuf`, while `image` is changed in place with `push`. The extension can be replaced through `set_extension`, and when printing, use `display()`.
 
 ```rust title="main.rs"
 use std::path::PathBuf;
@@ -129,11 +129,11 @@ backup/2025/score_student.json
 aset/icon.png
 ```
 
-Output di atas dari Linux atau macOS. Di Windows pemisahnya `\`, misalnya `backup\2025\score_student.txt`. Kalau kamu menggabung string sendiri pakai `/`, pemisahnya nggak ikut menyesuaikan, jadi lebih aman susun path pakai `join`.
+The output above is from Linux or macOS. On Windows the separator is `\`, for example `backup\2025\score_student.txt`. If you join strings yourself with `/`, the separator doesn't adjust, so it is safer to build paths with `join`.
 
-## Direktori: buat, isi, baca, hapus
+## Directories: create, fill, read, delete
 
-Contoh terakhir membangun folder toko kecil, mengisinya, membacanya, lalu membersihkannya lagi. `fs::create_dir_all` membuat `shop_demo/product` sekalian dengan induknya yang belum ada, mirip `mkdir -p`. `fs::read_dir` mengembalikan iterator berisi entri folder, dan karena tiap entri juga berupa `Result`, masing-masing perlu `?`. Untuk menghapus, pakai `fs::remove_file` untuk file, `fs::remove_dir` untuk folder kosong, atau `fs::remove_dir_all` untuk folder beserta isinya.
+The last example builds a small shop folder, fills it, reads it, then cleans it up again. `fs::create_dir_all` makes `shop_demo/product` together with any parent that doesn't exist yet, like `mkdir -p`. `fs::read_dir` returns an iterator over the entries in a folder, and because each entry is also a `Result`, each one needs a `?`. To delete, use `fs::remove_file` for a file, `fs::remove_dir` for an empty folder, or `fs::remove_dir_all` for a folder with everything in it.
 
 ```rust
 use std::fs;
@@ -174,16 +174,16 @@ tea.txt = Rp5000
 bread.txt exists? false
 shop_demo exists? false
 ```
-Daftarnya keluar terurut berkat `list.sort()`, karena urutan dari `read_dir` nggak dijamin. Kalau kamu perlu membedakan file dan folder, misalnya waktu menelusuri folder secara rekursif, pakai `is_file()` dan `is_dir()`.
+The list comes out sorted thanks to `list.sort()`, because the order from `read_dir` isn't guaranteed. If you need to tell files from folders, for example when walking through a folder recursively, use `is_file()` and `is_dir()`.
 
 <Aside type="caution">
-`remove_dir_all` menghapus permanen tanpa lewat Recycle Bin atau Trash, jadi cek dulu path-nya sebelum program dijalankan. Path relatif juga dihitung dari *current working directory*, alias folder tempat kamu menjalankan `cargo run`, bukan folder file `.rs`-nya.
+`remove_dir_all` deletes for good without going through the Recycle Bin or Trash, so check the path before running the program. A relative path is also counted from the *current working directory*, the folder where you run `cargo run`, not the folder of the `.rs` file.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `fs::write` membuat atau menimpa file, `fs::read_to_string` membaca isinya, dan keduanya mengembalikan `Result`.
-- Untuk menambah baris di akhir file, buka dengan `OpenOptions::new().create(true).append(true)`.
-- `Path` (pinjaman) dan `PathBuf` (dimiliki) mengurai dan menyusun path. Pakai `join` atau `push` daripada menggabung string sendiri.
-- Folder dikelola dengan `create_dir_all`, `read_dir`, `remove_file`, dan `remove_dir_all`, dan `exists()` mengecek apakah sebuah path ada.
-- Urutan `read_dir` nggak dijamin, jadi urutkan sendiri kalau urutannya penting.
+- `fs::write` makes or overwrites a file, `fs::read_to_string` reads its contents, and both return a `Result`.
+- To add lines at the end of a file, open it with `OpenOptions::new().create(true).append(true)`.
+- `Path` (borrowed) and `PathBuf` (owned) take apart and build paths. Use `join` or `push` rather than joining strings yourself.
+- Folders are managed with `create_dir_all`, `read_dir`, `remove_file`, and `remove_dir_all`, and `exists()` checks whether a path is there.
+- The order of `read_dir` isn't guaranteed, so sort it yourself if the order matters.

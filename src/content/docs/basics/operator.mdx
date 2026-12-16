@@ -1,17 +1,17 @@
 ---
-title: Operator
-description: Operator aritmatika, perbandingan, logika, dan bitwise, beserta bagian-bagian yang beda dari bahasa lain dan urutan prioritasnya.
+title: "Operators"
+description: "Arithmetic, comparison, logical, and bitwise operators, with the parts that differ from other languages and the order of precedence."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kalau kamu pernah menulis kode di bahasa apa pun, sebagian besar operator di bab ini bakal terasa akrab. Kejutannya ada di detail: Rust menolak mencampur `i32` dengan `f64`, nggak punya `++`, dan urutan prioritas bitwise-nya beda dengan C.
+If you have written code in any language, most of the operators in this chapter will feel familiar. The surprises are in the details: Rust refuses to mix `i32` with `f64`, has no `++`, and the precedence of its bitwise operators differs from C.
 
-## Aritmatika dan assignment
+## Arithmetic and assignment
 
-Misalkan 47 koin dibagi rata ke 5 pemain. Pembagian dua integer di Rust selalu menghasilkan integer, jadi `/` memberi 9 koin per pemain, dan `%` (sisa bagi) memberi sisanya. Kalau butuh hasil pecahan, ubah dulu kedua angkanya ke `f64`. Operator `+`, `-`, dan `*` bekerja seperti biasa, dan buat mengubah variabel `mut` ada versi singkatnya: `+=`, `-=`, `*=`, `/=`, `%=`.
+Say 47 coins are split evenly among 5 players. Division of two integers in Rust always gives an integer, so `/` gives 9 coins per player, and `%` (the remainder) gives what is left over. If you need a fractional result, turn both numbers into `f64` first. The operators `+`, `-`, and `*` work as usual, and to change a `mut` variable there are short forms: `+=`, `-=`, `*=`, `/=`, `%=`.
 
 ```rust
 fn main() {
@@ -37,11 +37,11 @@ Exact division: 9.4
 -7 / 2 = -3, -7 % 2 = -1
 HP: 160
 ```
-Perhatikan baris `-7 / 2`. Pecahannya dibuang ke arah nol, jadi hasilnya -3. Kalau kamu terbiasa dengan `//` di Python, yang hasilnya -4, ini bisa bikin salah hitung. Sisa baginya ikut tanda angka yang dibagi, makanya -1. Rust juga nggak punya `++` dan `--`, jadi pakai aja `x += 1` atau `x -= 1`.
+Look at the line `-7 / 2`. The fraction is dropped toward zero, so the result is -3. If you are used to `//` in Python, which gives -4, this can cause a miscalculation. The remainder takes the sign of the number being divided, which is why it is -1. Rust also has no `++` and `--`, so just use `x += 1` or `x -= 1`.
 
-### Tipe kedua sisi harus sama
+### Both sides must be the same type
 
-Di banyak bahasa, integer yang dikalikan dengan float otomatis menghasilkan float. Rust menolaknya, bahkan buat hitungan sesederhana `level` 5 dikali `multiplier` 1.5:
+In many languages, an integer multiplied by a float automatically gives a float. Rust refuses it, even for a calculation as simple as `level` 5 times `multiplier` 1.5:
 
 ```rust title="error"
 fn main() {
@@ -56,11 +56,11 @@ fn main() {
 error[E0277]: cannot multiply `i32` by `f64`
 ```
 
-Tipenya harus disamakan dulu pakai `as`. `level as f64 * multiplier` lolos compile dan menghasilkan 7.5.
+The types have to be made equal first with `as`. `level as f64 * multiplier` compiles and gives 7.5.
 
-## Perbandingan dan logika
+## Comparison and logic
 
-Aturan masuk di contoh berikut: pengunjung harus punya tiket, dan harus cukup umur atau datang bersama orang tua. Tiap perbandingan (`==`, `!=`, `<`, `>`, `<=`, `>=`) menghasilkan `bool`, lalu kondisi-kondisi itu digabung pakai `&&` (dan), `||` (atau), dan `!` (bukan).
+The entry rule in the next example: a visitor must have a ticket, and must be old enough or come with a parent. Each comparison (`==`, `!=`, `<`, `>`, `<=`, `>=`) produces a `bool`, then those conditions are joined with `&&` (and), `||` (or), and `!` (not).
 
 ```rust
 fn main() {
@@ -84,11 +84,11 @@ Without ticket: false
 'a' < 'b': true
 "apel" == "apel": true
 ```
-Dengan `age` 17, `enough_age` bernilai `false`. `shared_parent` juga `false`, jadi isi kurungnya gagal, dan tiket aja nggak cukup. `&&` dan `||` bersifat short-circuit, yang berarti sisi kanan nggak dievaluasi kalau hasilnya udah pasti dari sisi kiri. Seandainya `has_ticket` bernilai `false`, isi kurungnya nggak bakal dicek sama sekali. Dua baris terakhir menunjukkan perbandingan juga berlaku buat `char` dan string, selama tipe kedua sisinya sama.
+With `age` 17, `enough_age` is `false`. `shared_parent` is `false` too, so the contents of the parentheses fail, and the ticket alone isn't enough. `&&` and `||` are short-circuit, which means the right side isn't evaluated if the left side already settles the result. If `has_ticket` were `false`, the contents of the parentheses wouldn't be checked at all. The last two lines show that comparison also works on `char` and strings, as long as both sides have the same type.
 
 ## Bitwise
 
-Izin file di Linux disimpan sebagai deretan bit: satu bit buat baca, satu buat tulis, satu buat eksekusi. Pola kayak gini diolah pakai operator bitwise, yang bekerja langsung di level bit pada integer: `&` (AND), `|` (OR), `^` (XOR), `!` (NOT), serta `<<` dan `>>` (geser bit).
+File permissions on Linux are stored as a row of bits: one bit for read, one for write, one for execute. A pattern like this is handled with bitwise operators, which work directly on the bits of an integer: `&` (AND), `|` (OR), `^` (XOR), `!` (NOT), and `<<` and `>>` (shift bits).
 
 ```rust
 fn main() {
@@ -113,19 +113,19 @@ toggle write = 100
 1 << 3 = 8, 32 >> 2 = 8
 ```
 
-`read | write` menyalakan dua bit sekaligus, jadi `permission` tercetak 110. Format `{:03b}` mencetak angka dalam bentuk biner dengan lebar 3 digit. Di baris toggle, `^` membalik bit tulis yang tadinya menyala, jadi hasilnya 100.
+`read | write` turns on two bits at once, so `permission` is printed as 110. The format `{:03b}` prints the number in binary with a width of 3 digits. On the toggle line, `^` flips the write bit that was on, so the result is 100.
 
 <Aside>
-Programmer C perlu hati-hati di sini. Di C, `permission & write != 0` dibaca `permission & (write != 0)`. Di Rust, `&`, `^`, dan `|` lebih kuat daripada perbandingan, jadi baris yang sama dibaca `(permission & write) != 0`. Kalau ragu, tambahkan kurung aja.
+C programmers need to be careful here. In C, `permission & write != 0` is read as `permission & (write != 0)`. In Rust, `&`, `^`, and `|` bind tighter than comparison, so the same line is read as `(permission & write) != 0`. If in doubt, just add parentheses.
 </Aside>
 
-## Urutan prioritas
+## Order of precedence
 
-Urutan operator yang dibahas di bab ini, dari yang paling kuat: unary (`-x`, `!x`), `as`, lalu `* / %`, `+ -`, `<< >>`, `&`, `^`, `|`, perbandingan, `&&`, `||`, dan terakhir assignment (`=`, `+=`, dan seterusnya). Perbandingan juga nggak bisa dirantai. `1 < x < 5` boleh di matematika atau Python, tapi di Rust bakal ditolak compiler, jadi tulis `1 < x && x < 5`.
+The order of the operators covered in this chapter, from the strongest: unary (`-x`, `!x`), `as`, then `* / %`, `+ -`, `<< >>`, `&`, `^`, `|`, comparison, `&&`, `||`, and last assignment (`=`, `+=`, and so on). Comparisons also can't be chained. `1 < x < 5` is fine in mathematics or Python, but in Rust the compiler rejects it, so write `1 < x && x < 5`.
 
-## Ringkasan
+## Summary
 
-- Pembagian integer membuang pecahan ke arah nol, `%` memberi sisa bagi, dan nggak ada `++`/`--`.
-- Kedua sisi operator harus setipe, jadi `i32` dan `f64` perlu disamakan dulu pakai `as`.
-- `&&` dan `||` berhenti mengevaluasi begitu hasilnya pasti, dan `!` membalik `bool`.
-- Semua operator bitwise (`& | ^ ! << >>`) lebih kuat prioritasnya daripada perbandingan. Untuk `&`, `^`, dan `|`, urutan ini kebalikan dari C.
+- Integer division drops the fraction toward zero, `%` gives the remainder, and there is no `++`/`--`.
+- Both sides of an operator must be the same type, so `i32` and `f64` have to be made equal first with `as`.
+- `&&` and `||` stop evaluating as soon as the result is certain, and `!` flips a `bool`.
+- All the bitwise operators (`& | ^ ! << >>`) have a higher precedence than comparison. For `&`, `^`, and `|`, this order is the reverse of C.

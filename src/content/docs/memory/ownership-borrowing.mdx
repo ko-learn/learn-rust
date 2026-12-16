@@ -1,29 +1,29 @@
 ---
-title: Ownership & Borrowing
-description: Aturan kepemilikan data di Rust, plus cara meminjamnya dengan aman.
+title: "Ownership and Borrowing"
+description: "The rules of data ownership in Rust, plus how to borrow data safely."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Di C, memori yang kamu minta harus dikembalikan sendiri lewat `free`. Lupa sekali, memorinya bocor. Terpanggil dua kali, programnya bisa crash. Java dan Python menyerahkan urusan ini ke garbage collector. Rust memilih jalan lain lewat ownership, sekumpulan aturan yang dicek saat compile, sehingga bug kayak double free atau memakai data yang udah dibuang ketahuan sebelum program sempat jalan.
+In C, memory you ask for has to be given back yourself through `free`. Forget once, and the memory leaks. Call it twice, and the program can crash. Java and Python leave this job to a garbage collector. Rust takes another road through ownership, a set of rules checked at compile time, so bugs like double free or using data that has already been thrown away are caught before the program even gets to run.
 
-## Tiga aturan ownership
+## The three ownership rules
 
-1. Tiap nilai punya satu **owner**, yaitu variabel yang memegangnya.
-2. Dalam satu waktu, owner-nya cuma boleh satu.
-3. Saat owner keluar dari scope, nilainya di-drop dan memorinya dibebaskan.
+1. Each value has one **owner**, the variable that holds it.
+2. At any one time, there can be only one owner.
+3. When the owner goes out of scope, the value is dropped and its memory is freed.
 
-## Move
+## Moves
 
-Yang tersalin cuma pointer, panjang, dan kapasitas, seperti pada gambar.
+Only the pointer, the length, and the capacity get copied, as in the picture.
 
-![Dua pointer ke heap yang sama](../../../assets/diagrams/ownership-move.svg)
+![Two pointers to the same heap data](../../../assets/diagrams/ownership-move.svg)
 
-Gambar: [The Rust Project Developers](https://github.com/rust-lang/book), [MIT](https://opensource.org/license/mit).
+Image: [The Rust Project Developers](https://github.com/rust-lang/book), [MIT](https://opensource.org/license/mit).
 
-Buat tipe yang datanya di heap, kayak `String` dan `Vec`, `let b = a;` nggak menyalin isi heap-nya. Ownership-nya pindah ke `b`, dan sejak itu `a` nggak boleh dipakai lagi. Perpindahan ini disebut **move**. Contoh berikut mencoba mencetak `player` setelah namanya diserahkan ke `champion`:
+For types whose data is on the heap, like `String` and `Vec`, `let b = a;` doesn't copy the heap contents. Ownership moves to `b`, and from then on `a` may not be used. This transfer is called a **move**. The example below tries to print `player` after its name was handed to `champion`:
 
 ```rust title="error"
 fn main() {
@@ -45,7 +45,7 @@ error[E0382]: borrow of moved value: `player`
   |                ^^^^^^ value borrowed here after move
 ```
 
-Pesan error-nya cukup terang: `player` udah pindah di baris 3, jadi baris 4 nggak boleh memakainya lagi. Mengoper `String` ke function juga memindahkan ownership, kali ini ke parameter. Kalau nilainya masih kamu butuhkan, function itu harus mengembalikannya, kayak `give_title` di bawah.
+The error message is quite clear: `player` already moved on line 3, so line 4 may not use it any more. Passing a `String` to a function also moves ownership, this time into the parameter. If you still need the value, that function has to return it, like `give_title` below.
 
 ```rust
 fn give_title(name: String) -> String {
@@ -62,9 +62,9 @@ fn main() {
 ```text
 Raka the Champion
 ```
-## Copy dan clone
+## Copy and clone
 
-Kalau move berlaku buat semua tipe, angka biasa pun bakal repot dipakai. Untungnya, tipe sederhana yang seluruhnya ada di stack, kayak `i32`, `f64`, `bool`, `char`, dan tuple yang isinya tipe-tipe itu, punya trait `Copy`. Nilainya langsung disalin waktu assignment, jadi `score` di bawah masih bisa dicetak setelah diberikan ke `score_backup`. Data heap nggak pernah disalin otomatis, jadi salinannya harus kamu minta sendiri lewat `.clone()`.
+If moves applied to every type, even ordinary numbers would be a chore to use. Luckily, simple types that live entirely on the stack, like `i32`, `f64`, `bool`, `char`, and tuples made of those types, have the `Copy` trait. Their value is copied right away on assignment, so `score` below can still be printed after it was given to `score_backup`. Heap data is never copied automatically, so you have to ask for a copy yourself through `.clone()`.
 
 ```rust
 fn main() {
@@ -86,11 +86,11 @@ original: ["sword", "shield"]
 copy: ["sword", "shield", "potion"]
 ```
 
-Ramuan yang ditambahkan ke `copy` nggak ikut muncul di `inventory`, karena keduanya punya isi heap sendiri-sendiri.
+The potion added to `copy` doesn't show up in `inventory`, because each of them has its own heap contents.
 
 ## Drop
 
-Saat owner keluar dari scope, Rust otomatis memanggil `drop`, dan biasanya proses ini nggak kelihatan sama sekali. Contoh di bawah memasang trait `Drop` sendiri pada `Ticket`, jadi tiap kali sebuah tiket dibuang, ada pesan yang tercetak.
+When an owner goes out of scope, Rust automatically calls `drop`, and usually this process isn't visible at all. The example below adds its own `Drop` trait to `Ticket`, so every time a ticket is thrown away, a message is printed.
 
 ```rust
 struct Ticket {
@@ -122,11 +122,11 @@ ticket C3 dropped
 end of main
 ticket A1 dropped
 ```
-Tiket B2 dibuang begitu blok dalam selesai, dan A1 baru dibuang setelah `main` berakhir. C3 keluar lebih awal karena dibuang manual lewat fungsi `drop()`, tanpa menunggu akhir scope.
+Ticket B2 is dropped as soon as the inner block ends, and A1 is only dropped after `main` finishes. C3 goes earlier because it was dropped by hand through the function `drop()`, without waiting for the end of the scope.
 
 ## Borrowing
 
-Pola `give_title` tadi cepat jadi merepotkan kalau fungsinya banyak. Biasanya fungsi cukup meminjam (borrow) lewat reference, `&T` buat membaca atau `&mut T` buat mengubah, dan ownership-nya tetap di pemilik asli.
+The `give_title` pattern from before quickly becomes a nuisance when there are many functions. Usually a function only needs to borrow through a reference, `&T` to read or `&mut T` to change, and ownership stays with the original owner.
 
 ```rust
 fn count_letter(name: &String) -> usize {
@@ -149,9 +149,9 @@ fn main() {
 4 letters
 Sari *
 ```
-## Aturan satu `&mut`
+## The one-`&mut` rule
 
-Bayangkan dua bagian program sama-sama memegang `&mut` ke daftar nilai yang sama, lalu menambah isinya bergantian. Rust menutup kemungkinan itu dengan satu aturan: dalam satu waktu, kamu boleh punya `&T` sebanyak apa pun atau tepat satu `&mut T`, tapi nggak dua-duanya sekaligus. Aturan ini yang bikin data race nggak mungkin terjadi, dan data nggak bisa diubah diam-diam selagi masih ada yang membacanya.
+Imagine two parts of a program both holding a `&mut` to the same list of scores, then taking turns adding to it. Rust closes that door with one rule: at any one time, you may have as many `&T` as you like or exactly one `&mut T`, but not both together. This rule is what makes data races impossible, and stops data from being changed quietly while someone is still reading it.
 
 ```rust title="error"
 fn main() {
@@ -175,7 +175,7 @@ error[E0499]: cannot borrow `score` as mutable more than once at a time
   |     - first borrow later used here
 ```
 
-Reference baca yang bercampur dengan reference tulis juga ditolak. Di contoh ini, `first` masih dipakai setelah `push`:
+A read reference mixed with a write reference is rejected too. In this example, `first` is still used after `push`:
 
 ```rust title="error"
 fn main() {
@@ -198,9 +198,9 @@ error[E0502]: cannot borrow `score` as mutable because it is also borrowed as im
   |                               ------- immutable borrow later used here
 ```
 
-Kenapa ditolak? Saat kapasitasnya penuh, `push` bisa memindahkan isi `Vec` ke lokasi heap yang lebih besar, dan `first` bakal menunjuk ke memori yang udah dibebaskan.
+Why is it rejected? When the capacity is full, `push` may move the contents of the `Vec` to a bigger place on the heap, and `first` would point at memory that has already been freed.
 
-Perbaikannya cukup dengan menukar urutan. Borrow berakhir di pemakaian terakhirnya, nggak menunggu akhir scope, jadi begitu `first` selesai dicetak, `score` boleh dipinjam lagi buat diubah:
+The fix is just to swap the order. A borrow ends at its last use, not at the end of the scope, so once `first` has been printed, `score` may be borrowed again to be changed:
 
 ```rust
 fn main() {
@@ -219,12 +219,12 @@ first value: 70
 all values: [70, 85, 90]
 ```
 <Aside type="caution">
-Menambal error borrow checker pakai `.clone()` memang menggoda, tapi tiap clone menyalin seluruh data heap. Coba dulu ubah urutan kodenya kayak contoh terakhir, atau pinjam pakai `&`.
+Patching a borrow checker error with `.clone()` is tempting, but every clone copies all of the heap data. Try changing the order of the code first like in the last example, or borrow with `&`.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Tiap nilai punya tepat satu owner dan di-drop begitu owner-nya keluar scope.
-- Assignment atau pemanggilan function memindahkan (move) nilai yang tipenya bukan `Copy`, kayak `String`. Tipe `Copy` cukup disalin, dan `.clone()` dipakai kalau kamu memang butuh salinan.
-- Dalam satu waktu boleh ada banyak `&T` atau satu `&mut T`, nggak dua-duanya.
-- Borrow berakhir di pemakaian terakhir, jadi urutan kode ikut menentukan lolos atau nggaknya.
+- Each value has exactly one owner and is dropped as soon as its owner goes out of scope.
+- Assignment or a function call moves a value whose type isn't `Copy`, like `String`. A `Copy` type is simply copied, and `.clone()` is used when you really need a copy.
+- At any one time there may be many `&T` or one `&mut T`, but not both.
+- A borrow ends at its last use, so the order of the code also decides whether it passes or not.
