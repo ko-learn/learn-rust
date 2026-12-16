@@ -1,0 +1,55 @@
+<svg width="1042pt" height="646pt"
+ viewBox="0.00 0.00 1042.00 646.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 617)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="492.27" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Clone hanya menambah hitungan</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M138.72,-350.9C138.72,-350.9 12.35,-350.9 12.35,-350.9 6.35,-350.9 0.35,-344.9 0.35,-338.9 0.35,-338.9 0.35,-283.7 0.35,-283.7 0.35,-277.7 6.35,-271.7 12.35,-271.7 12.35,-271.7 138.72,-271.7 138.72,-271.7 144.72,-271.7 150.72,-277.7 150.72,-283.7 150.72,-283.7 150.72,-338.9 150.72,-338.9 150.72,-344.9 144.72,-350.9 138.72,-350.9"/>
+<text xml:space="preserve" text-anchor="middle" x="75.53" y="-302.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Rc::new</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M358.21,-350.9C358.21,-350.9 216.85,-350.9 216.85,-350.9 210.85,-350.9 204.85,-344.9 204.85,-338.9 204.85,-338.9 204.85,-283.7 204.85,-283.7 204.85,-277.7 210.85,-271.7 216.85,-271.7 216.85,-271.7 358.21,-271.7 358.21,-271.7 364.21,-271.7 370.21,-277.7 370.21,-283.7 370.21,-283.7 370.21,-338.9 370.21,-338.9 370.21,-344.9 364.21,-350.9 358.21,-350.9"/>
+<text xml:space="preserve" text-anchor="middle" x="287.53" y="-302.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Rc::clone</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#9b5127" stroke-width="3" d="M152.05,-311.3C163.4,-311.3 175.25,-311.3 187.01,-311.3"/>
+<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="186.97,-315.5 198.97,-311.3 186.97,-307.1 186.97,-315.5"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M573.56,-368.9C573.56,-368.9 435.51,-368.9 435.51,-368.9 429.51,-368.9 423.51,-362.9 423.51,-356.9 423.51,-356.9 423.51,-265.7 423.51,-265.7 423.51,-259.7 429.51,-253.7 435.51,-253.7 435.51,-253.7 573.56,-253.7 573.56,-253.7 579.56,-253.7 585.56,-259.7 585.56,-265.7 585.56,-265.7 585.56,-356.9 585.56,-356.9 585.56,-362.9 579.56,-368.9 573.56,-368.9"/>
+<text xml:space="preserve" text-anchor="middle" x="504.53" y="-320.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Hitungan</text>
+<text xml:space="preserve" text-anchor="middle" x="504.53" y="-284.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">naik</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#9b5127" stroke-width="3" d="M371.66,-311.3C382.77,-311.3 394.25,-311.3 405.59,-311.3"/>
+<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="405.5,-315.5 417.5,-311.3 405.5,-307.1 405.5,-315.5"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M733.23,-350.9C733.23,-350.9 651.84,-350.9 651.84,-350.9 645.84,-350.9 639.84,-344.9 639.84,-338.9 639.84,-338.9 639.84,-283.7 639.84,-283.7 639.84,-277.7 645.84,-271.7 651.84,-271.7 651.84,-271.7 733.23,-271.7 733.23,-271.7 739.23,-271.7 745.23,-277.7 745.23,-283.7 745.23,-283.7 745.23,-338.9 745.23,-338.9 745.23,-344.9 739.23,-350.9 733.23,-350.9"/>
+<text xml:space="preserve" text-anchor="middle" x="692.53" y="-302.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">drop</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#9b5127" stroke-width="3" d="M586.84,-311.3C598.6,-311.3 610.61,-311.3 622.11,-311.3"/>
+<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="621.95,-315.5 633.95,-311.3 621.95,-307.1 621.95,-315.5"/>
+</g>
+<g id="node5" class="node">
+<title>n4</title>
+<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M972.21,-386.9C972.21,-386.9 810.86,-386.9 810.86,-386.9 804.86,-386.9 798.86,-380.9 798.86,-374.9 798.86,-374.9 798.86,-247.7 798.86,-247.7 798.86,-241.7 804.86,-235.7 810.86,-235.7 810.86,-235.7 972.21,-235.7 972.21,-235.7 978.21,-235.7 984.21,-241.7 984.21,-247.7 984.21,-247.7 984.21,-374.9 984.21,-374.9 984.21,-380.9 978.21,-386.9 972.21,-386.9"/>
+<text xml:space="preserve" text-anchor="middle" x="891.53" y="-338.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Hitungan</text>
+<text xml:space="preserve" text-anchor="middle" x="891.53" y="-302.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">nol:</text>
+<text xml:space="preserve" text-anchor="middle" x="891.53" y="-266.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">dibebaskan</text>
+</g>
+<g id="edge4" class="edge">
+<title>n3&#45;&gt;n4</title>
+<path fill="none" stroke="#9b5127" stroke-width="3" d="M746.58,-311.3C757.4,-311.3 769.14,-311.3 781.11,-311.3"/>
+<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="780.95,-315.5 792.95,-311.3 780.95,-307.1 780.95,-315.5"/>
+</g>
+</g>
+</svg>

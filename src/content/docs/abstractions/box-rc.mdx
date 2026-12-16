@@ -44,6 +44,8 @@ Tanpa `Box`, kompiler menolak karena `List` yang berisi `List` berukuran tak hin
 
 Kadang satu data memang dimiliki beberapa bagian, misalnya satu konfigurasi yang dipakai beberapa komponen. `Rc<T>` (reference counted) menghitung berapa pemiliknya. `Rc::clone` nggak menyalin data, hanya menambah hitungan, dan data dibebaskan saat hitungan mencapai nol.
 
+![Siklus hitungan referensi Rc](../../../assets/diagrams/rc-flow.svg)
+
 ```rust
 use std::rc::Rc;
 
