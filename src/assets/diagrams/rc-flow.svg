@@ -1,55 +1,54 @@
-<svg width="1042pt" height="646pt"
- viewBox="0.00 0.00 1042.00 646.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 617)">
+<svg width="1060pt" height="656pt"
+ viewBox="0.00 0.00 1060.00 656.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 627.29)">
 <title>G</title>
-<text xml:space="preserve" text-anchor="middle" x="492.27" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Clone hanya menambah hitungan</text>
+<text xml:space="preserve" text-anchor="middle" x="501.41" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Clone only adds to the count</text>
 <g id="node1" class="node">
 <title>n0</title>
-<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M138.72,-350.9C138.72,-350.9 12.35,-350.9 12.35,-350.9 6.35,-350.9 0.35,-344.9 0.35,-338.9 0.35,-338.9 0.35,-283.7 0.35,-283.7 0.35,-277.7 6.35,-271.7 12.35,-271.7 12.35,-271.7 138.72,-271.7 138.72,-271.7 144.72,-271.7 150.72,-277.7 150.72,-283.7 150.72,-283.7 150.72,-338.9 150.72,-338.9 150.72,-344.9 144.72,-350.9 138.72,-350.9"/>
-<text xml:space="preserve" text-anchor="middle" x="75.53" y="-302.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Rc::new</text>
+<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M138.02,-356.05C138.02,-356.05 11.64,-356.05 11.64,-356.05 5.64,-356.05 -0.36,-350.05 -0.36,-344.05 -0.36,-344.05 -0.36,-288.85 -0.36,-288.85 -0.36,-282.85 5.64,-276.85 11.64,-276.85 11.64,-276.85 138.02,-276.85 138.02,-276.85 144.02,-276.85 150.02,-282.85 150.02,-288.85 150.02,-288.85 150.02,-344.05 150.02,-344.05 150.02,-350.05 144.02,-356.05 138.02,-356.05"/>
+<text xml:space="preserve" text-anchor="middle" x="74.83" y="-307.45" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Rc::new</text>
 </g>
 <g id="node2" class="node">
 <title>n1</title>
-<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M358.21,-350.9C358.21,-350.9 216.85,-350.9 216.85,-350.9 210.85,-350.9 204.85,-344.9 204.85,-338.9 204.85,-338.9 204.85,-283.7 204.85,-283.7 204.85,-277.7 210.85,-271.7 216.85,-271.7 216.85,-271.7 358.21,-271.7 358.21,-271.7 364.21,-271.7 370.21,-277.7 370.21,-283.7 370.21,-283.7 370.21,-338.9 370.21,-338.9 370.21,-344.9 364.21,-350.9 358.21,-350.9"/>
-<text xml:space="preserve" text-anchor="middle" x="287.53" y="-302.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Rc::clone</text>
+<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M357.51,-356.05C357.51,-356.05 216.15,-356.05 216.15,-356.05 210.15,-356.05 204.15,-350.05 204.15,-344.05 204.15,-344.05 204.15,-288.85 204.15,-288.85 204.15,-282.85 210.15,-276.85 216.15,-276.85 216.15,-276.85 357.51,-276.85 357.51,-276.85 363.51,-276.85 369.51,-282.85 369.51,-288.85 369.51,-288.85 369.51,-344.05 369.51,-344.05 369.51,-350.05 363.51,-356.05 357.51,-356.05"/>
+<text xml:space="preserve" text-anchor="middle" x="286.83" y="-307.45" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Rc::clone</text>
 </g>
 <g id="edge1" class="edge">
 <title>n0&#45;&gt;n1</title>
-<path fill="none" stroke="#9b5127" stroke-width="3" d="M152.05,-311.3C163.4,-311.3 175.25,-311.3 187.01,-311.3"/>
-<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="186.97,-315.5 198.97,-311.3 186.97,-307.1 186.97,-315.5"/>
+<path fill="none" stroke="#9b5127" stroke-width="3" d="M151.35,-316.45C162.7,-316.45 174.55,-316.45 186.3,-316.45"/>
+<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="186.26,-320.65 198.26,-316.45 186.26,-312.25 186.26,-320.65"/>
 </g>
 <g id="node3" class="node">
 <title>n2</title>
-<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M573.56,-368.9C573.56,-368.9 435.51,-368.9 435.51,-368.9 429.51,-368.9 423.51,-362.9 423.51,-356.9 423.51,-356.9 423.51,-265.7 423.51,-265.7 423.51,-259.7 429.51,-253.7 435.51,-253.7 435.51,-253.7 573.56,-253.7 573.56,-253.7 579.56,-253.7 585.56,-259.7 585.56,-265.7 585.56,-265.7 585.56,-356.9 585.56,-356.9 585.56,-362.9 579.56,-368.9 573.56,-368.9"/>
-<text xml:space="preserve" text-anchor="middle" x="504.53" y="-320.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Hitungan</text>
-<text xml:space="preserve" text-anchor="middle" x="504.53" y="-284.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">naik</text>
+<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M597.95,-374.05C597.95,-374.05 435.71,-374.05 435.71,-374.05 429.71,-374.05 423.71,-368.05 423.71,-362.05 423.71,-362.05 423.71,-270.85 423.71,-270.85 423.71,-264.85 429.71,-258.85 435.71,-258.85 435.71,-258.85 597.95,-258.85 597.95,-258.85 603.95,-258.85 609.95,-264.85 609.95,-270.85 609.95,-270.85 609.95,-362.05 609.95,-362.05 609.95,-368.05 603.95,-374.05 597.95,-374.05"/>
+<text xml:space="preserve" text-anchor="middle" x="516.83" y="-325.45" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Count goes</text>
+<text xml:space="preserve" text-anchor="middle" x="516.83" y="-289.45" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">up</text>
 </g>
 <g id="edge2" class="edge">
 <title>n1&#45;&gt;n2</title>
-<path fill="none" stroke="#9b5127" stroke-width="3" d="M371.66,-311.3C382.77,-311.3 394.25,-311.3 405.59,-311.3"/>
-<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="405.5,-315.5 417.5,-311.3 405.5,-307.1 405.5,-315.5"/>
+<path fill="none" stroke="#9b5127" stroke-width="3" d="M370.79,-316.45C382.34,-316.45 394.36,-316.45 406.31,-316.45"/>
+<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="405.97,-320.65 417.97,-316.45 405.97,-312.25 405.97,-320.65"/>
 </g>
 <g id="node4" class="node">
 <title>n3</title>
-<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M733.23,-350.9C733.23,-350.9 651.84,-350.9 651.84,-350.9 645.84,-350.9 639.84,-344.9 639.84,-338.9 639.84,-338.9 639.84,-283.7 639.84,-283.7 639.84,-277.7 645.84,-271.7 651.84,-271.7 651.84,-271.7 733.23,-271.7 733.23,-271.7 739.23,-271.7 745.23,-277.7 745.23,-283.7 745.23,-283.7 745.23,-338.9 745.23,-338.9 745.23,-344.9 739.23,-350.9 733.23,-350.9"/>
-<text xml:space="preserve" text-anchor="middle" x="692.53" y="-302.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">drop</text>
+<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M757.52,-356.05C757.52,-356.05 676.13,-356.05 676.13,-356.05 670.13,-356.05 664.13,-350.05 664.13,-344.05 664.13,-344.05 664.13,-288.85 664.13,-288.85 664.13,-282.85 670.13,-276.85 676.13,-276.85 676.13,-276.85 757.52,-276.85 757.52,-276.85 763.52,-276.85 769.52,-282.85 769.52,-288.85 769.52,-288.85 769.52,-344.05 769.52,-344.05 769.52,-350.05 763.52,-356.05 757.52,-356.05"/>
+<text xml:space="preserve" text-anchor="middle" x="716.83" y="-307.45" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">drop</text>
 </g>
 <g id="edge3" class="edge">
 <title>n2&#45;&gt;n3</title>
-<path fill="none" stroke="#9b5127" stroke-width="3" d="M586.84,-311.3C598.6,-311.3 610.61,-311.3 622.11,-311.3"/>
-<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="621.95,-315.5 633.95,-311.3 621.95,-307.1 621.95,-315.5"/>
+<path fill="none" stroke="#9b5127" stroke-width="3" d="M611.32,-316.45C623.16,-316.45 635.11,-316.45 646.48,-316.45"/>
+<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="646.11,-320.65 658.11,-316.45 646.11,-312.25 646.11,-320.65"/>
 </g>
 <g id="node5" class="node">
 <title>n4</title>
-<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M972.21,-386.9C972.21,-386.9 810.86,-386.9 810.86,-386.9 804.86,-386.9 798.86,-380.9 798.86,-374.9 798.86,-374.9 798.86,-247.7 798.86,-247.7 798.86,-241.7 804.86,-235.7 810.86,-235.7 810.86,-235.7 972.21,-235.7 972.21,-235.7 978.21,-235.7 984.21,-241.7 984.21,-247.7 984.21,-247.7 984.21,-374.9 984.21,-374.9 984.21,-380.9 978.21,-386.9 972.21,-386.9"/>
-<text xml:space="preserve" text-anchor="middle" x="891.53" y="-338.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Hitungan</text>
-<text xml:space="preserve" text-anchor="middle" x="891.53" y="-302.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">nol:</text>
-<text xml:space="preserve" text-anchor="middle" x="891.53" y="-266.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">dibebaskan</text>
+<path fill="#f8eae2" stroke="#9b5127" stroke-width="3" d="M990.56,-374.05C990.56,-374.05 835.1,-374.05 835.1,-374.05 829.1,-374.05 823.1,-368.05 823.1,-362.05 823.1,-362.05 823.1,-270.85 823.1,-270.85 823.1,-264.85 829.1,-258.85 835.1,-258.85 835.1,-258.85 990.56,-258.85 990.56,-258.85 996.56,-258.85 1002.56,-264.85 1002.56,-270.85 1002.56,-270.85 1002.56,-362.05 1002.56,-362.05 1002.56,-368.05 996.56,-374.05 990.56,-374.05"/>
+<text xml:space="preserve" text-anchor="middle" x="912.83" y="-325.45" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Count is</text>
+<text xml:space="preserve" text-anchor="middle" x="912.83" y="-289.45" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">zero: freed</text>
 </g>
 <g id="edge4" class="edge">
 <title>n3&#45;&gt;n4</title>
-<path fill="none" stroke="#9b5127" stroke-width="3" d="M746.58,-311.3C757.4,-311.3 769.14,-311.3 781.11,-311.3"/>
-<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="780.95,-315.5 792.95,-311.3 780.95,-307.1 780.95,-315.5"/>
+<path fill="none" stroke="#9b5127" stroke-width="3" d="M770.84,-316.45C781.72,-316.45 793.53,-316.45 805.53,-316.45"/>
+<polygon fill="#9b5127" stroke="#9b5127" stroke-width="3" points="805.41,-320.65 817.41,-316.45 805.41,-312.25 805.41,-320.65"/>
 </g>
 </g>
 </svg>
