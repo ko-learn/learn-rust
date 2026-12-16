@@ -1,0 +1,104 @@
+---
+title: Slice
+description: Mengambil sebagian dari array atau string tanpa menyalin datanya, dengan tipe slice &[T] dan &str, serta aturan rentang yang aman dari buffer overflow.
+sidebar:
+  order: 8
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Dari daftar skor ujian satu kelas, kamu cuma butuh tiga skor pertama untuk dirata-ratakan. Menyalinnya ke array baru boros, padahal datanya sudah ada. Rust punya slice: pandangan ke sebagian data yang sudah ada, tanpa menyalin dan tanpa memiliki.
+
+## Mengambil rentang
+
+Slice dibuat dengan `&data[awal..akhir]`. Batas awal ikut, batas akhir nggak. Bentuk `&data[..3]` berarti dari awal sampai sebelum indeks 3, dan `&data[2..]` berarti dari indeks 2 sampai akhir.
+
+```rust
+fn main() {
+    let scores = [80, 90, 70, 100, 60];
+    let first_three = &scores[..3];
+    let last_two = &scores[3..];
+    println!("{first_three:?}");
+    println!("{last_two:?}");
+}
+```
+
+```text
+[80, 90, 70]
+[100, 60]
+```
+
+Tipe `first_three` ialah `&[i32]`, yaitu slice dari bilangan bulat. Ia hanya meminjam data dari `scores`, jadi `scores` tetap bisa dipakai.
+
+## Slice sebagai parameter
+
+Fungsi yang menerima `&[i32]` bisa dipanggil dengan array, vektor, maupun potongan keduanya. Itu membuat fungsi lebih fleksibel daripada yang menerima tipe tertentu saja.
+
+```rust
+fn average(values: &[i32]) -> f64 {
+    let sum: i32 = values.iter().sum();
+    sum as f64 / values.len() as f64
+}
+
+fn main() {
+    let scores = vec![80, 90, 70, 100, 60];
+    println!("semua: {}", average(&scores));
+    println!("tiga pertama: {}", average(&scores[..3]));
+}
+```
+
+```text
+semua: 80
+tiga pertama: 80
+```
+
+Fungsi `average` nggak peduli data berasal dari mana. Ia cukup melihat deretan bilangan bulat.
+
+## String slice
+
+`&str` sebenarnya slice dari teks. Memotong string memakai byte, bukan karakter, jadi rentangnya harus jatuh di batas karakter yang valid.
+
+```rust
+fn main() {
+    let sentence = String::from("selamat pagi dunia");
+    let first_word = &sentence[..7];
+    println!("{first_word}");
+}
+```
+
+```text
+selamat
+```
+
+Untuk teks ASCII seperti ini, byte dan karakter sama. Pada karakter multibyte seperti huruf beraksara non-Latin atau emoji, rentang yang memotong di tengah karakter menyebabkan panic. Kalau kamu butuh memotong teks sembarang, pakai metode seperti `chars()` atau `split_whitespace()`.
+
+## Rentang di luar batas
+
+Rust memeriksa batas saat program berjalan. Rentang yang melebihi panjang data menghentikan program dengan panic, bukan membaca memori sembarangan.
+
+```rust title="panic"
+fn main() {
+    let scores = [80, 90, 70];
+    let end = scores.len() + 2;
+    let part = &scores[..end];
+    println!("{part:?}");
+}
+```
+
+```text
+thread 'main' panicked at src/main.rs:4:24:
+range end index 5 out of range for slice of length 3
+```
+
+Panic itu jauh lebih aman daripada perilaku bahasa lain yang membiarkan program membaca memori di luar array. Kalau panjangnya berasal dari input pengguna, gunakan `scores.get(..end)` yang mengembalikan `Option`.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cari `&teks[a..b]` pada string yang bisa berisi karakter non-ASCII di kode buatan agent, dan indeks yang dihitung dari input pengguna. Minta ia memakai `get(a..b)` supaya kegagalan jadi `None`, bukan panic.
+</Aside>
+
+## Ringkasan
+
+- Slice `&[T]` dan `&str` ialah pandangan ke sebagian data tanpa menyalin.
+- Rentang `a..b` memasukkan `a` dan mengecualikan `b`.
+- Fungsi yang menerima slice bisa dipanggil dengan array, vektor, atau potongannya.
+- Rentang di luar batas menyebabkan panic, dan `get` mengembalikan `Option` sebagai gantinya.

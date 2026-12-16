@@ -1,0 +1,90 @@
+---
+title: Box dan Rc
+description: Menaruh data di heap dengan Box, membagi kepemilikan lewat Rc, dan memahami hitungan referensi, supaya struktur seperti pohon dan data bersama bisa dibuat tanpa melanggar aturan ownership.
+sidebar:
+  order: 5
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Sampai sekarang, hampir semua data hidup di stack dan punya satu pemilik. Ada dua situasi yang menekan aturan itu: tipe yang ukurannya baru diketahui saat program berjalan, dan data yang perlu dimiliki bersama oleh beberapa bagian. Jawabannya `Box` dan `Rc`.
+
+## Box: satu pemilik di heap
+
+`Box<T>` menaruh nilai di heap dan menyimpan penunjuknya di stack. Pemiliknya tetap satu, dan saat `Box` keluar dari cakupan, isinya dibebaskan. Contoh paling klasik ialah tipe rekursif, yang ukurannya nggak bisa dihitung kalau menyimpan dirinya langsung.
+
+```rust
+enum List {
+    Item(i32, Box<List>),
+    End,
+}
+
+use List::{End, Item};
+
+fn sum(list: &List) -> i32 {
+    match list {
+        Item(value, rest) => value + sum(rest),
+        End => 0,
+    }
+}
+
+fn main() {
+    let list = Item(1, Box::new(Item(2, Box::new(Item(3, Box::new(End))))));
+    println!("jumlah: {}", sum(&list));
+}
+```
+
+```text
+jumlah: 6
+```
+
+Tanpa `Box`, kompiler menolak karena `List` yang berisi `List` berukuran tak hingga. Dengan `Box`, tiap elemen hanya menyimpan satu penunjuk yang ukurannya tetap.
+
+## Rc: banyak pemilik
+
+Kadang satu data memang dimiliki beberapa bagian, misalnya satu konfigurasi yang dipakai beberapa komponen. `Rc<T>` (reference counted) menghitung berapa pemiliknya. `Rc::clone` nggak menyalin data, hanya menambah hitungan, dan data dibebaskan saat hitungan mencapai nol.
+
+```rust
+use std::rc::Rc;
+
+fn main() {
+    let config = Rc::new(String::from("mode=production"));
+    println!("pemilik: {}", Rc::strong_count(&config));
+
+    let a = Rc::clone(&config);
+    let b = Rc::clone(&config);
+    println!("pemilik: {}", Rc::strong_count(&config));
+    println!("{a} dan {b}");
+
+    drop(a);
+    println!("pemilik: {}", Rc::strong_count(&config));
+}
+```
+
+```text
+pemilik: 1
+pemilik: 3
+mode=production dan mode=production
+pemilik: 2
+```
+
+Hitungan naik jadi tiga saat dua klon dibuat, dan turun lagi satu saat `a` dilepas lewat `drop`. Isi `Rc` hanya bisa dibaca, bukan diubah, karena banyak pemilik yang mengubah bersamaan akan melanggar aturan peminjaman.
+
+## Untuk satu thread saja
+
+`Rc` hanya untuk satu thread, dan kompiler akan menolak mengirimnya ke thread lain. Untuk berbagi antar-thread, Rust menyediakan `Arc` dengan hitungan atomik. Pola penggunaannya sama, hanya sedikit lebih mahal.
+
+## Kapan memakainya
+
+Mulailah dari kepemilikan tunggal dan peminjaman biasa, karena itu cukup untuk sebagian besar kode. Pakai `Box` saat butuh tipe rekursif atau nilai di heap, dan `Rc` saat satu data benar-benar punya beberapa pemilik yang jelas. Kalau kamu merasa butuh `Rc` di mana-mana, itu sering tanda struktur datanya bisa dirancang ulang.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Agent kadang memakai `Rc` atau `clone()` hanya supaya kompiler diam. Tanyakan apakah satu pemilik dengan peminjaman cukup, dan pastikan `Rc::strong_count` memang sesuai harapan di titik penting.
+</Aside>
+
+## Ringkasan
+
+- `Box<T>` menaruh nilai di heap dengan satu pemilik, dan memungkinkan tipe rekursif.
+- `Rc<T>` membagi kepemilikan dengan menghitung referensi, dan `Rc::clone` hanya menambah hitungan.
+- Isi `Rc` bersifat baca saja, dan `Rc` hanya untuk satu thread, sementara `Arc` untuk banyak thread.
+- Mulai dari kepemilikan tunggal, dan pakai `Rc` hanya saat pemiliknya memang banyak.

@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # local tool cache
 .impeccable/
+
+# example checker
+.check-examples.lock

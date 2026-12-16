@@ -19,7 +19,7 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>26</strong><span>bab pendek</span></div>
+	<div><strong>28</strong><span>bab pendek</span></div>
 	<div><strong>7</strong><span>bagian materi</span></div>
 	<div><strong>153</strong><span>blok kode untuk dicoba</span></div>
 </div>
@@ -51,15 +51,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="basics" data-total="7">
+<section class="chap" data-section="basics" data-total="8">
 <img class="chap__art" src="sections/basics.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Dasar
 
 <p class="chap__desc">Hal yang dipakai di hampir tiap program: variabel, tipe data, operator, if, perulangan, koleksi, dan function.</p>
-<p class="chap__meta">7 bab · sekitar 20 menit<em data-progress></em></p>
+<p class="chap__meta">8 bab · sekitar 23 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 7 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 8 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Dasar">
 <form method="dialog" class="chap__dialog-head"><strong>Dasar</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -72,6 +72,7 @@ import { Icon } from '@astrojs/starlight/components';
 <li><a href="basics/loops/" title="while, loop dengan break bernilai, for in dengan range, continue, dan label.">Perulangan</a><small>3 mnt</small></li>
 <li><a href="basics/collections/" title="Empat cara dasar mengelompokkan banyak nilai di Rust dan kapan memakai masing-masing.">Array, Slice, Tuple & Vector</a><small>3 mnt</small></li>
 <li><a href="basics/function/" title="Membuat function dengan parameter, nilai balik, return lebih awal, dan tuple sebagai hasil.">Function</a><small>3 mnt</small></li>
+<li><a href="basics/slices/" title="Mengambil sebagian dari array atau string tanpa menyalin datanya, dengan tipe slice &amp;[T] dan &amp;str, serta aturan rentang yang aman dari buffer overflow.">Slice</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
@@ -125,15 +126,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="abstractions" data-total="4">
+<section class="chap" data-section="abstractions" data-total="5">
 <img class="chap__art" src="sections/abstractions.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Abstraksi
 
 <p class="chap__desc">Trait dan generics buat kode yang bisa dipakai ulang, plus closure dan iterator buat mengolah data.</p>
-<p class="chap__meta">4 bab · sekitar 15 menit<em data-progress></em></p>
+<p class="chap__meta">5 bab · sekitar 18 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 4 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 5 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Abstraksi">
 <form method="dialog" class="chap__dialog-head"><strong>Abstraksi</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -143,6 +144,7 @@ import { Icon } from '@astrojs/starlight/components';
 <li><a href="abstractions/generics/" title="Menulis fungsi, struct, dan enum yang jalan buat banyak tipe tanpa duplikasi kode.">Generics</a><small>3 mnt</small></li>
 <li><a href="abstractions/closures/" title="Fungsi anonim yang bisa menangkap variabel di sekitarnya, plus tiga trait yang mengaturnya.">Closure & Trait Fn, FnMut, FnOnce</a><small>3 mnt</small></li>
 <li><a href="abstractions/iterator/" title="Memproses deretan data pakai iter, map, filter, collect, dan bikin iterator sendiri.">Iterator</a><small>4 mnt</small></li>
+<li><a href="abstractions/box-rc/" title="Menaruh data di heap dengan Box, membagi kepemilikan lewat Rc, dan memahami hitungan referensi, supaya struktur seperti pohon dan data bersama bisa dibuat tanpa melanggar aturan ownership.">Box dan Rc</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
@@ -224,7 +226,7 @@ Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
 <ol class="path">
 <li><strong>Mulai</strong><span><a href="getting-started/installation-editor/">Instalasi dan Editor</a><a href="getting-started/hello-world/">Hello World</a></span></li>
-<li><strong>Dasar</strong><span><a href="basics/variables-constants/">Variabel dan Konstanta</a><a href="basics/data-types/">Tipe Data</a><a href="basics/loops/">Perulangan</a></span></li>
+<li><strong>Dasar</strong><span><a href="basics/variables-constants/">Variabel dan Konstanta</a><a href="basics/data-types/">Tipe Data</a><a href="basics/loops/">Perulangan</a><a href="basics/slices/">Slice</a></span></li>
 <li><strong>Struktur Data</strong><span><a href="data-structures/struct-method/">Struct dan Method</a><a href="data-structures/option-result/">Option dan Result</a></span></li>
 <li><strong>Memori</strong><span><a href="memory/ownership-borrowing/">Ownership dan Borrowing</a><a href="memory/lifetime/">Lifetime</a></span></li>
 <li><strong>Abstraksi</strong><span><a href="abstractions/traits/">Trait</a><a href="abstractions/iterator/">Iterator</a><a href="practical/error-handling/">Error Handling</a></span></li>
