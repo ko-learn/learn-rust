@@ -9,10 +9,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Di C, memori yang kamu minta harus dikembalikan sendiri lewat `free`. Lupa sekali, memorinya bocor. Terpanggil dua kali, programnya bisa crash. Java dan Python menyerahkan urusan ini ke garbage collector. Rust memilih jalan lain lewat ownership, sekumpulan aturan yang dicek saat compile, sehingga bug kayak double free atau memakai data yang udah dibuang ketahuan sebelum program sempat jalan.
 
-![Dua variabel menunjuk data heap yang sama](../../../assets/diagrams/ownership-move.svg)
-
-Gambar: [The Rust Project Developers](https://github.com/rust-lang/book), [MIT](https://opensource.org/license/mit).
-
 ## Tiga aturan ownership
 
 1. Tiap nilai punya satu **owner**, yaitu variabel yang memegangnya.
@@ -20,6 +16,12 @@ Gambar: [The Rust Project Developers](https://github.com/rust-lang/book), [MIT](
 3. Saat owner keluar dari scope, nilainya di-drop dan memorinya dibebaskan.
 
 ## Move
+
+Yang tersalin cuma pointer, panjang, dan kapasitas, seperti pada gambar.
+
+![Dua pointer ke heap yang sama](../../../assets/diagrams/ownership-move.svg)
+
+Gambar: [The Rust Project Developers](https://github.com/rust-lang/book), [MIT](https://opensource.org/license/mit).
 
 Buat tipe yang datanya di heap, kayak `String` dan `Vec`, `let b = a;` nggak menyalin isi heap-nya. Ownership-nya pindah ke `b`, dan sejak itu `a` nggak boleh dipakai lagi. Perpindahan ini disebut **move**. Contoh berikut mencoba mencetak `player` setelah namanya diserahkan ke `champion`:
 

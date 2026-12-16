@@ -9,10 +9,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Hampir semua orang yang baru belajar Rust sempat bingung melihat dua tipe teks, `String` dan `&str`. Bedanya ada di kepemilikan: `String` punya teksnya sendiri, `&str` cuma meminjam. `&str` sendiri termasuk slice, jadi kita mulai dari situ.
 
-![Isi String di stack dan heap](../../../assets/diagrams/string-layout.svg)
-
-Gambar: [The Rust Project Developers](https://github.com/rust-lang/book), [MIT](https://opensource.org/license/mit).
-
 ## Slice
 
 Misalkan kamu cuma mau menghitung rata-rata tiga nilai di tengah `score_student`. Menyalin tiga angka itu ke `Vec` baru terasa boros. Rust punya **slice**, reference ke sebagian elemen yang berurutan di memori, yang ditulis `&data[awal..end]` dengan `end` yang nggak ikut terambil. Slice nggak menyalin apa pun, karena isinya cuma pointer ke elemen pertama plus panjangnya.
@@ -45,6 +41,12 @@ Range `1..4` mengambil indeks 1, 2, dan 3, jadi nilai 70 di indeks 4 nggak ikut.
 ## `&str` dan `String`
 
 Teks juga bisa di-slice, dan hasilnya `&str` (string slice), slice ke teks UTF-8. String literal kayak `"halo"` bertipe `&'static str` karena teksnya tertanam di binary, dan teks itu nggak bisa diubah. Kalau kamu perlu menambah teks, misalnya memberi keterangan berat di belakang nama produk, yang dipakai `String`. Tipe ini menyimpan teksnya di heap, memegang ownership atas teks itu, dan bisa bertambah panjang.
+
+Gambar berikut memperlihatkan isi sebuah `String` di memori: pointer ke teks di heap, panjang, dan kapasitas.
+
+![Isi String di stack dan heap](../../../assets/diagrams/string-layout.svg)
+
+Gambar: [The Rust Project Developers](https://github.com/rust-lang/book), [MIT](https://opensource.org/license/mit).
 
 | | `&str` | `String` |
 |---|---|---|
