@@ -18,9 +18,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # Repo ini memakai object format SHA-256. actions/checkout belum mendukungnya
-      # (https://github.com/actions/checkout/issues/1843): ia membuat repo SHA-1 lalu gagal
-      # dengan "couldn't find remote ref <sha>". Jadi checkout dilakukan manual.
+      # This repo uses the SHA-256 object format. actions/checkout doesn't support it yet
+      # (https://github.com/actions/checkout/issues/1843): it creates a SHA-1 repo and then fails
+      # with "couldn't find remote ref <sha>". So we do the checkout by hand.
       - name: Checkout (repo SHA-256)
         env:
           TOKEN: ${{ github.token }}
