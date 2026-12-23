@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Imagine you have a list of scores for a class, and you need to pick out the ones who passed, add a bonus, and work out the average. With an ordinary loop, every step needs a temporary variable and its own `push`. In Rust, this kind of work is usually written as a chain of methods on an **iterator**, an object that hands over values one at a time, and the result is still as fast as a hand-written loop.
+On a conveyor belt, things come to you one after another, and each worker does one job with them. Imagine you have the scores of a class. You want to find everyone who passed, add a bonus, and work out the average. With a normal loop, every step needs its own variable and its own `push`. In Rust, you usually write this as a chain of methods on an **iterator**. That's an object that gives you one value after another. And it's still as fast as a loop that you write by hand.
 
 ## The `Iterator` trait and `next`
 
-The easiest way to see how an iterator works is to call `next` yourself. This method is the only one the `Iterator` trait requires: each call returns `Some` holding the next value, and `None` once the data runs out.
+The easiest way to see how an iterator works is to call `next` yourself. It's the only method that the `Iterator` trait needs. Each call gives you `Some` with the next value, and `None` when there are no more.
 
 ```rust
 fn main() {
@@ -32,13 +32,13 @@ Some("Cici")
 None
 ```
 
-`queue` only holds three names, so the fourth call gives `None`. A `for` loop does the same thing behind the scenes: it keeps calling `next` until it meets `None`.
+There are only three names in `queue`, so the fourth call gives `None`. A `for` loop does the same for you: it calls `next` again and again until it gets `None`.
 
 ## `iter`, `iter_mut`, and `into_iter`
 
-These three methods all make an iterator from a collection, but what you receive at each step is different.
+All three of these methods make an iterator from a collection, but you get something different at each step.
 
-`iter()` hands out `&T` borrows, so `score` below is still whole and can be used again. If you want to change the elements, use `iter_mut()`, which gives `&mut T`. `into_iter()` takes ownership of each element (`T`), so `name` can't be used any more after the loop finishes. If you write `for` more often, the three are equal to `for x in &v`, `for x in &mut v`, and `for x in v`.
+`iter()` lends you `&T`, so `score` below is still complete, and you can use it again. If you want to change the elements, use `iter_mut()`, which gives you `&mut T`. `into_iter()` gives you the elements themselves (`T`) and makes you their owner, so you can't use `name` anymore after the loop. If you prefer `for`, the three are the same as `for x in &v`, `for x in &mut v`, and `for x in v`.
 
 ```rust
 fn main() {
@@ -68,11 +68,11 @@ RINA
 DODI
 ```
 
-In the second loop, `*n += 5` changes the numbers right inside the vector, which is why `score` turns into `[75, 90, 65]`.
+In the second loop, `*n += 5` changes the numbers right in the vector, so `score` becomes `[75, 90, 65]`.
 
 ## Adapters and consumers
 
-The methods on an iterator roughly fall into two groups. **Adapters** like `map`, `filter`, `enumerate`, `zip`, `take`, `skip`, and `rev` turn one iterator into a new iterator. **Consumers** like `collect`, `sum`, `count`, `max`, `any`, `find`, and `fold` pull values from the iterator to produce one final value. `any` and `find` stop as soon as they find what they are looking for, and the rest run until the end. The example below uses the scores of six students:
+There are roughly two groups of methods. **Adapters** like `map`, `filter`, `enumerate`, `zip`, `take`, `skip`, and `rev` turn one iterator into a new one. **Consumers** like `collect`, `sum`, `count`, `max`, `any`, `find`, and `fold` take the values out and make one final result. `any` and `find` stop as soon as they find what they look for, and the others go on to the end. The example below uses the scores of six students:
 
 ```rust
 fn main() {
@@ -99,9 +99,9 @@ Total: 418, average: 69.7
 Any score of 100? false
 Highest: Some(92)
 ```
-The scores 45 and 55 are filtered out, and the rest go into `pass`. In that chain, `.copied()` turns `&i32` into `i32` so the `|&n|` pattern in `filter` stays simple. The annotations `Vec<i32>` and `i32` also have to be written, because `collect` and `sum` can't guess the result type you want.
+The scores 45 and 55 are filtered out, and the others are in `pass`. In that chain, `.copied()` turns `&i32` into `i32`, so the pattern `|&n|` in `filter` stays simple. You also have to write the types `Vec<i32>` and `i32`, because `collect` and `sum` can't guess what you want.
 
-The chain can be as long as you need. Below, `zip` pairs names with scores, `enumerate` adds a serial number, then a few other combinations are tried:
+A chain can be as long as you need. Below, `zip` puts names and scores together, and `enumerate` adds a number. After that, you see a few more combinations:
 
 ```rust
 fn main() {
@@ -118,8 +118,8 @@ fn main() {
     let total_letter = student.iter().fold(0, |acc, name| acc + name.len());
     println!("Total letters: {total_letter}");
 
-    let first_di_top_90 = student.iter().zip(score).find(|(_, s)| *s > 90);
-    println!("{:?}", first_di_top_90);
+    let first_above_90 = student.iter().zip(score).find(|(_, s)| *s > 90);
+    println!("{:?}", first_above_90);
 
     let countdown: Vec<&str> = student.iter().rev().skip(1).copied().collect();
     println!("{:?}", countdown);
@@ -136,11 +136,11 @@ Total letters: 16
 Some(("Citra", 95))
 ["Citra", "Bayu", "Ani"]
 ```
-In `even_square`, `1..=10` actually has five even numbers, but `take(3)` only passes on the first three.
+In `even_square`, `1..=10` really has five even numbers, but `take(3)` only lets the first three through.
 
 ## Iterators are lazy
 
-Look at the order of the output below. The text "nothing calculated yet" shows up first, even though `map` is written above it.
+Look at the order of the output below. You see the text "nothing calculated yet" first, even though `map` comes before it in the code.
 
 ```rust
 fn main() {
@@ -163,15 +163,15 @@ calculating 200
 calculating 300
 [200, 400, 600]
 ```
-An adapter does nothing until a consumer pulls its values. As long as there is no `collect` (or `for`, `sum`, and the like), `process` is just a plan. The closure inside `map` only runs when `collect` asks for the values one by one.
+An adapter does nothing until a consumer asks for the values. Without a `collect` (or `for`, `sum`, and so on), `process` is only a plan. The closure in `map` runs when `collect` asks for the values, one by one.
 
 <Aside type="caution">
-The line `v.iter().map(...);` with no consumer never runs its closure. The compiler usually warns you with "unused `Map` that must be used". If all you need is a side effect like `println!`, use `for` or `for_each`.
+In the line `v.iter().map(...);`, there's no consumer, so the closure never runs. The compiler usually warns you: "unused `Map` that must be used". If you only want a side effect like `println!`, use `for` or `for_each`.
 </Aside>
 
 ## Making your own iterator
 
-An iterator doesn't have to come from a collection. A rocket launch countdown, for example, only needs one number that keeps shrinking. Just implement the `Iterator` trait for your struct by setting `type Item` and writing `next`. All the adapters and consumers (`filter`, `sum`, `for`, and the rest) can then be used with no extra code.
+An iterator doesn't need a collection. For the countdown of a rocket, you only need one number that gets smaller. Implement the `Iterator` trait for your struct: set `type Item` and write `next`. After that, you can use all the adapters and consumers (`filter`, `sum`, `for`, and the rest) without any extra code.
 
 ```rust
 struct Countdown {
@@ -210,11 +210,10 @@ fn main() {
 Liftoff!
 Sum of odd numbers from 5 to 1: 9
 ```
-On the last line, `filter` goes through 5, 4, 3, 2, 1 and keeps 5, 3, and 1, which add up to 9.
+In the last line, `filter` goes through 5, 4, 3, 2, 1 and keeps 5, 3, and 1. Together, that's 9.
 
 ## Summary
 
-- The core of every iterator is `next`, which returns `Some(score)` until the data runs out, then `None`.
-- `iter()`, `iter_mut()`, and `into_iter()` give `&T`, `&mut T`, and `T` respectively.
-- Adapters like `map` and `filter` build a chain, and then a consumer like `collect` or `sum` runs it. With no consumer, nothing happens.
-- Any struct can become an iterator with just `type Item` and `next`, and it gets every other method for free.
+At the center of every iterator is `next`. It gives you `Some(value)` until there's no more data, and then `None`. With `iter()`, `iter_mut()`, and `into_iter()`, you get `&T`, `&mut T`, and `T`.
+
+Adapters like `map` and `filter` build a chain, and a consumer like `collect` or `sum` runs it. Without a consumer, nothing happens. Any struct can be an iterator. You only need `type Item` and `next`, and you get all the other methods for free.

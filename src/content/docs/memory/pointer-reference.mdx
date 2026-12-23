@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-In Python, JavaScript, or Java, memory is left to a garbage collector, and you rarely need to know where a value is stored. Rust has no garbage collector, so that question starts to matter. Ownership, borrowing, and lifetimes in the chapters ahead will make much more sense once you have a picture of the stack, the heap, and references.
+You can carry a small notebook in your pocket. A piano stays at home, and you only carry the address. A program has two places like that. In Python, JavaScript, or Java, the garbage collector takes care of memory, and you rarely need to know where a value is. Rust has no garbage collector, so for you, it matters. The next chapters are about ownership, borrowing, and lifetimes. They're much easier when you have a picture of the stack, the heap, and references.
 
 ## Stack and heap
 
-Local variables are usually placed on the stack. This area is fast because data goes in and out in order, but the size of each value has to be certain at compile time, for example `i32`, `bool`, or `[u8; 4]`. A city name typed by a user can't be treated that way, because its length is only known while the program runs and can change. Data like the contents of a `String` and a `Vec` is kept on the heap, and what stays on the stack is only a pointer (the memory address of that data) plus its length and capacity.
+Local variables are usually on the stack. It's fast, because data goes in and out in order. But the compiler must know the size of each value, for example `i32`, `bool`, or `[u8; 4]`. That doesn't work for the name of a city that a user types in. You only know its length while the program runs, and it can change. So the content of a `String` or a `Vec` is on the heap. On the stack, there's only a pointer (the address of that data in memory), plus the length and the capacity.
 
 ```rust
 use std::mem::size_of;
@@ -32,11 +32,11 @@ temperature = 31, size of i32 = 4 bytes
 city = Bandung, size of String = 24 bytes
 score = 95, size of Box<u8> = 8 bytes
 ```
-Look at the number 24 on the `city` line. Whether it holds "Bandung" or a whole paragraph, the `String` part on the stack stays 24 bytes on a 64-bit machine, because only the text on the heap grows. `score` is similar: its number 95 is on the heap, and the stack only holds an 8-byte pointer. If you want to put a single value on the heap, `Box<T>` is the simplest way.
+Look at the number 24 in the `city` line. It doesn't matter if the text is "Bandung" or a whole paragraph. On a 64-bit machine, the part of a `String` that's on the stack always takes 24 bytes, because only the text on the heap grows. `score` is similar. The number 95 is on the heap, and the stack only has a pointer of 8 bytes. If you want to put one single value on the heap, `Box<T>` is the easiest way.
 
 ## References: borrowing without copying
 
-Often a piece of code only needs to look at or change data owned by another variable, without copying its contents. For this, Rust provides **references**, pointers that the compiler guarantees always point at valid data. A reference is made with `&` if it is only for reading, or `&mut` if the data is to be changed, and the value it points to is fetched with the dereference operator `*`.
+Often, some code only needs to look at the data of another variable, or change it, without a copy. For that, Rust has **references**. They're pointers, and the compiler makes sure that they always point to valid data. You make one with `&` if you only want to read, or with `&mut` if you want to change the data. To get the value behind it, you use the dereference operator `*`.
 
 ```rust
 fn main() {
@@ -55,11 +55,11 @@ fn main() {
 stock = 12, r = 12, *r + 1 = 13
 lives left 2
 ```
-`r` is printed as 12, exactly the same as `stock`, because `println!` shows the value a reference points to. The line `*hit -= 1` also changes `lives` itself, which is why what's left is 2. You can see the address with the format `{:p}`, and the number will differ every time the program runs.
+`r` is printed as 12, just like `stock`, because `println!` shows the value that a reference points to. The line `*hit -= 1` changes `lives` itself, so 2 are left. If you want to see the address, use the format `{:p}`. You get another number every time you run the program.
 
 ## References as function parameters
 
-In everyday code, references show up most often in function parameters. `total_shopping` only needs to add up the contents of the cart, so its parameter is `&Vec<u32>`. `add_shipping` needs to add an element, so its parameter is `&mut`. Both borrow `cart` without copying or taking over its contents.
+In everyday code, you see references most often as parameters of functions. `total_shopping` only adds up what's in the cart, so its parameter is `&Vec<u32>`. `add_shipping` has to add an element, so it needs `&mut`. Both borrow `cart`. They don't copy it, and they don't become its owner.
 
 ```rust
 fn total_shopping(price: &Vec<u32>) -> u32 {
@@ -89,11 +89,11 @@ subtotal: 45500
 total + shipping: 55500
 cart contents: [15000, 22500, 8000, 10000]
 ```
-You may wonder why `price.push(...)` in `add_shipping` is written without a `*`, even though `price` is a reference. Method calls in Rust automatically auto-deref, so the long form `(*price).push(...)` doesn't need to be written.
+Maybe you wonder why `price.push(...)` in `add_shipping` has no `*`, even though `price` is a reference. When you call a method, Rust does that for you (it's called auto-deref). So you don't have to write the long form `(*price).push(...)`.
 
 ## Comparing references
 
-If you have written C, you might think `==` on two references compares addresses. In Rust, `==` compares the values pointed to. To check whether two references point to the same location, there is `std::ptr::eq`.
+If you know C, you may think that `==` on two references compares the addresses. In Rust, `==` compares the values that they point to. If you want to know whether two references point to the same place, use `std::ptr::eq`.
 
 ```rust
 fn main() {
@@ -114,15 +114,18 @@ ra == rb? true
 is the address of ra the same as rb? false
 is the address of ra the same as ra2? true
 ```
-`a` and `b` both hold 7, so `ra == rb` gives `true` even though the two live at different addresses. Only `ra` and `ra2` really point at the same variable.
+`a` and `b` are both 7, so `ra == rb` is `true`, even though they're at different addresses. Only `ra` and `ra2` really point to the same variable.
 
 <Aside type="note">
-Besides references, Rust has raw pointers, `*const T` and `*mut T`, whose validity isn't guaranteed by the compiler. Dereferencing a raw pointer is only allowed inside an `unsafe` block, and in everyday code you will almost never need it.
+Rust also has raw pointers, `*const T` and `*mut T`. For those, the compiler doesn't promise that they're valid. You can only read what's behind them in an `unsafe` block, and in everyday code, you almost never need that.
 </Aside>
 
 ## Summary
 
-- The stack holds data whose size is certain at compile time, and the heap holds data whose size is dynamic.
-- The contents of `String`, `Vec`, and `Box` are on the heap. The stack only holds a pointer to them, plus the length and capacity for `String` and `Vec`.
-- `&x` borrows to read, `&mut x` borrows to change, and `*r` fetches the value pointed to.
-- Methods can be called directly through a reference thanks to auto-deref. `==` compares values, and addresses are compared with `std::ptr::eq`.
+The stack holds data with a size that the compiler knows, and the heap holds data that can grow. The content of `String`, `Vec`, and `Box` is on the heap. The stack only has a pointer to it, and for `String` and `Vec` also the length and the capacity.
+
+With `&x`, you borrow to read, and with `&mut x`, you borrow to change. `*r` gives you the value behind a reference. Thanks to auto-deref, you can call methods directly on a reference. `==` compares values, and `std::ptr::eq` compares addresses.
+
+---
+
+**Reviewer's Note:** For a function that only reads, `&[u32]` is a better parameter than `&Vec<u32>`. You can then also call it with an array or with a part of a vector, and it's just as fast. Clippy warns you about `&Vec<T>` too. The chapter about String and &str shows the same idea for text.

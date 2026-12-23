@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Working out the return deadline for a book or adding up the length of running workouts looks trivial, until you have to think about the change of month. Rust's standard library only gives the basic tools: measuring durations and reading the system clock. For calendar work like formatting dates, parsing, or adding days, almost every project uses the `chrono` crate.
+"See you in 30 days" sounds easy, until you have to count across the end of February. The return date for a library book or the total time of your training runs look like small tasks, but dates are full of surprises. The standard library of Rust only has the basic tools: it can measure how long something takes and read the system clock. For work with a calendar, like formatting dates, parsing them, or adding days, almost every project uses the `chrono` crate.
 
 ## `Duration`: a length of time
 
-The workout durations below are kept as `std::time::Duration`, which records the length of a span of time, for example "5 minutes", without knowing when that span began. Its value can be made from seconds, milliseconds, and other units, then added or multiplied like an ordinary number.
+Below, the length of each training is a `std::time::Duration`. It stores how long something takes, for example "5 minutes", and it doesn't know when that started. You can make one from seconds, milliseconds, and other units. Then you can add and multiply it like a normal number.
 
 ```rust
 use std::time::Duration;
@@ -32,11 +32,11 @@ Total: 3901s
 In seconds: 3901
 In minutes: 65.02
 ```
-A 300 second warm-up plus two runs of 1800.5 seconds gives 3901 seconds, and the format `{:?}` shows it with the unit `s`.
+A warm-up of 300 seconds plus two runs of 1800.5 seconds is 3901 seconds, and the format `{:?}` shows it with the unit `s`.
 
 ## `Instant`: a stopwatch
 
-To measure how long a process takes, you need a stopwatch. `Instant::now()` records a point in time from a monotonic clock, a clock that never goes backward even if the system time is changed, then `elapsed()` works out the time that has passed since that point.
+To measure how long something takes, you need a stopwatch. `Instant::now()` stores a point in time from a monotonic clock. That's a clock that never goes back, even if someone changes the system time. Then `elapsed()` tells you how much time has passed since then.
 
 ```rust title="main.rs"
 use std::time::Instant;
@@ -60,11 +60,11 @@ Count 14999995, finished in 31.2521ms
 Or 31 milliseconds
 ```
 
-The number `31.2521ms` depends on the speed of the computer, so the result on your computer will differ.
+The number `31.2521ms` depends on how fast the computer is, so you'll get another one.
 
 ## `SystemTime`: the wall clock
 
-If what you need is a Unix timestamp, the number of seconds since 1 January 1970 UTC, read the system clock through `SystemTime::now()`. `duration_since` returns a `Result`, because the system clock may have been set back to before `UNIX_EPOCH`.
+Maybe you need a Unix timestamp, the number of seconds since 1 January 1970 UTC. Then read the system clock with `SystemTime::now()`. `duration_since` returns a `Result`, because maybe someone has set the clock to a time before `UNIX_EPOCH`.
 
 ```rust title="main.rs"
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -82,17 +82,17 @@ fn main() {
 Unix timestamp: 1796942450
 ```
 
-The value goes up every second. `SystemTime` knows nothing about dates, months, or time zones, so for those you need `chrono`.
+The value goes up every second. `SystemTime` knows nothing about dates, months, or time zones. For those, you need `chrono`.
 
 ## Adding `chrono`
 
-Because `chrono` isn't part of the standard library, add it first through Cargo from your project folder:
+`chrono` isn't part of the standard library, so first add it with Cargo in your project folder:
 
 ```bash
 cargo add chrono
 ```
 
-After that, `Cargo.toml` has one new line. Cargo usually writes the full version number, like `0.4.46`, and the short form below is valid too:
+After that, there's one new line in `Cargo.toml`. Cargo usually writes the full version number, like `0.4.46`, but the short form below is fine too:
 
 ```toml
 [dependencies]
@@ -101,7 +101,7 @@ chrono = "0.4"
 
 ## The current time and formatting
 
-`Local::now()` gives the date and time in the computer's time zone, down to fractions of a second and the offset. A raw form like that is rarely shown as it is. Usually you tidy it with `format` and patterns like `%Y` for the year, `%m` for the month, `%d` for the day of the month, `%H:%M:%S` for the time, `%A` for the weekday name, and `%B` for the month name. If you need the numbers, the traits `Datelike` and `Timelike` give methods like `year()` and `hour()`.
+`Local::now()` gives you the date and the time in the time zone of the computer, with fractions of a second and the offset. You rarely want to show it like that. Usually, you use `format` with patterns like `%Y` for the year, `%m` for the month, `%d` for the day, `%H:%M:%S` for the time, `%A` for the name of the weekday, and `%B` for the name of the month. If you need the numbers, the traits `Datelike` and `Timelike` give you methods like `year()` and `hour()`.
 
 ```rust title="src/main.rs"
 use chrono::{Datelike, Local, Timelike};
@@ -125,11 +125,11 @@ Full      : Friday, 11 December 2026 05:40
 Year 2026 month 12 hour 5
 ```
 
-The output above is only an example, because what shows on your screen is the time when the program runs. Notice also that `hour()` gives 5 with no leading zero, unlike `%H`. By default, the weekday and month names from `chrono` are in English.
+This output is only an example, because on your screen, you see the time when you run the program. Also look at `hour()`. It gives 5 without a zero in front, and `%H` gives you one with it. By default, `chrono` uses English names for weekdays and months.
 
 ## Parsing text into a date
 
-Dates often arrive as text, for example "17-08-2005" from a form. `NaiveDate` (a date with no time zone) and `NaiveDateTime` (a date plus a time) both have `parse_from_str`, with the same patterns as `format`. The result is a `Result`, because the text may not be valid.
+Dates often come in as text, for example "17-08-2005" from a form. `NaiveDate` (a date without a time zone) and `NaiveDateTime` (a date with a time) both have `parse_from_str`. It uses the same patterns as `format`. You get a `Result`, because the text may be wrong.
 
 ```rust title="src/main.rs"
 use chrono::{Datelike, NaiveDate, NaiveDateTime};
@@ -156,11 +156,11 @@ Concert: 01 Mar 2025 at 19.30
 Failed to parse: input is out of range
 ```
 
-The text "31-02-2025" fits the pattern, but is still rejected because 31 February doesn't exist.
+The text "31-02-2025" fits the pattern, but you still get an error, because there's no 31 February.
 
 ## Durations and adding days
 
-Back to the library. A book is borrowed on 25 January with a loan period of 14 days. Adding `Days::new(14)` to that date gives 8 February, and `chrono` takes care of the change of month. The difference between two dates is worked out with `signed_duration_since`, which gives a `TimeDelta`, and its value can then be read through `num_days()`, `num_hours()`, and similar methods.
+Back to the library. Someone borrows a book on 25 January for 14 days. If you add `Days::new(14)` to that date, you get 8 February, and `chrono` takes care of the new month. For the time between two dates, use `signed_duration_since`. It gives you a `TimeDelta`, and you can read it with `num_days()`, `num_hours()`, and similar methods.
 
 ```rust title="src/main.rs"
 use chrono::{Days, NaiveDate, TimeDelta};
@@ -189,15 +189,18 @@ Movie 2 hours 15 minutes
 30 days before the due date: 2025-01-09
 ```
 
-The book was returned on 12 February, four days past the deadline, so the fine is 4 times Rp2,000.
+The book came back on 12 February, four days too late, so the fine is 4 times Rp2,000.
 
 <Aside type="caution">
-`from_ymd_opt` returns an `Option` because a date like 2025-02-30 is invalid. For data from user input, handle `None` or `Err` properly, and don't just `unwrap()`. One more thing: how long a process takes should be measured with `Instant`, because the system clock that `SystemTime` reads can change through NTP synchronization or be changed by hand.
+`from_ymd_opt` returns an `Option`, because there are dates like 2025-02-30 that don't exist. If the data comes from a user, handle `None` or `Err`, and don't just call `unwrap()`. And if you want to know how long something takes, use `Instant`. `SystemTime` reads the system clock, and that can change, by NTP or by hand.
 </Aside>
 
 ## Summary
 
-- From the standard library, `Duration` holds a span of time, `Instant` is a monotonic stopwatch, and `SystemTime` reads the system clock for timestamps.
-- For calendar work, add `chrono` with `cargo add chrono`, then show `Local::now()` through patterns like `format("%d/%m/%Y")`.
-- `NaiveDate::parse_from_str` turns text into a date and returns a `Result`, so an impossible date like 31 February is caught.
-- A date can be shifted with `+ Days::new(n)`, and the difference is worked out with `signed_duration_since`.
+In the standard library, `Duration` is a length of time, `Instant` is a stopwatch that never goes back, and `SystemTime` reads the system clock for timestamps. For work with a calendar, add `chrono` with `cargo add chrono`. Then show `Local::now()` with a pattern like `format("%d/%m/%Y")`.
+
+`NaiveDate::parse_from_str` turns text into a date. It returns a `Result`, so you notice a date like 31 February that doesn't exist. You move a date with `+ Days::new(n)`, and you get the time between two dates with `signed_duration_since`.
+
+---
+
+**Reviewer's Note:** `Local::now()` is good for showing the time to a person. If you store times or send them to another computer, use UTC (`Utc::now()`), and only convert when you show them. Otherwise, the same time means something else on a server in another time zone, and in countries with daylight saving time, one hour exists twice a year.

@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Some of the instructions in Rust code are aimed at the compiler: generate a `Debug` implementation for this struct, don't warn about a function that isn't used yet, include this module only during tests, or warn anyone who still calls an obsolete function. Instructions like these are written as **attributes**, metadata shaped like `#[...]` that is attached to code.
+On a parcel, you put a sticker that says "fragile". It isn't part of the content, but it tells people how to handle it. In Rust code, you can put stickers for the compiler: write `Debug` for this struct, don't warn about a function that I don't use yet, only use this module in tests, or warn everyone who still calls an old function. They're called **attributes**, and they look like `#[...]`.
 
 ## Outer and inner attributes
 
-The two forms differ by just one exclamation mark. An outer attribute `#[...]` applies to the item right below it, whether a function, struct, module, or even a `let` statement. An inner attribute `#![...]` applies to the item that wraps it, so if it is written on the very first line of `main.rs` or `lib.rs`, its scope is the whole crate. The example below uses the inner form:
+There are two forms, and only an exclamation mark is different. An outer attribute `#[...]` is for the item right below it: a function, a struct, a module, or even a `let` statement. An inner attribute `#![...]` is for the item around it. So in the very first line of `main.rs` or `lib.rs`, it's for the whole crate. The example below uses the inner form:
 
 ```rust
 #![allow(dead_code)]
@@ -33,11 +33,11 @@ fn main() {
 ```text
 Enums and functions that are not used yet do not trigger a warning
 ```
-Try deleting the line `#![allow(dead_code)]`, then compile again. Warnings will appear for `Season` and `prediction_tomorrow`, because neither is ever used.
+Delete the line `#![allow(dead_code)]` and compile again. You'll get warnings for `Season` and `prediction_tomorrow`, because nobody uses them.
 
 ## `#[derive]`
 
-Printing a struct with `{:?}`, duplicating it with `.clone()`, and comparing it with `==` each need a trait implementation: `Debug`, `Clone`, and `PartialEq`. Writing all three by hand for the struct `Grade` would take many lines that say the same thing again and again. `derive` tells the compiler to generate them automatically.
+To print a struct with `{:?}`, copy it with `.clone()`, and compare it with `==`, you need three traits: `Debug`, `Clone`, and `PartialEq`. If you wrote them all by hand for the struct `Grade`, you'd have many lines that say the same thing again and again. With `derive`, the compiler writes them for you.
 
 ```rust
 #[derive(Debug, Clone, PartialEq)]
@@ -59,11 +59,11 @@ fn main() {
 Grade { student: "Budi", score: 88 }
 Exactly equal? true
 ```
-Traits get their own chapter later. For now, just look at the result: `original` can be printed, copied into `copy`, then compared, without a single line of `impl`.
+Traits have their own chapter. For now, just look at what you get. You can print `original`, copy it into `copy`, and compare the two, without a single line of `impl`.
 
 ## `#[allow]`
 
-While prototyping, you may keep a function that hasn't been called yet on purpose, like `feature_discount_later`. To make the compiler stop pointing it out, attach `allow` with the name of the lint. The effect only covers the item it is attached to, so `#[allow(unused_variables)]` above `let backup` doesn't affect other variables.
+While you try things out, you may keep a function that nobody calls yet, like `feature_discount_later`. If you don't want to hear about it, add `allow` with the name of the lint. It only works for the item that it's on. So `#[allow(unused_variables)]` above `let backup` changes nothing for other variables.
 
 ```rust
 #[allow(dead_code)]
@@ -82,11 +82,11 @@ fn main() {
 ```text
 Clean compile without warnings
 ```
-The opposite direction works too: `#[warn(...)]` turns a lint on as a warning, and `#[deny(...)]` turns it into an error.
+It also works the other way round. `#[warn(...)]` turns a lint on as a warning, and `#[deny(...)]` turns it into an error.
 
 ## `#[deprecated]`
 
-Say you have written `average` to replace `mean`, but other code still calls `mean`. Instead of deleting it right away, mark the old function with `deprecated`. The code that calls it keeps working, but the compiler shows a warning carrying your note.
+Say you wrote `average` to replace `mean`, but some code still calls `mean`. You don't have to delete it right away. Mark the old function with `deprecated`. The code that calls it still works, but the compiler shows a warning with your note.
 
 ```rust
 #[deprecated(since = "1.2.0", note = "use `average` instead")]
@@ -104,7 +104,7 @@ fn main() {
 }
 ```
 
-When compiled, the warning points right at the line that still calls `mean`:
+When you compile, the warning shows you the line that still calls `mean`:
 
 ```text
 warning: use of deprecated function `mean`: use `average` instead
@@ -114,7 +114,7 @@ warning: use of deprecated function `mean`: use `average` instead
    |                               ^^^^^^
 ```
 
-The program still runs, and the average of 80, 90, and 76 comes out as 82:
+The program still runs, and the average of 80, 90, and 76 is 82:
 
 ```text
 Average: 82
@@ -122,7 +122,7 @@ Average: 82
 
 ## `#[cfg(test)]` and `#[test]`
 
-Test code shouldn't be carried into the finished program. `#[cfg(test)]` takes care of that through *conditional compilation*: the `tests` module is only compiled when you run `cargo test`, so it doesn't get into the result of `cargo build`. Inside that module, every function marked `#[test]` counts as one unit test.
+You don't want your test code in the finished program. `#[cfg(test)]` takes care of that with *conditional compilation*. The module `tests` is only compiled when you run `cargo test`, so it isn't part of what `cargo build` makes. In that module, every function with `#[test]` is one unit test.
 
 ```rust
 fn pass(score: u8) -> bool {
@@ -148,7 +148,7 @@ mod tests {
 ```text
 Does a score of 80 pass? true
 ```
-Running the program normally only prints the one line above. The tests only run through `cargo test`:
+If you run the program normally, you only see the one line above. The tests only run with `cargo test`:
 
 ```text
 running 1 test
@@ -157,15 +157,14 @@ test tests::pass_threshold ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ```
 
-`use super::*;` brings every item from the parent module into the test module, including the private `pass`. The test `pass_threshold` deliberately checks right at the boundary: 75 must pass, 74 must not.
+`use super::*;` brings every item from the parent into the test module, even the private `pass`. The test `pass_threshold` checks right at the limit, on purpose: 75 must pass, and 74 must not.
 
 <Aside type="caution">
-`#[allow(dead_code)]` above one function doesn't carry over to the next function, because an outer attribute only attaches to one item. If it needs to cover a whole file or crate, use the inner form `#![...]` on the very first line.
+`#[allow(dead_code)]` above one function does nothing for the next one, because an outer attribute is only for one item. If you want it for a whole file or crate, use the inner form `#![...]` in the very first line.
 </Aside>
 
 ## Summary
 
-- An outer `#[...]` attaches to the one item below it, while an inner `#![...]` applies to the item that wraps it, for example the whole crate.
-- `#[derive(Debug, Clone, PartialEq)]` tells the compiler to write the trait implementations for you.
-- `#[allow(...)]` silences a certain lint locally, and `#[deprecated]` shows a warning when an old API is used.
-- `#[cfg(test)]` and `#[test]` keep test code separate from the main program.
+An outer `#[...]` is for the one item below it. An inner `#![...]` is for the item around it, for example the whole crate. With `#[derive(Debug, Clone, PartialEq)]`, the compiler writes these traits for you.
+
+`#[allow(...)]` turns off one lint in one place, and `#[deprecated]` warns people who use an old API. `#[cfg(test)]` and `#[test]` keep your test code out of the main program.

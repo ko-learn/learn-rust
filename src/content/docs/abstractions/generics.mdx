@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Say you need a function that finds the largest value in a list of student scores, then in a list of temperatures, then in a set of letters. Without generics, a function with exactly the same body has to be written three times, for `i32`, `f64`, and `char`. Generics let you write one function or struct for many types at once. You have actually been using them already, because `Vec<T>`, `Option<T>`, and `Result<T, E>` are all generic.
+A cookie cutter doesn't care whether the dough has chocolate in it. It always cuts the same shape. Say you need a function that finds the largest value in a list of grades, then in a list of temperatures, then in some letters. Without generics, you'd write the same function three times, for `i32`, `f64`, and `char`. With generics, you write one function or struct for many types. You've already used them, because `Vec<T>`, `Option<T>`, and `Result<T, E>` are all generic.
 
 ## Generic functions
 
-A type parameter is written inside `<...>` after the function name. `largest` below also adds a trait bound, because without a bound, the compiler doesn't know which operations are allowed on `T`.
+You write a type parameter inside `<...>` after the name of the function. `largest` below also has a trait bound. Without one, the compiler doesn't know what you're allowed to do with a `T`.
 
 ```rust
 fn largest<T: PartialOrd + Copy>(data: &[T]) -> T {
@@ -40,7 +40,7 @@ Highest temperature: 31.2
 Highest score: 92
 Largest letter: x
 ```
-The `PartialOrd` bound is needed for `>`, and `Copy` is needed because `data[0]` and `&x` copy a value out of the slice. The version below is written with no bounds at all. The need for `Copy` is avoided by returning `&T`, but the code is still rejected because of `>`:
+You need the bound `PartialOrd` for the `>`. And you need `Copy`, because `data[0]` and `&x` copy a value out of the slice. The version below has no bounds at all. It returns `&T`, so it doesn't need `Copy`. But the compiler still refuses it because of the `>`:
 
 ```rust title="error"
 fn largest<T>(data: &[T]) -> &T {
@@ -64,7 +64,7 @@ error[E0369]: binary operation `>` cannot be applied to type `&T`
 
 ## Generic structs
 
-A weather record sometimes holds a temperature, and sometimes only whether it rained. `Record<T>` holds both with one definition. `Pair<K, V>` shows that a struct may have more than one type parameter, and each parameter may be filled with a different type.
+A weather record sometimes holds a temperature, and sometimes only whether it rained. `Record<T>` can hold both, and you only write it once. In `Pair<K, V>`, you see that a struct can have more than one type parameter, and each one can be another type.
 
 ```rust
 struct Record<T> {
@@ -94,11 +94,11 @@ Bogor: true
 humidity = 80
 ```
 
-Even though the struct is written once, `temperature` has the type `Record<f64>` and `rain` has the type `Record<bool>`.
+You wrote the struct only once, but `temperature` is a `Record<f64>`, and `rain` is a `Record<bool>`.
 
 ## Methods on generic types
 
-Not every method makes sense for every type. Rounding a sensor reading is only useful if the reading is a decimal number. So Rust lets you choose: `impl<T>` for methods that apply to every `T`, `impl<T: Trait>` for types that meet a certain bound only, or an `impl` made for one concrete type.
+Not every method makes sense for every type. You can only round a sensor reading if it's a number with decimals. So Rust lets you choose. `impl<T>` is for methods that work with every `T`. `impl<T: Trait>` is only for types with a certain trait. And you can also write an `impl` for just one real type.
 
 ```rust
 use std::fmt::Display;
@@ -140,11 +140,11 @@ Sensor reading: 12.7
 Rounded: 13
 Sensor reading: normal
 ```
-`wind` has the type `Sensor<f64>`, so all three `impl` blocks apply to it. `status` only gets `new` and `report`, and `status.rounded()` won't compile because that method exists only for `Sensor<f64>`.
+`wind` is a `Sensor<f64>`, so it gets all three `impl` blocks. `status` only gets `new` and `report`. `status.rounded()` doesn't compile, because that method is only there for `Sensor<f64>`.
 
 ## Generic enums
 
-`Option<T>` and `Result<T, E>`, mentioned at the start of the chapter, turn out to be ordinary generic enums. `Forecast<T>` below is built the same way, with variants that carry one value, two values, or nothing.
+`Option<T>` and `Result<T, E>` from the start of the chapter are just normal generic enums. `Forecast<T>` below is built in the same way. Its variants hold one value, two values, or nothing.
 
 ```rust
 enum Forecast<T> {
@@ -175,7 +175,7 @@ Data not available yet
 ```
 ## Naming a type explicitly (turbofish)
 
-Usually the compiler can guess `T` from the arguments. The method `parse` is a different story, because from the text "42" alone the compiler can't tell which kind of number you want. In a situation like this, name the type through a variable annotation as in `a`, or through the turbofish syntax `::<>` as in `b` and `list`.
+Usually, the compiler can guess `T` from the arguments. With `parse`, it can't, because the text "42" doesn't tell it which kind of number you want. So you have to name the type. You can write it next to the variable, as in `a`. Or you use the turbofish `::<>`, as in `b` and `list`.
 
 ```rust
 fn main() {
@@ -193,12 +193,15 @@ fn main() {
 ```
 
 <Aside>
-At compile time, Rust makes a copy of the code for each type that is actually used. This process is called monomorphization, and as a result `largest::<i32>`, `largest::<f64>`, and `largest::<char>` become three separate functions. That is why generics don't make a program slower than writing those three functions yourself.
+When you compile, Rust makes a copy of the code for each type that you really use. This is called monomorphization. So `largest::<i32>`, `largest::<f64>`, and `largest::<char>` become three separate functions. That's why generics are just as fast as three functions that you write by hand.
 </Aside>
 
 ## Summary
 
-- A type parameter `<T>` can be used in functions, structs, enums, and `impl`. Trait bounds like `T: PartialOrd + Copy` decide which operations are allowed on `T`.
-- `impl<T>` applies to every type, while `impl Type<f64>` applies to one particular type only.
-- If the compiler can't guess the type, use an annotation or the turbofish `::<T>`.
-- Generics are settled at compile time through monomorphization, so there is no runtime cost.
+You can use a type parameter `<T>` in functions, structs, enums, and `impl`. Trait bounds like `T: PartialOrd + Copy` decide what you're allowed to do with a `T`. `impl<T>` is for every type, and `impl Type<f64>` is only for one.
+
+If the compiler can't guess the type, write it down or use the turbofish `::<T>`. Thanks to monomorphization, generics cost nothing while the program runs.
+
+---
+
+**Reviewer's Note:** Two details about `largest`. If the slice is empty, `data[0]` panics, so real code should return an `Option<T>`, just like `iter().max()` does. And generics aren't completely free: each copy of the code makes the program file bigger and the build slower. That's sometimes a reason to use `dyn Trait`.

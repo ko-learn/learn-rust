@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Greeting cafe customers one by one with the same sentence would mean writing a similar `println!` over and over. It is tidier to wrap the steps under one name, then call it with different customer names. That wrapper is called a function, and you have actually used one from the start: `main`, the entry point of every Rust program.
+A coffee machine has one button for cappuccino. You press it, and all the small steps happen inside. A function is a button like that. Say you want to greet every guest in a cafe with the same sentence. You don't want to write almost the same `println!` again and again. So you put the steps under one name, and you call it with different names of guests. You've already used one function from the start: `main`, where every Rust program begins.
 
 ## Defining and calling
 
-A function is made with `fn`, and its name is written in `snake_case`. Every parameter must be given a type, like `name: &str` and `table: u8` below. `greet_customer` is written below `main` and can still be called, because the order of function definitions in Rust is free.
+You make a function with `fn`, and you write its name in `snake_case`. Every parameter needs a type, like `name: &str` and `table: u8` below. `greet_customer` comes after `main`, and you can still call it, because the order of functions doesn't matter in Rust.
 
 ```rust
 fn main() {
@@ -28,11 +28,11 @@ fn greet_customer(name: &str, table: u8) {
 Hello Rina, please sit at table 2.
 Hello Dodi, please sit at table 1.
 ```
-If you come from Python or C++, you may go looking for default parameters or overloading (two functions with the same name). Rust has neither. If you need variations, just make a function with another name.
+If you come from Python or C++, you may look for default values for parameters, or for overloading (two functions with the same name). Rust has neither. If you need a variation, just make another function with another name.
 
 ## Return values
 
-`area_room` and `price_after_discount` both work something out and hand the result to the caller. The type of the result is written after `->`. At the end of the body there is no `return`, because a function body is also a block expression: the last expression, with no semicolon, automatically becomes the value that is returned.
+`area_room` and `price_after_discount` both work something out and give you the result. You write the type of the result after `->`. There's no `return` at the end, because the body of a function is a block expression too. The last expression, without a semicolon, is automatically the value that you get back.
 
 ```rust
 fn area_room(length: f64, width: f64) -> f64 {
@@ -54,11 +54,11 @@ fn main() {
 Room area: 14 m2
 Jacket price: 200000
 ```
-The area is printed as `14`, not `14.0`, because `{}` shows a whole `f64` with no digits after the decimal point. A function with no `->`, like `greet_customer` above, actually still returns `()`.
+The area is printed as `14` and not `14.0`, because `{}` shows an `f64` without decimals when there are none. A function without `->`, like `greet_customer` above, also returns something: `()`.
 
 ### The semicolon trap
 
-The semicolon rule from the if/else chapter applies here too. `x * x;` on the last line becomes a statement, so `square` produces `()` even though its return type is `i32`.
+The rule about semicolons from the if/else chapter is also true here. `x * x;` in the last line becomes a statement. So `square` gives you `()`, even though it says that it returns an `i32`.
 
 ```rust title="error"
 fn square(x: i32) -> i32 {
@@ -74,11 +74,11 @@ fn main() {
 error[E0308]: mismatched types
 ```
 
-Luckily, the full message is clear enough. The compiler says this function "implicitly returns `()`" and suggests removing the semicolon.
+Luckily, the full message is quite clear. The compiler says that this function "implicitly returns `()`", and it tells you to remove the semicolon.
 
 ## Returning early
 
-A value above 100 is clearly a wrong input, and it is nicer to get rid of it before the main logic runs. The keyword `return` stops the function right there, so it suits handling special cases at the start. This pattern is often called a guard. The normal path is still written as an expression at the end.
+A score above 100 is surely wrong, and it's nicer to handle that before the main logic. `return` stops the function right there, so it's good for special cases at the start. People often call this pattern a guard. The normal path is still an expression at the end.
 
 ```rust
 fn letter_grade(score: u32) -> char {
@@ -110,11 +110,11 @@ fn main() {
 150 -> ?
 ```
 
-The number 150 is caught by the guard and leaves straight away as `'?'` without ever reaching the `if` chain below it.
+The guard catches the number 150, and you get `'?'` right away. It never gets to the `if` chain below.
 
 ## Returning several values
 
-From a list of class scores, you may need three numbers at once: the lowest, the highest, and the average. A function has only one return value, but that value may be a tuple, and the caller just takes it apart with destructuring. The parameter has the type `&[i32]`, a slice, so `stats` can accept an array of any size.
+From the scores of a class, you may need three numbers at once: the lowest, the highest, and the average. A function only has one return value, but that value can be a tuple, and the caller takes it apart with destructuring. The parameter has the type `&[i32]`, a slice, so `stats` works with an array of any size.
 
 ```rust
 fn stats(score: &[i32]) -> (i32, i32, f64) {
@@ -143,15 +143,14 @@ fn main() {
 ```text
 Lowest 60, highest 95, average 79.2
 ```
-Inside the loop, `for &n in score` takes the number straight from each slice element, so `n` is a plain `i32`. The average 79.2 appears because `total` is turned into `f64` before dividing, then `{average:.1}` shows it with one decimal digit.
+In the loop, `for &n in score` takes the number straight out of each element, so `n` is a plain `i32`. The average is 79.2, because `total` becomes an `f64` before the division. Then `{average:.1}` shows it with one decimal.
 
 <Aside type="caution">
-`stats` has one weak point: `score[0]` will panic if the slice is empty. In real code, check first with `score.is_empty()`, or return an `Option`, which will get its own chapter later.
+`stats` has one weak point: if the slice is empty, `score[0]` panics. In real code, first check with `score.is_empty()`, or return an `Option`, which has its own chapter later.
 </Aside>
 
 ## Summary
 
-- A function is written `fn name(param: Type) -> ReturnType { ... }`, and every parameter must have a type. There are no default parameters or overloading.
-- The return value comes from the last expression with no `;`. A function with no `->` returns `()`.
-- `return` is mostly used as a guard to leave early.
-- Several values can be returned at once through a tuple, and a slice parameter `&[T]` accepts an array of any size.
+You write a function as `fn name(param: Type) -> ReturnType { ... }`, and every parameter needs a type. There are no default values for parameters and no overloading. The return value comes from the last expression without a `;`. A function without `->` returns `()`.
+
+People mostly use `return` as a guard, to leave early. With a tuple, you can return several values at once, and a slice parameter `&[T]` takes an array of any size.

@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Seven days of temperatures or the contents of a shopping cart would be a hassle to keep in separate variables one by one. To hold many values at once, Rust has four basic tools: arrays, slices, tuples, and vectors. Each tool serves a slightly different need, and the table at the end of the chapter sums up when to use which.
+An egg box has a fixed number of places, but you can always put one more thing into a shopping bag. When you want to store many values, like the temperatures of a week or the items in a cart, you don't want a variable for each one. Rust has four basic tools for that: arrays, slices, tuples, and vectors. Each one is good for something else, and the table at the end of the chapter helps you choose.
 
 ## Arrays
 
-An array suits data whose count is already fixed, like four exam scores. All elements must be the same type and the count can't change, which is why the size is written into the type: `[T; N]`, for example `[i32; 4]`. Indexes start at 0, and an element can only be changed if the variable is `mut`, like `seat_empty` below.
+Use an array when you know how many values there are, like four exam scores. All elements must have the same type, and the number can't change. So the size is part of the type: `[T; N]`, for example `[i32; 4]`. Indexes start at 0. You can only change an element if the variable is `mut`, like `seat_empty` below.
 
 ```rust
 fn main() {
@@ -37,9 +37,9 @@ Number of scores: 4
 Seats: [true, true, false, true, true]
 Average: 83
 ```
-The `Seats` line is printed with `{:?}`, the Debug format that is handy for looking inside a collection. The average comes out as 83, although the exact result is 83.75, because division between `i32` values drops the fraction.
+The `Seats` line uses `{:?}`, the Debug format. It's handy when you want to look into a collection. The average is 83, but the exact result is 83.75. That's because Rust cuts off the decimals when you divide `i32` values.
 
-In C, an index that goes too far can quietly read memory outside the array. Rust doesn't allow that. If the compiler can already see the index is wrong, like `podium[3]` on an array holding three names, the program is rejected right away.
+In C, a wrong index can read memory outside of the array, and nobody notices. Rust doesn't allow that. If the compiler can already see that the index is wrong, like `podium[3]` on an array with three names, it refuses the program.
 
 ```rust title="error"
 fn main() {
@@ -52,11 +52,11 @@ fn main() {
 error: this operation will panic at runtime
 ```
 
-If the mistake is only discovered while the program runs, for example when the index comes from input, the program stops with a panic `index out of bounds`.
+Sometimes you only find out while the program runs, for example when the index comes from a user. Then the program stops with a panic: `index out of bounds`.
 
 ## Slices
 
-From a week of temperature data, sometimes all you need is the five working days. A slice gives you a kind of "window" onto consecutive elements of an array (or vector) without copying the data. Its type is `&[T]`, and you make one with a range: `&data[start..end]`. The start or end bound may be left empty, like `[5..]` and `[..3]` in this example.
+You have the temperatures of a week, but you only need the five working days. A slice is like a window: it shows you some elements of an array (or vector) that are next to each other, without a copy of the data. Its type is `&[T]`, and you make one with a range: `&data[start..end]`. You can leave out the start or the end, like `[5..]` and `[..3]` in this example.
 
 ```rust
 fn main() {
@@ -82,15 +82,15 @@ First three days: [27, 29, 31]
 Saturday: 26
 Abbreviation: Yogy
 ```
-The cut `&city[0..4]` works the same way, because a string literal `&str` is really a slice too, only one that holds text. The `&` in front means "borrow" the data without becoming its owner. The details are covered in the section on ownership and borrowing.
+`&city[0..4]` works in the same way. A string literal `&str` is really a slice too, one that holds text. The `&` in front means that you "borrow" the data and don't become its owner. You'll read more about that in the section on ownership and borrowing.
 
 <Aside type="caution">
-A range on a `&str` is counted in bytes, and one letter can take more than one byte. `Yogy` is safe because all its letters are ASCII. If the cut lands in the middle of a multi-byte character like `é` or an emoji, the program will panic.
+A range on a `&str` counts bytes, and one letter can take more than one byte. `Yogy` is safe, because all its letters are ASCII. But if you cut in the middle of a character like `é` or an emoji, the program panics.
 </Aside>
 
 ## Tuples
 
-The data for one product at a cash register is usually mixed: a name as text, a price as a number, and the stock status as a `bool`. A tuple can hold all of it in a fixed count even though the types differ. Its elements are accessed with `.0`, `.1`, and so on, or taken apart in one go through destructuring.
+A product at a cash register has a name (text), a price (a number), and maybe a `bool` that says whether you have it in stock. A tuple can hold all of that. The number of values is fixed, but the types can be different. You get the elements with `.0`, `.1`, and so on. Or you take them all out in one go, which is called destructuring.
 
 ```rust
 fn main() {
@@ -112,11 +112,11 @@ Milk Coffee costs 18000 (available: true)
 Milk Coffee -> 18000
 Player position: (3, -2)
 ```
-In the line `let (name, price, _)`, the `_` makes the third value ignored. The empty tuple `()` also showed up in the if/else chapter as the unit type.
+In the line `let (name, price, _)`, the `_` means that you don't need the third value. You also saw the empty tuple `()` in the chapter about if/else, as the unit type.
 
 ## Vectors
 
-The number of items in a shopping cart can't be guessed in advance. For data like this there is `Vec<T>`, which is like an array but whose size can grow and shrink while the program runs. A vector is made with `Vec::new()` or the macro `vec![...]`, filled with `push`, and `pop` takes out its last element.
+You can't know in advance how many items someone puts into a shopping cart. For that, there's `Vec<T>`. It's like an array, but it can grow and shrink while the program runs. You make one with `Vec::new()` or the macro `vec![...]`. You add elements with `push`, and `pop` takes out the last one.
 
 ```rust
 fn main() {
@@ -146,9 +146,9 @@ Removed: Some("milk")
 - 21000
 Item 10: None
 ```
-What `pop()` returns is printed as `Some("milk")`, and `price.get(9)` gives `None` with no panic. Both return an `Option`: `Some(score)` if there is a value, `None` if the vector is empty or the index is out of bounds. `Option` will get its own chapter later.
+`pop()` gives you `Some("milk")`, and `price.get(9)` gives you `None` without a panic. Both return an `Option`. That's `Some(value)` if there's a value, and `None` if the vector is empty or the index doesn't exist. `Option` has its own chapter later.
 
-The loop is written `for h in &price`. Because of the `&`, the vector is only borrowed, so `price` can still be used on the `get` line that follows.
+The loop says `for h in &price`. With the `&`, it only borrows the vector, so you can still use `price` in the `get` line after it.
 
 ## Which one to use?
 
@@ -161,7 +161,6 @@ The loop is written `for h in &price`. Because of the `&`, the vector is only bo
 
 ## Summary
 
-- An array `[T; N]` holds data of one type in a fixed count, and an index that goes too far ends in a compile error or a panic.
-- A slice `&data[a..b]` looks at part of an array, vector, or text without copying. `&str` is a slice too.
-- A tuple binds a few values of different types, which can be taken out with `.0`, `.1`, or destructuring.
-- `Vec<T>` grows with `push` and shrinks with `pop`. For an index that may not be valid, `get` is safer than `[i]`.
+An array `[T; N]` holds a fixed number of values of one type. If the index is too large, you get a compile error or a panic. A slice `&data[a..b]` shows you a part of an array, a vector, or a text without a copy, and `&str` is a slice too.
+
+A tuple holds a few values of different types, and you take them out with `.0`, `.1`, or destructuring. A `Vec<T>` grows with `push` and shrinks with `pop`. If you aren't sure that an index exists, `get` is safer than `[i]`.

@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A product in a shop has a name, a price, and a stock count. All three could be kept in a tuple, but after a while you will forget whether `.1` was the price or the stock. With a `struct`, related values are wrapped into one new type, and every field has a name. Add an `impl` block, and that type can have its own functions and methods. If you have used classes in Java or Python, the idea is similar, just without inheritance.
+On a form, every box has a label, so nobody writes their phone number where the address should be. A product in a shop has a name, a price, and a number in stock. You could put them into a tuple, but soon you'll forget whether `.1` was the price or the stock. With a `struct`, you put values that belong together into one new type, and every field has a name. Add an `impl` block, and your type gets its own functions and methods. If you know classes from Java or Python, the idea is similar, only without inheritance.
 
 ## Ordinary structs
 
-Declare the field names with their types, then make an instance by filling in every field. Fields are read and changed with a dot, for example `coffee.stock -= 2`. That line is only allowed because `coffee` was declared with `let mut`, and what becomes mutable is the whole instance. Rust has no way to mark just one field as `mut`.
+You list the names of the fields with their types. Then you make an instance and give every field a value. You read and change fields with a dot, for example `coffee.stock -= 2`. That line only works because `coffee` was created with `let mut`, and that makes the whole instance changeable. In Rust, you can't mark just one field as `mut`.
 
 ```rust
 struct Product {
@@ -43,11 +43,11 @@ fn main() {
 Milk Coffee costs 18000 (10 left)
 Pulled Tea costs 12000 (0 left)
 ```
-`product_fresh` uses field init shorthand. The parameter name is the same as the field name, so you can just write `name` without `name: name`. The tea's stock is printed as 0 because that function fills `stock` with 0.
+`product_fresh` uses a short form (field init shorthand). The parameter has the same name as the field, so you can write just `name` and not `name: name`. The stock of the tea is 0, because the function puts 0 into `stock`.
 
 ## Update syntax and `#[derive(Debug)]`
 
-In a game's settings menu, a player usually changes just one or two options and leaves the rest at their defaults. The syntax `..other_instance` is made for this case: fields you don't write are filled from another instance, here `default`. For the result to be printable with `{:?}`, the struct needs `#[derive(Debug)]`.
+In the settings of a game, most players change one or two options and leave the rest. The syntax `..other_instance` is made for this. All the fields that you don't write come from another instance, here `default`. If you want to print the result with `{:?}`, the struct needs `#[derive(Debug)]`.
 
 ```rust
 #[derive(Debug)]
@@ -81,14 +81,14 @@ fullscreen: true, language: id
 default volume: 70
 ```
 <Aside type="caution">
-Update syntax moves (*move*) fields. `language` has the type `String`, so its value has already moved into `custom` and `default.language` can't be used any more. `volume` is a `Copy` type, which is why the last line of the program can still print `default.volume`.
+This syntax moves (*move*) the fields. `language` is a `String`, so its value is now in `custom`, and you can't use `default.language` anymore. `volume` is a `Copy` type, so the last line of the program can still print `default.volume`.
 </Aside>
 
 ## Tuple structs and unit structs
 
-A distance in meters and a weight in kilograms can both be stored as `f64`, and for exactly that reason they are easy to mix up. A tuple struct like `Meter(f64)` wraps its value into a type of its own, so `Meter` can't be swapped with, say, `Kilogram(f64)`. Its fields have no names and are accessed with `.0`, `.1`, and so on.
+You can store meters and kilograms both as `f64`, and that's exactly why people mix them up. A tuple struct like `Meter(f64)` puts the value into its own type. Then nobody can use a `Kilogram(f64)` where a `Meter` should be. The fields have no names, and you get them with `.0`, `.1`, and so on.
 
-A unit struct has no fields at all, and takes zero bytes. It is usually used as a marker or a place to attach a trait.
+A unit struct has no fields at all, and it takes zero bytes. You usually use it as a marker, or when you need something to put a trait on.
 
 ```rust
 struct Rgb(u8, u8, u8);
@@ -116,17 +116,17 @@ distance: 42.5 m
 total: 420
 size of Marker: 0 bytes
 ```
-The color components are turned into `u32` before being added, because the total (420) goes past the limit of `u8`.
+The three colors become `u32` before the program adds them, because the total (420) doesn't fit into a `u8`.
 
 ## `impl`: associated functions and methods
 
-A bank account needs to be created, have its balance viewed, have money added, and some day be closed. All of that behavior is written in the block `impl Account`. Every function in an `impl` block is called an *associated function*. One with no `self` parameter, like `new`, is called with `StructName::function()`, here `Account::new("Dina")`. By convention, a constructor is named `new` and returns `Self` (an alias for the type being implemented).
+You open a bank account, look at the balance, put money in, and close it one day. All of that goes into the block `impl Account`. Every function in an `impl` block is called an *associated function*. If it has no `self` parameter, like `new`, you call it with `StructName::function()`, here `Account::new("Dina")`. A function that creates an instance is usually called `new`, and it returns `Self` (another name for the type that you're working on).
 
-A function whose first parameter is `self` is called a *method*, and is called with a dot. The form of `self` decides what that method may do:
+If the first parameter is `self`, the function is called a *method*, and you call it with a dot. The form of `self` decides what the method may do:
 
-- `&self` only reads data. `info` just needs this.
-- `&mut self` may change data, as long as the instance is `mut`. An example is `deposit`.
-- `self` takes over (moves) the instance, so the original variable can't be used any more after `close` is called.
+- `&self` only reads data. That's enough for `info`.
+- `&mut self` can change data, if the instance is `mut`. One example is `deposit`.
+- `self` takes the whole instance (it moves). After you call `close`, you can't use the old variable anymore.
 
 ```rust
 struct Account {
@@ -174,9 +174,9 @@ Dina: Rp75000
 account Dina closed
 money returned: Rp75000
 ```
-The second deposit is deliberately written `Account::deposit(&mut r, 25000)`, the full form of `r.deposit(25000)`. When you use a dot, Rust adds `&mut` automatically, so you don't need to write `(&mut r).deposit(...)`. One struct may also have several `impl` blocks.
+The second deposit says `Account::deposit(&mut r, 25000)`, on purpose. That's the full form of `r.deposit(25000)`. With the dot, Rust adds the `&mut` for you, so you don't have to write `(&mut r).deposit(...)`. A struct may also have more than one `impl` block.
 
-Now what if `r` is still used after `close`? That method takes `self`, so `r` has moved into it, and the compiler refuses the later call to `info`:
+What if you still use `r` after `close`? The method takes `self`, so `r` has moved into it, and the compiler doesn't let you call `info` anymore:
 
 ```rust title="error"
 struct Account {
@@ -213,13 +213,11 @@ error[E0382]: borrow of moved value: `r`
 ```
 
 <Aside>
-`self` suits methods that really "end" a value or change its shape, for example `close`, `into_string`, or a builder that returns its new version.
+Use `self` for methods that really "end" a value or turn it into something else, for example `close`, `into_string`, or a builder that returns its new version.
 </Aside>
 
 ## Summary
 
-- A `struct` gives every field a name, and a field can only be changed if its binding is `mut`.
-- Field init shorthand and the update syntax `..other` shorten making an instance, but update syntax moves non-`Copy` fields.
-- A tuple struct like `Meter(f64)` stops values of the same type from being swapped, and a unit struct like `Marker` has no fields at all.
-- In `impl`, a function with no `self` is called through `Type::function()`, and a constructor is usually named `new`.
-- A method reads through `&self`, changes through `&mut self`, and takes over the instance through `self`.
+In a `struct`, every field has a name, and you can only change a field if the variable is `mut`. With the field init shorthand and with `..other`, you write less. But `..other` moves the fields that aren't `Copy`. A tuple struct like `Meter(f64)` makes sure that you don't mix up values of the same type, and a unit struct like `Marker` has no fields at all.
+
+In an `impl`, you call a function without `self` as `Type::function()`, and the one that creates an instance is usually called `new`. A method reads with `&self`, changes with `&mut self`, and takes the whole instance with `self`.

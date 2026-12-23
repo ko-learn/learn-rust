@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A bill split between zero people, a score input of "A+", a balance that isn't enough: failures like these will come up. If you are used to Java or Python, you may look for `try`/`catch` right away, but Rust has no exceptions. Failures are split in two: the kind that can't be recovered from (`panic!`) and the kind that can be handled (`Result`). Because `Result` is just an ordinary type, the compiler makes you think about the failing path from the start.
+A car has two kinds of trouble. With a flat tire, you change the wheel and drive on. With a broken engine, you stop. You'll meet both in your programs: a bill for zero people, a score of "A+", a balance that's too low. If you come from Java or Python, you may look for `try`/`catch`, but Rust has no exceptions. It has `panic!` for problems that you can't fix, and `Result` for the ones that you can handle. A `Result` is just a normal type, so the compiler makes you think about failures from the start.
 
 ## `panic!`: stop completely
 
-`divide_average` below makes no sense if `people` is zero, and a condition that should be impossible like this, whether from a bug or a broken assumption, is a good fit for `panic!`. The thread stops right away, the message is printed to stderr, and the program exits with a non-zero code.
+`divide_average` below makes no sense if `people` is zero. This should never happen, so if it does, there's a bug or someone thought wrong. That's a good case for `panic!`. The thread stops right away, the message goes to stderr, and the exit code of the program isn't zero.
 
 ```rust title="main.rs"
 fn divide_average(total: u32, people: u32) -> u32 {
@@ -36,13 +36,13 @@ number of people must not be zero
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ```
 
-The third line in `main` is never run. The number in parentheses in the panic message is the thread ID, which can differ each time it runs. The exit code is 101.
+The third line in `main` never runs. The number in parentheses in the panic message is the thread ID, and it can be different each time. The exit code is 101.
 
-A panic can also be triggered without `panic!`, for example by an out-of-bounds index access or an integer division by zero.
+You can also get a panic without `panic!`, for example with an index that's too big, or when you divide an integer by zero.
 
 ## `unwrap` and `expect`
 
-Sometimes you are sure an operation will succeed, for example when parsing `"88"`. `unwrap()` takes the contents of an `Ok` or `Some`, and panics if it turns out to be an `Err` or `None`. `expect("message")` does the same, but the panic message is one you write yourself, so it is easier to trace. For a fallback value without a panic, there are `unwrap_or` and `unwrap_or_default`.
+Sometimes you're sure that something will work, for example when you parse `"88"`. `unwrap()` takes the value out of an `Ok` or `Some`, and it panics if it finds an `Err` or `None`. `expect("message")` does the same, but you write the panic message yourself, so it's easier to find the reason. If you'd rather have another value than a panic, there are `unwrap_or` and `unwrap_or_default`.
 
 ```rust
 fn main() {
@@ -59,11 +59,11 @@ fn main() {
 score=88 level=3 bonus=0 lives=0
 ```
 
-Try changing `"3"` to `"three"`, and `expect` will panic with the message `level must be a number: ParseIntError { kind: InvalidDigit }`.
+Change `"3"` to `"three"` and try again. Now `expect` panics with the message `level must be a number: ParseIntError { kind: InvalidDigit }`.
 
 ## `Result` and `match`
 
-For failures that are normal, like a score input that isn't a number, a function returns `Result<T, E>`. It holds `Ok(T)` if it worked or `Err(E)` if it failed, and the caller decides what to do. `check_score` carries its failure message as a `String`.
+Some failures are normal, like a score that isn't a number. For those, a function returns `Result<T, E>`. It's `Ok(T)` if it worked and `Err(E)` if it didn't, and the caller decides what to do. `check_score` puts its error message into a `String`.
 
 ```rust
 fn check_score(input: &str) -> Result<u8, String> {
@@ -92,11 +92,11 @@ Valid score: 85
 Rejected: score 120 exceeds 100
 Rejected: 'A+' is not a number
 ```
-`"120"` passes parsing but fails the range check, while `"A+"` already fails at parsing.
+`"120"` is a number, but it's too big. `"A+"` isn't even a number.
 
 ## Propagating with `?`
 
-The `?` operator after a `Result` expression takes the contents if the result is `Ok`, or `return`s the error straight to the caller if it is `Err`, after converting it through `From` if the type differs. The function itself must return a `Result` (or `Option`) so `?` can be used.
+Put a `?` after a `Result`. If it's `Ok`, you get the value. If it's `Err`, the function stops, as with `return`, and gives the error to its caller. If the types are different, Rust first converts the error with `From`. To use `?`, the function itself must return a `Result` (or an `Option`).
 
 ```rust
 use std::num::ParseIntError;
@@ -118,11 +118,11 @@ Ok(36000)
 Err(ParseIntError { kind: InvalidDigit })
 ```
 
-In the second call, the `?` on the line `j` returns the error right away before `h * j` gets worked out.
+In the second call, the `?` in the line with `j` returns the error right away, and the program never gets to `h * j`.
 
 ## Custom errors with an enum
 
-An error as a `String` is easy to make, but the caller can't tell its kind apart without reading the text. For the domain errors of your application, make an `enum` holding every way it can fail, like `OrderError`, then implement `Display` for a message a human can read, and `std::error::Error` so it is recognized as a standard error. The `impl` block for `Error` may be empty because its methods already have default implementations.
+An error as a `String` is easy to make. But the caller has to read the text to find out what kind of error it is. For the errors of your own app, make an `enum` with everything that can go wrong, like `OrderError`. Then implement `Display`, for a message that people can read, and `std::error::Error`, so other code sees it as a standard error. The `impl` block for `Error` can be empty, because its methods already have a body.
 
 ```rust
 use std::fmt;
@@ -144,7 +144,7 @@ impl fmt::Display for OrderError {
 
 impl std::error::Error for OrderError {}
 
-fn message(goods: &str, stock: u32, count: u32) -> Result<u32, OrderError> {
+fn place_order(goods: &str, stock: u32, count: u32) -> Result<u32, OrderError> {
     if count == 0 {
         return Err(OrderError::InvalidQuantity(count));
     }
@@ -155,15 +155,15 @@ fn message(goods: &str, stock: u32, count: u32) -> Result<u32, OrderError> {
 }
 
 fn main() {
-    match message("coffee", 10, 4) {
+    match place_order("coffee", 10, 4) {
         Ok(remaining) => println!("Success, remaining stock {remaining}"),
         Err(e) => println!("Failed: {e}"),
     }
-    match message("tea", 2, 5) {
+    match place_order("tea", 2, 5) {
         Ok(remaining) => println!("Success, remaining stock {remaining}"),
         Err(e) => println!("Failed: {e}"),
     }
-    if let Err(e) = message("milk", 8, 0) {
+    if let Err(e) = place_order("milk", 8, 0) {
         println!("Failed: {e} (debug: {e:?})");
     }
 }
@@ -174,11 +174,11 @@ Success, remaining stock 6
 Failed: tea is out of stock
 Failed: quantity 0 is invalid (debug: InvalidQuantity(0))
 ```
-On the last line, `{e}` uses the `Display` you wrote, and `{e:?}` uses the `Debug` from `derive`.
+In the last line, `{e}` uses the `Display` that you wrote, and `{e:?}` uses the `Debug` from `derive`.
 
 ## `Box<dyn Error>` in `main`
 
-`main` may return a `Result` too. The one below can meet a `ParseIntError` from `parse` and an `InsufficientBalance` from `pay`, so the error type is made `Box<dyn std::error::Error>`, which holds any error that implements the `Error` trait. If `main` ends up returning an `Err`, Rust prints `Error: ...` in `Debug` format to stderr, then exits with code 1.
+`main` can return a `Result` too. In the example below, two errors can happen: a `ParseIntError` from `parse` and an `InsufficientBalance` from `pay`. So the type of the error is `Box<dyn std::error::Error>`, which can hold any error with the `Error` trait. If `main` returns an `Err`, Rust prints `Error: ...` in the `Debug` format to stderr, and the exit code is 1.
 
 ```rust
 use std::error::Error;
@@ -191,7 +191,7 @@ struct InsufficientBalance {
 
 impl fmt::Display for InsufficientBalance {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "insufficient balance {}", self.short)
+        write!(f, "balance is short by {}", self.short)
     }
 }
 
@@ -218,17 +218,20 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 ```text
 Remaining balance: 15000
-Second transaction failed: insufficient balance 5000
+Second transaction failed: balance is short by 5000
 ```
-If the second transaction used `?` instead of `if let`, `main` would stop with `Error: InsufficientBalance { short: 5000 }`.
+If you used `?` for the second payment and not `if let`, `main` would stop with `Error: InsufficientBalance { short: 5000 }`.
 
 <Aside type="caution">
-`unwrap()` is handy while learning or in tests, but in real code it hides the failing path. For an operation you are sure won't fail, use `expect` with a clear message, and leave the rest to `?` or `match`. One more thing: the compiler refuses `?` inside a `fn main()` that doesn't return a `Result`.
+`unwrap()` is handy while you learn, or in tests. But in real code, it hides what can go wrong. If you're sure that something can't fail, use `expect` with a clear message. For everything else, use `?` or `match`. And remember: the compiler doesn't let you use `?` in a `fn main()` that doesn't return a `Result`.
 </Aside>
 
 ## Summary
 
-- `panic!` stops the program for a condition that can't be recovered from.
-- `unwrap` and `expect` take the contents of a `Result`/`Option` or panic, and `unwrap_or` gives a fallback value.
-- A failure that is normal is returned as a `Result<T, E>`, then handled with `match` or passed to the caller through `?`.
-- A domain error of your own can just be an `enum` plus `impl Display` and `impl std::error::Error`, and `Box<dyn Error>` in `main` holds many kinds of error at once.
+`panic!` stops the program when something can't be fixed. `unwrap` and `expect` take the value out of a `Result`/`Option` or panic, and `unwrap_or` gives you another value instead. For failures that are normal, return a `Result<T, E>`. Handle it with `match`, or give it to the caller with `?`.
+
+For the errors of your own app, you only need an `enum` with `impl Display` and `impl std::error::Error`. With `Box<dyn Error>`, `main` can return many kinds of errors.
+
+---
+
+**Reviewer's Note:** `total_shopping` handles text that isn't a number, but not numbers that are too big. If `h * j` doesn't fit into a `u32`, a debug build panics, and a release build quietly gives a wrong total. For prices and amounts from users, use `h.checked_mul(j)`, which gives you `None` in that case.

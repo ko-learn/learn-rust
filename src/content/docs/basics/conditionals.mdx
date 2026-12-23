@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Almost every program has to make decisions: free shipping or pay, a passing score or not yet. In Rust, a decision like this is written with `if`. Unlike in many other languages, `if` in Rust is an **expression**, just like a `{}` block, so its result can go straight into a variable.
+At a fork in the road, you take one way or the other. Almost every program has to do that too: free shipping or not, passed or failed. In Rust, you write such a decision with `if`. In many other languages, `if` only decides what runs. In Rust, `if` is an **expression**, just like a `{}` block. It gives you a value that you can put straight into a variable.
 
 ## if, else if, else
 
-The condition doesn't need parentheses. The curly braces around the body, on the other hand, are required, even when it is only one line. Rust checks the branches from the top, and the first branch whose condition is `true` is the one that runs.
+You don't need parentheses around the condition. But you always need the curly braces around the body, even for a single line. Rust checks the branches from the top, and it runs the first one whose condition is `true`.
 
 ```rust
 fn main() {
@@ -32,11 +32,11 @@ fn main() {
 Grade B
 ```
 
-The score 78 fails the first check, passes `>= 70`, and stops there. The `>= 55` branch never gets checked at all.
+The score 78 fails the first check, passes `>= 70`, and stops there. Rust never looks at the `>= 55` branch.
 
 ### The condition must be a `bool`
 
-If you are used to JavaScript or Python, you may have written `if queue` to check that a number isn't zero. In Rust that doesn't work. Rust has no "truthy" values, so a number, an empty string, or any other type is never automatically treated as `true` or `false`.
+If you know JavaScript or Python, you may have written `if queue` to check that a number isn't zero. That doesn't work in Rust. There are no "truthy" values. A number, an empty string, or any other type is never automatically `true` or `false`.
 
 ```rust title="error"
 fn main() {
@@ -51,11 +51,11 @@ fn main() {
 error[E0308]: mismatched types
 ```
 
-The comparison has to be written out in full, for example `if queue > 0 { ... }`.
+You have to write the whole comparison, for example `if queue > 0 { ... }`.
 
 ## if as an expression
 
-Rust has no ternary operator `? :`. Instead, write the `if` right on the right side of `let`, and the value from the chosen branch goes into the variable.
+Rust has no `? :` operator. Instead, you write the `if` on the right side of `let`, and the value of the chosen branch goes into the variable.
 
 ```rust
 fn main() {
@@ -73,7 +73,7 @@ fn main() {
 Shipping: 0
 Advice: bring drinking water
 ```
-To be used this way, every branch must produce the same type and the `else` is required. If the `else` is removed, the missing branch is taken to produce `()`, and the types no longer match. The example below fails because one branch produces text while the other produces a number:
+For this, every branch must give the same type, and you need the `else`. Without it, the missing branch gives `()`, and then the types don't match. The example below fails because one branch gives text and the other one gives a number:
 
 ```rust title="error"
 fn main() {
@@ -89,7 +89,7 @@ error[E0308]: `if` and `else` have incompatible types
 
 ## Block expressions
 
-An ordinary `{ ... }` block has a value too, which is its last line, as long as that line doesn't end in a semicolon. This is useful for temporary calculations. Variables you create inside the block only live there, so they don't clutter the scope outside.
+A normal `{ ... }` block has a value too. It's the last line, as long as there's no semicolon at the end of it. That's useful for small calculations in between. The variables that you create inside the block only live there, so they don't get in your way outside.
 
 ```rust
 fn main() {
@@ -106,11 +106,11 @@ fn main() {
 ```text
 Total to pay: 49950
 ```
-After the block ends, `discount` and `tax` can no longer be reached from `main`.
+After the end of the block, `main` can't use `discount` and `tax` anymore.
 
 ### Statement vs expression
 
-An expression given a `;` becomes a statement, and its value is thrown away. If the last line of a block happens to get a `;`, the block produces `()` (read "unit"), a type that means "no value".
+If you put a `;` after an expression, it becomes a statement, and its value is thrown away. So if the last line of a block has a `;`, the block gives `()` (say "unit"). That's a type that means "no value".
 
 ```rust title="error"
 fn main() {
@@ -127,15 +127,14 @@ fn main() {
 error[E0308]: mismatched types
 ```
 
-Luckily, the compiler usually suggests "remove this semicolon" right away. Delete the `;` on the last line, and the value of `price - discount` becomes the result of the block again.
+Luckily, the compiler usually tells you "remove this semicolon". Delete the `;` in the last line, and the block gives you the value of `price - discount` again.
 
 <Aside type="caution">
-If you run into a `mismatched types` error that mentions `found ()`, the first suspect is usually an extra semicolon at the end of a block.
+If you get a `mismatched types` error with `found ()` in it, first look for an extra semicolon at the end of a block.
 </Aside>
 
 ## Summary
 
-- An `if` condition is written without parentheses and must be a `bool`. Rust has no truthy values.
-- An `if` can be a value right away, for example `let x = if c { a } else { b };`, as long as all branches have the same type and the `else` is there.
-- A `{}` block produces the value of its last line that doesn't end in a semicolon.
-- Variables inside a block only live in that block, and a block that ends with `;` produces `()`.
+You write the condition of an `if` without parentheses, and it must be a `bool`. There are no truthy values in Rust. You can use an `if` as a value, for example `let x = if c { a } else { b };`. All the branches need the same type, and the `else` must be there.
+
+A `{}` block gives you the value of its last line, if that line has no semicolon. With a `;` at the end, the block gives `()`. Variables from inside the block only live there.

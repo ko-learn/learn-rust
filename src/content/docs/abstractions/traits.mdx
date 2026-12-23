@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A shop in a game sells swords and potions. Each has its own struct, but both need a name and a price so they can be displayed. In Rust, a shared ability like this is written as a **trait**, a set of methods that a type must have. If you have used an interface in Java or TypeScript, the idea is similar: one function can accept many types, as long as they all implement the requested trait.
+A power socket doesn't care if you plug in a lamp or a kettle. It only cares about the plug. A shop in a game sells swords and potions. Each has its own struct, but to show them, you need a name and a price for both. In Rust, you write something like that as a **trait**: a list of methods that a type must have. If you know interfaces from Java or TypeScript, the idea is similar. One function can take many types, as long as they all have that trait.
 
 ## Defining and implementing a trait
 
-The trait `Item` below holds only the signatures of `name` and `price`, with no bodies. `Sword` and `Potion` each write an `impl TraitName for TypeName` block, and there every method must be filled in.
+In the trait `Item` below, you only see the first lines of `name` and `price`, without a body. `Sword` and `Potion` each have an `impl TraitName for TypeName` block, and there you must write every method.
 
 ```rust
 trait Item {
@@ -59,7 +59,7 @@ Potion 50 HP costs 25 coins
 ```
 ## Default methods
 
-Say every item needs a label like "Potion (25 coins)". Instead of writing the same format in every `impl`, the body can be written in the trait itself. A type that implements the trait automatically gets that body, but may still override it if it wants a different look. Here `label` calls `name` and `price` from the same trait, and `LegendarySword` chooses to write its own version.
+Say every item needs a label like "Potion (25 coins)". You don't want to write the same format in every `impl`, so you put the body into the trait itself. Every type with this trait then gets it automatically, but a type can still write its own version if it wants to look different. Here, `label` calls `name` and `price` from the same trait, and `LegendarySword` has its own version.
 
 ```rust
 trait Item {
@@ -107,9 +107,9 @@ Potion (25 coins)
 ```
 ## Traits as parameters
 
-A function that wants to accept any item, as long as it implements `Item`, can be written in several forms. The shortest is `impl Item`, which suits a simple parameter like in `show`. The full form is the trait bound `<T: Item>`, which you must use when two parameters have to be the same type, for example `a: &T, b: &T`. `more_expensive` deliberately uses two separate type parameters, `A` and `B`, so a sword can be compared with a potion.
+If a function should take any item that implements `Item`, you can write that in several ways. The shortest one is `impl Item`. It's good for a simple parameter, like in `show`. The long form is the trait bound `<T: Item>`. You need it when two parameters must have the same type, for example `a: &T, b: &T`. `more_expensive` has two type parameters on purpose, `A` and `B`, so you can compare a sword with a potion.
 
-When there are many bounds joined with `+`, `where` moves them below the signature to make it easier to read, as in `inspect`. `impl Trait` can also sit in the return position, for example `prize_daily`.
+If you have many bounds with a `+` between them, `where` puts them below the first line, so it's easier to read. You see that in `inspect`. You can also write `impl Trait` for the return type, as in `prize_daily`.
 
 ```rust
 use std::fmt::Debug;
@@ -183,11 +183,11 @@ More expensive: Sword +2
 Debug: Potion { hp: 300 }
 Potion 100 HP - 50 coins
 ```
-In all the forms above, which method gets called is already decided at compile time, and this is called static dispatch. The compiler makes a special version of the function for each type used, for example one `show` for `Sword` and another for `Potion`, so there is no extra cost at runtime.
+In all these forms, the compiler already knows which method gets called. That's called static dispatch. It makes a special version of the function for each type that you use, for example one `show` for `Sword` and another one for `Potion`. So it costs nothing extra while the program runs.
 
 ## `dyn Trait`: many types in one collection
 
-Static dispatch has a limit. A player's bag holds swords and potions together, but one `Vec` can only hold one type. The way out is the trait object `dyn Item` behind a pointer like `Box` or `&`. The method is only looked up at runtime, and this is called dynamic dispatch.
+Static dispatch has a limit. A player's bag holds both swords and potions, but one `Vec` can only hold one type. The solution is a trait object, `dyn Item`, behind a pointer like `Box` or `&`. The program then looks for the right method while it runs, and that's called dynamic dispatch.
 
 ```rust
 trait Item {
@@ -243,17 +243,17 @@ fn main() {
 - Potion 60 HP
 Total bag value: 350 coins
 ```
-The number 350 comes from 300 coins for the sword, plus 20 and 30 for the two potions.
+The number 350 is 300 coins for the sword, plus 20 and 30 for the two potions.
 
 <Aside type="caution">
-A function that returns `impl Trait`, like `prize_daily`, may only return one concrete type. If the prize is sometimes a `Sword` and sometimes a `Potion` depending on an `if` branch, change the return type to `Box<dyn Item>`.
+A function that returns `impl Trait`, like `prize_daily`, can only return one real type. Maybe the prize is sometimes a `Sword` and sometimes a `Potion`, and an `if` decides. Then use `Box<dyn Item>` as the return type.
 </Aside>
 
 ## `derive` and standard traits
 
-Standard traits like `Debug` rarely need to be written by hand, because the attribute `#[derive(...)]` can generate them for you. The three that show up most are `Debug` for printing with `{:?}`, `Clone` for duplicating with `.clone()`, and `PartialEq` for comparing with `==`. `Copy`, `Default`, `PartialOrd`, and `Hash` can be derived too.
+You rarely write standard traits like `Debug` by hand, because the attribute `#[derive(...)]` can do it for you. You'll see three of them most often: `Debug` to print with `{:?}`, `Clone` to make a copy with `.clone()`, and `PartialEq` to compare with `==`. You can also derive `Copy`, `Default`, `PartialOrd`, and `Hash`.
 
-The exception is `Display`, the trait used by the `{}` format. Rust can't guess how you want it to look, so `Score` below implements it itself.
+`Display`, the trait for the `{}` format, is different. Rust can't guess what your type should look like, so `Score` below has to write it itself.
 
 ```rust
 use std::fmt;
@@ -287,7 +287,7 @@ Equal? true
 ```
 ## Associated types
 
-A coin chest holds numbers and a scroll chest holds text, so `open` has to return a different type in each implementation. A trait can handle this through an **associated type**, a "placeholder" type written `type Name;` and then filled in by each implementation. The difference from a generic is that one type can implement that trait only once, with one choice of type. The `Iterator` trait uses this pattern too, through `type Item`.
+There are coins in one chest and a scroll in another, so `open` has to return another type for each of them. A trait can do that with an **associated type**. It's a placeholder that you write as `type Name;`, and each implementation fills it in. What's the difference to a generic? A type can only implement such a trait once, with one choice for the placeholder. The `Iterator` trait also works this way, with `type Item`.
 
 ```rust
 trait Chest {
@@ -331,7 +331,6 @@ Got spell Fireball
 ```
 ## Summary
 
-- Each type implements a trait through `impl Trait for Type`, and default methods give a built-in body that can still be overridden.
-- `impl Trait`, `<T: Trait>`, and `where` are settled at compile time (static dispatch). A collection of mixed types needs `dyn Trait` behind a `Box` or `&`.
-- `#[derive(Debug, Clone, PartialEq)]` saves a lot of code, but `Display` is still written by hand.
-- An associated type (`type Content;`) lets each implementation choose its own related type.
+A type gets a trait with `impl Trait for Type`. A default method already has a body, and each type can still write its own. With `impl Trait`, `<T: Trait>`, and `where`, the compiler already knows what gets called (static dispatch). For a collection with mixed types, you need `dyn Trait` behind a `Box` or `&`.
+
+`#[derive(Debug, Clone, PartialEq)]` saves you a lot of code, but you still write `Display` by hand. And with an associated type (`type Content;`), each implementation chooses its own type.

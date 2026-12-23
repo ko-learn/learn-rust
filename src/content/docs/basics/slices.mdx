@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-From the exam scores of a class, you only need the first three to work out an average. Copying them into a new array is wasteful, since the data is already there. Rust has slices: a view of part of data that already exists, with no copying and no ownership.
+If you want to show a friend one paragraph in a book, you don't copy the page. You just point at it. In Rust, a slice does that. Say you have the exam scores of a class and only need the first three for an average. It would be a waste to copy them, because the data is already there. A slice shows you a part of the data, without a copy and without becoming the owner.
 
 ## Taking a range
 
-A slice is made with `&data[start..end]`. The start bound is included, and the end bound isn't. The form `&data[..3]` means from the start up to before index 3, and `&data[2..]` means from index 2 to the end.
+You make a slice with `&data[start..end]`. The start is included, the end isn't. `&data[..3]` means from the beginning up to index 3, but without index 3 itself. `&data[2..]` means from index 2 to the end.
 
 ```rust
 fn main() {
@@ -28,11 +28,11 @@ fn main() {
 [100, 60]
 ```
 
-The type of `first_three` is `&[i32]`, a slice of whole numbers. It only borrows the data from `scores`, so `scores` can still be used.
+The type of `first_three` is `&[i32]`, a slice of integers. It only borrows the data from `scores`, so you can still use `scores`.
 
 ## Slices as parameters
 
-A function that takes `&[i32]` can be called with an array, a vector, or a piece of either. That makes it more flexible than a function that accepts one specific type.
+If a function takes `&[i32]`, you can call it with an array, a vector, or a part of either. So it's more flexible than a function that only takes one certain type.
 
 ```rust
 fn average(values: &[i32]) -> f64 {
@@ -43,38 +43,38 @@ fn average(values: &[i32]) -> f64 {
 fn main() {
     let scores = vec![80, 90, 70, 100, 60];
     println!("all: {}", average(&scores));
-    println!("tiga pertama: {}", average(&scores[..3]));
+    println!("first three: {}", average(&scores[..3]));
 }
 ```
 
 ```text
 all: 80
-tiga pertama: 80
+first three: 80
 ```
 
-The function `average` doesn't care where the data comes from. It only needs to see a row of whole numbers.
+The function `average` doesn't care where the data comes from. It only needs to see some integers in a row.
 
 ## String slices
 
-A `&str` is really a slice of text. Cutting a string uses bytes, not characters, so the range has to land on a valid character boundary.
+A `&str` is really a slice of text. When you cut a string, Rust counts bytes and not characters. So the range must start and end exactly between two characters.
 
 ```rust
 fn main() {
-    let sentence = String::from("selamat pagi dunia");
-    let first_word = &sentence[..7];
+    let sentence = String::from("good morning world");
+    let first_word = &sentence[..4];
     println!("{first_word}");
 }
 ```
 
 ```text
-selamat
+good
 ```
 
-For ASCII text like this, bytes and characters are the same. With multi-byte characters such as letters in non-Latin scripts or emoji, a range that cuts in the middle of a character causes a panic. If you need to cut arbitrary text, use methods like `chars()` or `split_whitespace()`.
+In ASCII text like this, one character is one byte. Other characters take more than one byte, such as letters from other alphabets or emoji. If your range cuts through the middle of one, the program panics. If you need to cut any kind of text, use methods like `chars()` or `split_whitespace()`.
 
 ## A range out of bounds
 
-Rust checks bounds while the program runs. A range that goes past the length of the data stops the program with a panic, instead of reading memory at random.
+Rust checks the range while the program runs. If it goes past the end of the data, the program stops with a panic. It never reads some random memory.
 
 ```rust title="panic"
 fn main() {
@@ -90,15 +90,18 @@ thread 'main' panicked at src/main.rs:4:24:
 range end index 5 out of range for slice of length 3
 ```
 
-That panic is far safer than the behavior of other languages that let a program read memory outside an array. If the length comes from user input, use `scores.get(..end)`, which returns an `Option`.
+That panic is much safer than what happens in some other languages, where a program can read memory outside of an array. If the length comes from a user, use `scores.get(..end)`, which gives you an `Option`.
 
 <Aside type="tip" title="If an AI agent does the work">
-In code written by an agent, look for `&text[a..b]` on strings that may hold non-ASCII characters, and for indexes calculated from user input. Ask it to use `get(a..b)` so a failure becomes `None`, not a panic.
+In code from an agent, look for `&text[a..b]` on strings that may have non-ASCII characters, and for indexes that come from user input. Ask the agent to use `get(a..b)`. Then you get `None` when something is wrong, and not a panic.
 </Aside>
 
 ## Summary
 
-- Slices `&[T]` and `&str` are views of part of the data with no copying.
-- A range `a..b` includes `a` and leaves out `b`.
-- A function that takes a slice can be called with an array, a vector, or a piece of one.
-- A range out of bounds causes a panic, and `get` returns an `Option` instead.
+Slices like `&[T]` and `&str` show you a part of the data without a copy. A range `a..b` includes `a`, but not `b`. If a function takes a slice, you can call it with an array, a vector, or a part of one.
+
+A range that goes too far causes a panic. With `get`, you get an `Option` instead.
+
+---
+
+**Reviewer's Note:** The function `average` divides by the number of values. If the slice is empty, that's 0 divided by 0. For floats, Rust doesn't panic here, but gives you `NaN` ("not a number"), and that value then quietly goes on through your program. Check for an empty slice first, or return an `Option<f64>`.

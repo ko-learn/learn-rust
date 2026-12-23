@@ -7,41 +7,41 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The examples on this site need a Rust compiler on your computer. The official way is through **rustup**, an installer that also manages the installed Rust versions (*toolchains*). Once installed, you get `rustc` (the compiler), `cargo` (the build tool), and offline documentation right away.
+Before you can cook, you need a stove and a few good tools. For the examples on this site, you need a Rust compiler on your computer. The official way is **rustup**, an installer that also manages the Rust versions on your computer (*toolchains*). After that, you have `rustc` (the compiler), `cargo` (the build tool), and documentation that you can read offline.
 
 ## Installing on Windows
 
-On Windows there is one preparation first, because Rust uses the linker from the Microsoft C++ Build Tools. Install the Visual Studio Build Tools, then tick the workload *Desktop development with C++*.
+On Windows, there's one thing to do first, because Rust uses the linker from the Microsoft C++ Build Tools. Install the Visual Studio Build Tools and tick the workload *Desktop development with C++*.
 
-After that, download `rustup-init.exe` from [rustup.rs](https://rustup.rs) and run it. The default options already suit most people. If you use winget, rustup can also be installed from the terminal:
+After that, download `rustup-init.exe` from [rustup.rs](https://rustup.rs) and run it. The default options are fine for most people. If you use winget, you can also install rustup from the terminal:
 
 ```bash
 winget install Rustlang.Rustup
 ```
 
-When it is done, close the terminal and open it again. The old terminal hasn't read the new `PATH`, so the `cargo` command there will be treated as not existing.
+When it's done, close the terminal and open a new one. The old one doesn't know the new `PATH` yet, so it can't find the `cargo` command.
 
 ## Installing on macOS and Linux
 
-Here rustup is installed through the official script. Run this command, and when the installer asks, just pick the default option:
+Here, you install rustup with the official script. Run this command, and when the installer asks you something, just take the default option:
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-The installer adds `~/.cargo/bin` to `PATH`, but the shell that is open doesn't know about it yet. Open a new terminal, or reload the environment:
+The installer adds `~/.cargo/bin` to `PATH`, but the shell that's open doesn't know that yet. Open a new terminal, or load the new settings:
 
 ```bash
 source "$HOME/.cargo/env"
 ```
 
 <Aside type="caution">
-macOS and Linux also need a C linker. On macOS, that linker comes with the Xcode Command Line Tools (`xcode-select --install`). On Linux, make sure `gcc` is there (the package `build-essential` on Debian/Ubuntu). If the linker is missing, compiling will fail with an error like ``linker `cc` not found``.
+On macOS and Linux, you also need a C linker. On macOS, it comes with the Xcode Command Line Tools (`xcode-select --install`). On Linux, make sure that you have `gcc` (the package `build-essential` on Debian/Ubuntu). Without a linker, you get an error like ``linker `cc` not found`` when you compile.
 </Aside>
 
 ## Checking the installation
 
-Each command below should print a version number. If the terminal says the command isn't recognized instead, the first suspect is usually a terminal that hasn't been reopened.
+Each of the commands below should print a version number. If the terminal says that it doesn't know the command, you probably haven't opened a new terminal yet.
 
 ```bash
 rustc --version
@@ -49,7 +49,7 @@ cargo --version
 rustup --version
 ```
 
-The first two lines will look roughly like this, with version numbers that may differ on your computer:
+The first two lines look roughly like this. The version numbers may be different on your computer:
 
 ```text
 rustc 1.100.1 (20ddd0171 2026-11-25)
@@ -58,13 +58,13 @@ cargo 1.100.1 (3acc79c0c 2026-11-05)
 
 ## Updating and other rustup commands
 
-A new Rust version comes out every 6 weeks, so update your toolchain now and then. This one command updates all of its components at once:
+A new Rust version comes out every 6 weeks, so update your toolchain now and then. This one command updates all its parts at once:
 
 ```bash
 rustup update
 ```
 
-The other commands below are used less often, but are nice to keep around:
+You'll need the other commands below less often, but they're good to know:
 
 ```bash
 rustup show              # show the active toolchain
@@ -75,23 +75,23 @@ rustup self uninstall    # delete Rust together with rustup
 
 ## Editor: VS Code + rust-analyzer
 
-Rust can be written in any editor, but the most common choice is Visual Studio Code with the rust-analyzer extension (ID: `rust-lang.rust-analyzer`). Open the Extensions tab in VS Code, search for "rust-analyzer", then click Install.
+You can write Rust in any editor, but most people use Visual Studio Code with the rust-analyzer extension (ID: `rust-lang.rust-analyzer`). Open the Extensions tab in VS Code, search for "rust-analyzer", then click Install.
 
-Once the extension is active, some errors show up as you type, and the full errors from the compiler appear as soon as the file is saved, so you don't need to compile by hand back and forth. Above `fn main` there are also Run and Debug buttons. Besides that there are:
+When the extension is active, you see some errors while you type. As soon as you save the file, you see all the errors from the compiler, so you don't have to compile by hand all the time. Above `fn main`, there are also Run and Debug buttons. You also get:
 
 - Autocomplete and *go to definition*.
-- *Inlay hints*, the types the compiler guessed, shown faintly next to variables.
-- Automatic formatting with `rustfmt`, as long as *Format On Save* is turned on in the VS Code settings.
+- *Inlay hints*: next to your variables, you see in gray which types the compiler guessed.
+- Automatic formatting with `rustfmt`, if you turn on *Format On Save* in the VS Code settings.
 
-For debugging with breakpoints, you need one more extension: CodeLLDB on Linux/macOS, or C/C++ from Microsoft on Windows.
+To debug with breakpoints, you need one more extension: CodeLLDB on Linux/macOS, or C/C++ from Microsoft on Windows.
 
 <Aside>
-Zed, Neovim, and Helix can also use rust-analyzer through LSP. RustRover from JetBrains uses its own analysis engine, but its features are similar.
+Zed, Neovim, and Helix can use rust-analyzer too, through LSP. RustRover from JetBrains has its own engine for this, but it can do about the same things.
 </Aside>
 
 ## The first trial
 
-Now try compiling one small program without Cargo. Save this code as `check.rs`, run `rustc check.rs`, then run the file it produces (`./check` on macOS/Linux, `.\check.exe` on Windows):
+Now try to compile one small program without Cargo. Save this code as `check.rs`, run `rustc check.rs`, then run the file that you get (`./check` on macOS/Linux, `.\check.exe` on Windows):
 
 ```rust
 fn main() {
@@ -103,11 +103,14 @@ fn main() {
 ```text
 Rust is installed and ready to use!
 ```
-If that sentence appears, your compiler and linker are in order. What `fn main` and `println!` mean, and how Cargo works, are covered in the next chapter.
+If you see that sentence, your compiler and linker work. The next chapter explains what `fn main` and `println!` mean, and how Cargo works.
 
 ## Summary
 
-- Rust is installed through rustup. Windows needs the C++ Build Tools first. macOS/Linux use the `curl` script, plus a C linker from the Xcode Command Line Tools or `gcc`.
-- `rustc --version` and `cargo --version` confirm the installation worked. If the command isn't recognized, reopen the terminal.
-- `rustup update` updates the toolchain, and `rustup self uninstall` removes it.
-- VS Code with rust-analyzer gives autocomplete, errors that show up right in the editor, and Run/Debug buttons.
+You install Rust with rustup. On Windows, you need the C++ Build Tools first. On macOS/Linux, you use the `curl` script, and you need a C linker from the Xcode Command Line Tools or `gcc`. With `rustc --version` and `cargo --version`, you check that everything works. If the terminal doesn't know the command, open a new one.
+
+`rustup update` updates your toolchain, and `rustup self uninstall` removes it. VS Code with rust-analyzer gives you autocomplete, errors right in the editor, and Run/Debug buttons.
+
+---
+
+**Reviewer's Note:** A command like `curl ... | sh` downloads a script and runs it right away, without a chance to read it. It's the official way for Rust, and the options in this command make sure that it uses a safe connection. But don't do this with scripts from sites that you don't know. If you want to be careful, download the script to a file, read it, then run it, or install rustup with the package manager of your system.

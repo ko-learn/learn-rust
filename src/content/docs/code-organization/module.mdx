@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Once your shop program passes a few hundred lines, looking for the `tax` function in a single file starts to be a chore. Rust has a *module system* to break it up: packages, crates, modules, and rules about who may access what.
+You don't keep your socks, your tools, and your plates in the same drawer. When your shop program has a few hundred lines, you'll be tired of looking for the `tax` function in one single file. With its *module system*, Rust gives you drawers: packages, crates, modules, and rules about who may use what.
 
 ## Packages and crates
 
-A folder with a `Cargo.toml` is called a package, and it holds one or more crates. A **crate** is one unit of compilation. A binary crate has a `fn main` and produces a program that can be run, while a library crate has no `main` and is used by other crates.
+A folder with a `Cargo.toml` is called a package, and it has one or more crates in it. A **crate** is what the compiler works on as one piece. A binary crate has a `fn main`, and you get a program that you can run. A library crate has no `main`, and other crates use it.
 
 ```text
 shop/
@@ -23,11 +23,11 @@ shop/
         └── admin.rs ← (optional) extra binary crate "admin"
 ```
 
-The package `shop` may have many binary crates like `admin`, but at most one library crate. `main.rs` and `lib.rs` are called the *crate root*, the starting point from which the compiler builds the tree of modules.
+The package `shop` can have many binary crates like `admin`, but only one library crate at most. `main.rs` and `lib.rs` are called the *crate root*. There, the compiler starts to build the tree of modules.
 
 ## Paths and items
 
-Functions, structs, enums, constants, and modules are all called items. The path used to refer to them is separated by `::`, much like a folder path. `std::cmp::max` below reads from the left: the crate `std`, the module `cmp`, then the function `max`.
+Functions, structs, enums, constants, and modules are all called items. To point to one, you write a path with `::`, a bit like the path of a folder. Read `std::cmp::max` below from the left: the crate `std`, the module `cmp`, then the function `max`.
 
 ```rust
 fn main() {
@@ -42,7 +42,7 @@ Highest score: 85, lowest: 70
 ```
 ## Inline modules and privacy
 
-A module is made with the keyword `mod`, and its contents are private by default: they can only be reached from that module itself and its children. In `cashier`, `total` is marked `pub` so `main` can call it, while `tax` stays private.
+You make a module with `mod`. What's inside is private by default. Only the module itself and its children can use it. In `cashier`, `total` is `pub`, so `main` can call it, but `tax` stays private.
 
 ```rust
 mod cashier {
@@ -65,7 +65,7 @@ fn main() {
 ```text
 Total to pay: 55500
 ```
-`total` can still call `tax` because both are in the same module. As soon as `main` tries to call `tax` directly, the compiler refuses:
+`total` can still call `tax`, because both are in the same module. But if `main` tries to call `tax` directly, the compiler refuses:
 
 ```rust title="error"
 mod cashier {
@@ -89,7 +89,7 @@ error[E0603]: function `tax` is private
 
 ### Privacy on structs
 
-On a struct, `pub` applies piece by piece. `pub struct` only opens the name of the struct, and a field without `pub` stays private. A player's score, for example, can then only be changed through the methods you provide.
+In a struct, you decide this for each part. `pub struct` only makes the name of the struct public. A field without `pub` stays private. So, for example, the score of a player can only change through the methods that you write.
 
 ```rust
 mod account {
@@ -125,11 +125,11 @@ fn main() {
 Rani99 has score 150
 ```
 
-`main` is free to change `player.name`, but can't write `player.score = 9999` or `Player { name, score: 9999 }`. Enums are different: the variants of a `pub enum` automatically become public.
+`main` can change `player.name`, but it can't write `player.score = 9999` or `Player { name, score: 9999 }`. Enums are different: all the variants of a `pub enum` are automatically public.
 
 ## `self`, `super`, `crate`, and `pub(crate)`
 
-A path can be written relatively too. `self::` points to the module where the code is, `super::` goes up one level to the parent module, and `crate::` starts from the crate root so the path is absolute. There is also `pub(crate)`: the item is visible across the whole crate but isn't exported if your crate is used as a library.
+A path can also start from where you are. `self::` is the module that the code is in, `super::` goes up one level to the parent, and `crate::` starts from the crate root, so the path is absolute. There's also `pub(crate)`. Everyone in your crate can see the item, but people who use your crate as a library can't.
 
 ```rust
 mod game {
@@ -163,13 +163,13 @@ Level 2 starts with 3 lives
 5 enemies are waiting
 Initial lives read from main: 3
 ```
-`mod level` is marked `pub` too because every segment in `game::level::start` has to be reachable from `main`.
+`mod level` is `pub` too, because `main` must be able to reach every part of `game::level::start`.
 
 ## `use`, the `as` alias, and re-exports
 
-`use` brings an item into the current scope so you don't have to write the full path every time you call it. Several items from the same module can be combined with curly braces, like `std::cmp::{max, min}`, and `as` gives another name if two items have clashing names.
+With `use`, you bring an item into your scope, so you don't have to write the whole path every time. You can put several items from the same module into curly braces, like `std::cmp::{max, min}`. And if two items have the same name, `as` gives one of them another name.
 
-The form `pub use` is called a **re-export**. An item from an inner module is displayed again in the outer module, so users don't need to know the internal structure.
+`pub use` is called a **re-export**. The outer module shows an item from an inner module as if it were its own. So the people who use it don't have to know how your modules look inside.
 
 ```rust
 mod weather {
@@ -204,11 +204,11 @@ fn main() {
 Medan (day): 91.4°F
 Medan (night): 75.2°F
 ```
-Thanks to the `pub use` inside `weather`, outside code only needs to write `weather::to_fahrenheit` without mentioning `convert`.
+Thanks to the `pub use` in `weather`, code outside only has to write `weather::to_fahrenheit` and doesn't need `convert`.
 
 ## Modules in separate files
 
-In a real project, each module usually has its own file, like the layout of `shop` below. The declaration `mod warehouse;` that ends in a semicolon with no body tells the compiler to look for its contents in `src/warehouse.rs` or `src/warehouse/mod.rs`, and for its submodules in the folder `src/warehouse/`.
+In a real project, each module usually has its own file, like `shop` below. The line `mod warehouse;` has a semicolon and no body. It tells the compiler to look in `src/warehouse.rs` or `src/warehouse/mod.rs`. For modules inside of it, the compiler looks in the folder `src/warehouse/`.
 
 ```text
 shop/
@@ -294,20 +294,18 @@ Gayo Coffee costs Rp45000
 Stock available: 12
 ```
 
-`main.rs` can use `Stock` even though the module `stock` is private, because `warehouse/mod.rs` re-exports it through `pub use stock::Stock;`.
+`main.rs` can use `Stock`, even though the module `stock` is private. That works because `warehouse/mod.rs` re-exports it with `pub use stock::Stock;`.
 
 <Aside type="tip">
-The contents of the `warehouse` module may also be put in `src/warehouse.rs`, with the submodule still in `src/warehouse/stock.rs`. New projects use this style more often so there aren't many files named `mod.rs`. Just pick one for each module.
+You can also put the content of the module `warehouse` into `src/warehouse.rs` and leave the inner module in `src/warehouse/stock.rs`. New projects do this more often, because then you don't have many files that are all called `mod.rs`. Just choose one way for each module.
 </Aside>
 
 <Aside type="caution">
-`mod name;` only needs to be written once, in its parent module. Other files just write `use crate::product::Product;`. If it is written again, for example in `stock.rs`, the compiler looks for `src/warehouse/stock/product.rs` and ends with the error `file not found for module`.
+You only write `mod name;` once, in the parent module. Other files just write `use crate::product::Product;`. If you write it again, for example in `stock.rs`, the compiler looks for `src/warehouse/stock/product.rs`, and you get the error `file not found for module`.
 </Aside>
 
 ## Summary
 
-- A package holds one or more crates, either binary (`main.rs`) or library (`lib.rs`).
-- Items in a module are private by default. Open them with `pub` or `pub(crate)`, and struct fields each need their own `pub`.
-- A path can be absolute through `crate::` or relative through `self::` and `super::`.
-- `use` shortens paths, `as` gives an alias, and `pub use` re-exports an item to an outer module.
-- `mod name;` loads a module from `name.rs` or `name/mod.rs` in the folder of its parent module.
+A package has one or more crates, either binary (`main.rs`) or library (`lib.rs`). Items in a module are private by default. You open them with `pub` or `pub(crate)`, and every field of a struct needs its own `pub`. A path can start at the crate root with `crate::`, or from where you are with `self::` and `super::`.
+
+`use` makes paths shorter, `as` gives an item another name, and `pub use` shows an item in an outer module. With `mod name;`, you load a module from `name.rs` or `name/mod.rs` in the folder of its parent.

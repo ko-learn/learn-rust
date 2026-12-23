@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Your first program here only prints the menu of a coffee shop. It is small, but the flow (make a project with Cargo, run it, change it, run it again) is what you will repeat in every chapter after this.
+When you learn an instrument, you start with one simple note. Here, your first program only prints the menu of a coffee shop. It's small, but you'll do the same steps in every chapter after this: make a project with Cargo, run it, change it, and run it again.
 
 ## Creating a project with Cargo
 
@@ -18,7 +18,7 @@ cargo new coffee_shop
 cd coffee_shop
 ```
 
-Cargo makes a folder `coffee_shop` holding the project skeleton, complete with a git repository (`.git/` and `.gitignore`), unless the folder is already inside another git repository:
+Cargo makes a folder `coffee_shop` with everything that a new project needs. It also makes a git repository (`.git/` and `.gitignore`), unless the folder is already inside another one:
 
 ```text
 coffee_shop/
@@ -29,7 +29,7 @@ coffee_shop/
     └── main.rs
 ```
 
-The project configuration lives in `Cargo.toml`. The `[package]` section records the name, the version, and the Rust edition, while `[dependencies]` is still empty because this project doesn't use any crates yet.
+The settings of the project are in `Cargo.toml`. In the `[package]` section, you find the name, the version, and the Rust edition. `[dependencies]` is still empty, because this project doesn't use any crates yet.
 
 ```toml
 [package]
@@ -40,7 +40,7 @@ edition = "2024"
 [dependencies]
 ```
 
-The code itself is in `src/main.rs`, which Cargo has already filled with a Hello World program. Replace its contents with this:
+The code is in `src/main.rs`. Cargo has already put a Hello World program there. Replace it with this:
 
 ```rust
 fn main() {
@@ -53,13 +53,13 @@ fn main() {
 Welcome to the Coffee Shop!
 Today's menu: milk coffee, pulled tea, hot chocolate
 ```
-The program starts running from `fn main()`, and every executable program must have this function. The two lines inside call `println!`, which prints text and then moves to a new line. The `!` shows that `println!` is a **macro**, which works differently from an ordinary function. Each statement ends with a semicolon `;`, and the standard indentation is 4 spaces.
+The program starts at `fn main()`, and every executable program must have this function. The two lines inside call `println!`, which prints text and then starts a new line. The `!` tells you that `println!` is a **macro**, and macros work differently from normal functions. Each statement ends with a semicolon `;`, and the usual indentation is 4 spaces.
 
 ## Running and building
 
 ### `cargo run`
 
-`cargo run` compiles the project and then runs it right away. While you are learning, this is the command you will type most.
+`cargo run` compiles the project and runs it right away. While you learn, you'll type this command more than any other.
 
 ```bash
 cargo run
@@ -73,47 +73,47 @@ Welcome to the Coffee Shop!
 Today's menu: milk coffee, pulled tea, hot chocolate
 ```
 
-The lines `Compiling`, `Finished`, and `Running` come from Cargo. Your program's output only starts on the fourth line. Try running `cargo run` once more without changing the code, and the `Compiling` line won't show up, because Cargo reuses the earlier compile.
+The lines `Compiling`, `Finished`, and `Running` come from Cargo. The output of your program starts on the fourth line. Run `cargo run` again without any change, and you won't see the `Compiling` line, because Cargo uses the result from before.
 
 ### `cargo build` and `cargo check`
 
-`cargo build` only compiles without running. The result is in `target/debug/coffee_shop` (on Windows: `coffee_shop.exe`), and you can run that file directly. If all you need is to make sure the code compiles, `cargo check` is much faster because it doesn't produce an executable, so it is nice to run again and again while writing code.
+`cargo build` only compiles and doesn't run anything. You find the result in `target/debug/coffee_shop` (on Windows: `coffee_shop.exe`), and you can run that file directly. If you only want to know whether your code compiles, use `cargo check`. It's much faster because it doesn't make an executable, so you can run it again and again while you write code.
 
-The first build also produces a `Cargo.lock` file, which records the exact version of each dependency, and a `target/` folder where the compile results are kept.
+The first build also makes a `Cargo.lock` file, with the exact version of each dependency, and a `target/` folder with everything that was compiled.
 
 ### A release build
 
-In the `cargo run` log above there was the word `unoptimized`. An ordinary build uses the `dev` profile, which compiles fast but isn't optimized. For the final version that you want to share or measure the performance of, add the flag `--release`:
+In the output of `cargo run` above, you saw the word `unoptimized`. A normal build uses the `dev` profile. It compiles fast, but the program isn't optimized. If you want to share the final version or measure how fast it is, add the flag `--release`:
 
 ```bash
 cargo build --release
 ```
 
-Compiling takes longer, but the program that appears in `target/release/` runs much faster.
+It takes longer to compile, but the program in `target/release/` runs much faster.
 
 <Aside type="caution">
-If you want to measure how fast a program is, always use a `--release` build. A `dev` build can be many times slower, so the numbers would mislead you.
+If you want to measure how fast a program is, always use a `--release` build. A `dev` build can be many times slower, so your numbers would tell you the wrong thing.
 </Aside>
 
 ### Without Cargo: `rustc`
 
-In the installation chapter you already called `rustc` directly once. For a one-file program, that way still works:
+In the chapter about installation, you already used `rustc` directly. For a program with only one file, that still works:
 
 ```bash
 rustc src/main.rs
 ./main        # Windows: .\main.exe
 ```
 
-This is handy for small experiments, but `rustc` doesn't read `Cargo.toml`. Once a project needs dependencies or has several files, just use Cargo.
+This is handy for small tests, but `rustc` doesn't read `Cargo.toml`. As soon as a project has dependencies or more than one file, use Cargo.
 
 ## Comments
 
-The cash register program below uses all four kinds of comments in Rust. Two of them are ordinary comments that the compiler ignores:
+The cash register program below uses all four kinds of comments in Rust. Two of them are normal comments, and the compiler ignores them:
 
-- `//` for one line, on a line of its own or at the end of a line of code like `// show on screen`.
-- `/* ... */` for a block comment that can span several lines.
+- `//` is for one line. It can be on its own line or at the end of a line of code, like `// show on screen`.
+- `/* ... */` is for a block, and it can go over several lines.
 
-The other two are **doc comments**, which can hold Markdown and are later turned into documentation. `///` describes the item below it (a function, a struct, and so on), here the function `calculate_total`. `//!` describes the item that wraps it, so it is usually put on the very first line of a file to describe the crate or module.
+The other two are **doc comments**. They can contain Markdown, and Rust can turn them into documentation. `///` describes the thing below it (a function, a struct, and so on), here the function `calculate_total`. `//!` describes the thing around it. So you usually put it in the very first line of a file, to describe the crate or the module.
 
 ```rust
 //! A simple cashier program for the Coffee Shop.
@@ -141,11 +141,9 @@ fn main() {
 Total to pay: Rp54000
 ```
 
-The output is still 54000 (three cups times 18,000), exactly the same as if all those comments were deleted. Doc comments only show their use when you run `cargo doc --open`: Cargo turns them into HTML documentation pages, then opens them in the browser.
+The output is 54000 (three cups times 18,000), just as if there were no comments at all. You see what doc comments are good for when you run `cargo doc --open`. Cargo turns them into HTML pages and opens them in the browser.
 ## Summary
 
-- `cargo new name` sets up `Cargo.toml`, `src/main.rs`, and a git repository.
-- `cargo run` compiles and runs in one go, `cargo check` only checks, and `cargo build --release` produces the optimized version.
-- For a single file with no dependencies, `rustc file.rs` is enough.
-- Execution starts from `fn main()`, and the `!` in `println!` shows that it is a macro.
-- `//` and `/* */` are ordinary comments, while `///` and `//!` are turned into documentation by `cargo doc`.
+`cargo new name` prepares `Cargo.toml`, `src/main.rs`, and a git repository. `cargo run` compiles and runs, `cargo check` only checks, and `cargo build --release` makes the optimized version. For a single file without dependencies, `rustc file.rs` is enough.
+
+Every program starts at `fn main()`, and the `!` in `println!` tells you that it's a macro. `//` and `/* */` are normal comments, and `cargo doc` turns `///` and `//!` into documentation.

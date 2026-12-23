@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Almost everyone new to Rust gets confused at some point by the two text types, `String` and `&str`. The difference is in ownership: `String` owns its text, and `&str` only borrows it. `&str` is itself a slice, so we start there.
+You can own a book, or you can look into someone else's. Rust has two types for text that work like this, and almost everyone who's new to Rust gets confused by them at some point. A `String` owns its text, and a `&str` only borrows it. A `&str` is a slice, so we start with slices.
 
 ## Slices
 
-Say you only want the average of the three scores in the middle of `score_student`. Copying those three numbers into a new `Vec` feels wasteful. Rust has **slices**, references to some elements that sit in a row in memory, written `&data[start..end]` where `end` isn't included. A slice copies nothing, because all it holds is a pointer to the first element plus a length.
+Say you only want the average of the three scores in the middle of `score_student`. You don't have to copy them into a new `Vec`. Rust has **slices**: references to some elements that are next to each other in memory. You write `&data[start..end]`, and `end` isn't included. A slice copies nothing. It only has a pointer to the first element and a length.
 
 ```rust
 fn average(score: &[u32]) -> f64 {
@@ -36,13 +36,13 @@ average of all: 78.6
 average of slice: 81.67
 first two: [78, 92], rest: [65, 88, 70]
 ```
-The range `1..4` takes the indexes 1, 2, and 3, so the value 70 at index 4 doesn't come along. The parameter of `average` is worth noticing too. Because its type is `&[u32]`, the function can accept a `&Vec<u32>`, an array, or another slice. If the parameter were `&Vec<u32>`, the slice `three_middle` wouldn't fit.
+The range `1..4` takes the indexes 1, 2, and 3, so the value 70 at index 4 isn't in it. Also look at the parameter of `average`. Its type is `&[u32]`, so you can pass in a `&Vec<u32>`, an array, or another slice. If it were `&Vec<u32>`, you couldn't use the slice `three_middle`.
 
 ## `&str` and `String`
 
-Text can be sliced too, and the result is a `&str` (a string slice), a slice of UTF-8 text. A string literal like `"hello"` has the type `&'static str` because its text is embedded in the binary, and that text can't be changed. If you need to add text, for example to put a weight note after a product name, you use a `String`. This type keeps its text on the heap, owns that text, and can grow longer.
+You can cut text too, and what you get is a `&str` (a string slice), a slice of UTF-8 text. A string literal like `"hello"` has the type `&'static str`. Its text is part of the program file, and you can't change it. If you want to add to a text, for example the weight after the name of a product, use a `String`. It keeps its text on the heap, it owns that text, and it can grow.
 
-The picture below shows what is inside a `String` in memory: a pointer to the text on the heap, a length, and a capacity.
+In the picture below, you see what a `String` looks like in memory: a pointer to the text on the heap, a length, and a capacity.
 
 ![What a String holds on the stack and the heap](../../../assets/diagrams/string-layout.svg)
 
@@ -69,11 +69,11 @@ fn main() {
 ```text
 Gayo Coffee | Gayo Coffee 250g | Gayo
 ```
-`brand` borrows the first four bytes of `label`, so it holds Coff, with no new copy.
+`brand` borrows the first four bytes of `label`, so it holds Gayo, without a new copy.
 
 ## Conversion
 
-From `&str` to `String`, Rust has to allocate new heap memory then copy the text into it. The other direction is much cheaper, just a borrow.
+To go from `&str` to `String`, Rust has to ask for new memory on the heap and copy the text there. The other way is much cheaper, because it only borrows.
 
 ```rust
 fn print(text: &str) {
@@ -103,7 +103,7 @@ fn main() {
 > chocolate
 > mineral water
 ```
-`c` has the type `String`, but `print(&c)` is still accepted. This is the work of **deref coercion**, which automatically converts `&String` to `&str`. That is why, for a function that only reads text, a `&str` parameter is more flexible than `&String`: both a borrowed `String` and a string literal can go in.
+`c` is a `String`, but you can still call `print(&c)`. That works because of **deref coercion**: Rust automatically turns a `&String` into a `&str`. So if a function only reads text, `&str` is a better parameter than `&String`. You can pass in both a borrowed `String` and a string literal.
 
 ## `String` methods used most
 
@@ -142,11 +142,11 @@ uppercase: FRIED RICE, ICED ORANGE
 - iced orange
 chicken noodles x2 & sweet tea
 ```
-`replace` and `to_uppercase` produce a new `String`, and `menu` itself doesn't change. That is why the uppercase line still writes ICED ORANGE. It is different with the `+` at the end. This operator takes ownership of the `String` on the left and only borrows the `&str` on the right, so after that line `order` can't be used any more. To join many pieces, `format!` is usually easier to read.
+`replace` and `to_uppercase` give you a new `String`, and `menu` itself doesn't change. That's why the line in uppercase still says ICED ORANGE. The `+` at the end is different. It takes the `String` on the left and becomes its owner, and it only borrows the `&str` on the right. So after that line, you can't use `order` anymore. If you want to join many pieces, `format!` is usually easier to read.
 
 ## Bytes aren't characters
 
-Try counting the length of "Café Ñusa". You might answer nine, but `len()` answers 11, because it counts bytes. The letters `é` and `Ñ` take 2 bytes each, and characters outside ASCII can generally take 2 to 4 bytes. To count or fetch characters, use `.chars()`.
+How long is "Café Ñusa"? You'd probably say nine, but `len()` says 11, because it counts bytes. The letters `é` and `Ñ` take 2 bytes each. In general, characters outside of ASCII take 2 to 4 bytes. To count characters or to get them, use `.chars()`.
 
 ```rust
 fn main() {
@@ -163,12 +163,15 @@ bytes: 11, characters: 9
 first three letters: Caf
 ```
 <Aside type="caution">
-Slice indexes on text are also counted in bytes. In `&city[0..4]`, the bound 4 falls right in the middle of `é`, so code like that will panic at runtime. If the text may contain non-ASCII characters, use `.chars()` or `char_indices()`.
+The indexes of a text slice also count bytes. In `&city[0..4]`, the 4 is right in the middle of `é`, so this code panics while the program runs. If there may be non-ASCII characters in the text, use `.chars()` or `char_indices()`.
 </Aside>
 
 ## Summary
 
-- A slice (`&[T]`, `&str`) borrows part of some data in a row without copying, just a pointer plus a length.
-- `String` holds its own text on the heap and can be changed, while `&str` only borrows. For a parameter that only reads text, choose `&str`.
-- `String::from`, `.to_string()`, and `.to_owned()` make a `String`. The other direction is just `&s` or `.as_str()`.
-- `len()` and slice indexes are counted in bytes, so leave anything about characters to `.chars()`.
+A slice (`&[T]`, `&str`) borrows a part of some data without a copy. It's just a pointer and a length. A `String` has its own text on the heap, and you can change it. A `&str` only borrows. If a parameter only reads text, choose `&str`.
+
+With `String::from`, `.to_string()`, and `.to_owned()`, you make a `String`. For the other way, `&s` or `.as_str()` is enough. `len()` and the indexes of a slice count bytes, so use `.chars()` for everything about characters.
+
+---
+
+**Reviewer's Note:** Even `.chars()` doesn't always count what people see as one letter. An `é` can also be stored as two characters: an `e` and an accent. Some emoji, like flags and families, are made of several characters too. If you need to count or cut exactly what a user sees, use a crate such as `unicode-segmentation`.

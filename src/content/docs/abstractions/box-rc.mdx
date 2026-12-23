@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-So far, almost all data has lived on the stack and had one owner. Two situations push against that rule: types whose size is only known while the program runs, and data that several parts of the program need to own together. The answers are `Box` and `Rc`.
+A house can have one owner, or a whole family can own it together. Until now, almost all data was on the stack and had one owner. Two cases don't fit: types whose size you only know while the program runs, and data that several parts of the program need to own together. For the first, there's `Box`, and for the second, there's `Rc`.
 
 ## Box: one owner on the heap
 
-`Box<T>` puts a value on the heap and keeps the pointer on the stack. There is still one owner, and when the `Box` goes out of scope, its contents are freed. The classic example is a recursive type, whose size can't be worked out if it stores itself directly.
+`Box<T>` puts a value on the heap and keeps the pointer on the stack. There's still only one owner. When the `Box` goes out of scope, what's inside is freed. The classic example is a type that contains itself. If it stored itself directly, the compiler couldn't work out its size.
 
 ```rust
 enum List {
@@ -38,11 +38,11 @@ fn main() {
 sum: 6
 ```
 
-Without `Box`, the compiler refuses, because a `List` that holds a `List` would have infinite size. With `Box`, each element only holds one pointer of a fixed size.
+Without `Box`, the compiler refuses this, because a `List` with a `List` inside would be endlessly big. With `Box`, each element only has one pointer, and that has a fixed size.
 
 ## Rc: many owners
 
-Sometimes a piece of data really is owned by several parts, for example one configuration used by several components. `Rc<T>` (reference counted) counts how many owners there are. `Rc::clone` doesn't copy the data, it only raises the count, and the data is freed when the count reaches zero.
+Sometimes several parts really own the same data, for example one configuration that many components use. `Rc<T>` (reference counted) counts the owners. `Rc::clone` doesn't copy the data. It only adds one to the count. When the count gets to zero, the data is freed.
 
 ![The reference counting cycle of Rc](../../../assets/diagrams/rc-flow.svg)
 
@@ -70,23 +70,26 @@ mode=production and mode=production
 owners: 2
 ```
 
-The count goes up to three when two clones are made, and drops by one when `a` is released with `drop`. The contents of an `Rc` can only be read, not changed, because many owners changing it at once would break the borrowing rules.
+After two clones, the count is three. When `drop` lets go of `a`, it goes down by one. You can only read what's in an `Rc`, and not change it. If many owners could change it at once, that would break the borrowing rules.
 
 ## For a single thread only
 
-`Rc` is for one thread only, and the compiler refuses to send it to another thread. To share between threads, Rust offers `Arc`, which counts atomically. It is used the same way and costs a little more.
+`Rc` is only for one thread, and the compiler doesn't let you send it to another one. To share data between threads, Rust has `Arc`, which counts in a way that's safe for threads (atomically). You use it in the same way, and it costs a little more.
 
 ## When to use them
 
-Start with single ownership and ordinary borrowing, because that is enough for most code. Use `Box` when you need a recursive type or a value on the heap, and `Rc` when a piece of data truly has several clear owners. If you feel you need `Rc` everywhere, that is often a sign the data structure could be redesigned.
+Start with one owner and normal borrowing, because that's enough for most code. Use `Box` when you need a type that contains itself, or a value on the heap. Use `Rc` when some data clearly has several owners. If you think that you need `Rc` everywhere, it's often better to change your data structure.
 
 <Aside type="tip" title="If an AI agent does the work">
-An agent sometimes uses `Rc` or `clone()` just to quiet the compiler. Ask whether one owner with borrowing would be enough, and check that `Rc::strong_count` matches what you expect at the important points.
+Sometimes an agent uses `Rc` or `clone()` only to make the compiler happy. Ask whether one owner and borrowing would be enough. And check at the important places that `Rc::strong_count` is what you expect.
 </Aside>
 
 ## Summary
 
-- `Box<T>` puts a value on the heap with one owner, and makes recursive types possible.
-- `Rc<T>` shares ownership by counting references, and `Rc::clone` only raises the count.
-- The contents of an `Rc` are read only, and `Rc` is for one thread, while `Arc` is for many threads.
-- Start with single ownership, and use `Rc` only when there really are many owners.
+`Box<T>` puts a value with one owner on the heap, and with it, a type can contain itself. `Rc<T>` lets several parts own the same data and counts them, and `Rc::clone` only adds one to the count.
+
+You can only read what's in an `Rc`, and it only works in one thread. For many threads, there's `Arc`. Start with one owner, and only use `Rc` when there really are several.
+
+---
+
+**Reviewer's Note:** Two things about `Rc` that you'll need sooner or later. If two `Rc`s point to each other, the count never gets to zero, and the memory leaks. To prevent that, use `Weak` for one of the two directions, for example from a child to its parent. And if you must change shared data, people often use `Rc<RefCell<T>>`. It checks the borrowing rules while the program runs, and it panics if you break them.

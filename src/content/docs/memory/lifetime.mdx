@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Imagine you write down the address of a house, then the house is torn down. Your note is still there, but the address no longer points to anything. In a program, this state is called a dangling reference, a reference that points to data that has already been dropped. Rust prevents it by tracking **lifetimes**, the span of time during which a reference is valid.
+You write down the address of a house, and then someone tears the house down. You still have your note, but there's nothing at that address anymore. In a program, that's called a dangling reference: it points to data that's already gone. To prevent it, Rust keeps track of **lifetimes**. A lifetime is the time in which a reference is valid.
 
 ## The problem it prevents
 
-There is only one rule: a reference may not live longer than the data it borrows. In this example, `report` borrows `weather` inside a block, then is printed after that block ends.
+There's only one rule: a reference can't live longer than the data that it borrows. In this example, `report` borrows `weather` inside a block, and the program prints it after the end of that block.
 
 ```rust title="error"
 fn main() {
@@ -38,11 +38,11 @@ error[E0597]: `weather` does not live long enough
   |                                ------- borrow later used here
 ```
 
-Line 6 in that error message is the key. `weather` is dropped there, while the borrow is still used on line 7. In a case like this, the compiler works out the lifetime by itself, and you don't need to write anything. Annotations are only needed when the compiler can't guess the relationship between references, and that happens most often in function signatures and structs.
+Line 6 in the error message is the important one. `weather` is dropped there, but line 7 still uses the borrow. In a case like this, the compiler works out the lifetime by itself, and you don't have to write anything. You only need to write lifetimes when the compiler can't guess how the references belong together. Most often, that happens with functions and structs.
 
 ## Lifetime annotations on functions
 
-`more_hot` takes the names of two cities with their temperatures, then returns the name of the hotter city. The result may borrow from `city_a` or `city_b`, and the compiler doesn't know which. That is why all three references are given the same lifetime name, `'a`, which means "the result is valid as long as both inputs are still valid".
+`more_hot` takes the names of two cities with their temperatures, and it returns the name of the hotter one. The result may borrow from `city_a` or from `city_b`, and the compiler doesn't know which. So all three references get the same lifetime, `'a`. That means "the result is valid as long as both inputs are still valid".
 
 ```rust
 fn more_hot<'a>(city_a: &'a str, temperature_a: i32, city_b: &'a str, temperature_b: i32) -> &'a str {
@@ -60,7 +60,7 @@ fn main() {
 ```text
 hotter: Surabaya
 ```
-`'a` doesn't lengthen the life of `surabaya` or `malang`. An annotation only describes the relationship between references, and the compiler uses that description to check the code that calls it. See what happens if `malang` is made inside a block and dropped too early, while `result` is still used afterward:
+`'a` doesn't make `surabaya` or `malang` live any longer. It only describes how the references belong together, and the compiler uses that to check the code that calls the function. Look at what happens if you create `malang` in a block. It's dropped too early, and `result` is still used after that:
 
 ```rust title="error"
 fn more_hot<'a>(city_a: &'a str, temperature_a: i32, city_b: &'a str, temperature_b: i32) -> &'a str {
@@ -92,21 +92,21 @@ error[E0597]: `malang` does not live long enough
    |                             ----- borrow later used here
 ```
 
-If it were run, the result would certainly be `surabaya`, because 33 is bigger than 24. The compiler doesn't work that far. It only looks at the signature, and according to the signature the result could just as well come from `malang`.
+If you could run it, the result would surely be `surabaya`, because 33 is more than 24. But the compiler doesn't look that far. It only reads the first line of the function, and that says that the result could also come from `malang`.
 
 ## Lifetime elision
 
-If every function that uses references had to be written with `'a`, Rust code would be full of quote marks. Luckily the compiler has **elision** rules that fill in lifetimes automatically:
+If you had to write `'a` in every function with references, Rust code would be full of quote marks. Luckily, the compiler has **elision** rules, and they fill in the lifetimes for you:
 
-1. Each reference parameter gets its own lifetime.
-2. If there is only one reference parameter, that lifetime is used for the result.
-3. If one of the parameters is `&self` or `&mut self`, the result uses the lifetime of `self`.
+1. Every reference parameter gets its own lifetime.
+2. If there's only one reference parameter, the result gets the same lifetime.
+3. If one of the parameters is `&self` or `&mut self`, the result gets the lifetime of `self`.
 
-A function like `fn word_first(s: &str) -> &str` has just one reference parameter, so the second rule applies right away and `<'a>` doesn't need to be written. `more_hot` above has two reference parameters and no `self`, which is why the annotation is required.
+A function like `fn word_first(s: &str) -> &str` only has one reference parameter. So the second rule works, and you don't have to write `<'a>`. `more_hot` above has two reference parameters and no `self`, so you have to write it.
 
 ## Lifetimes in structs
 
-`Forecast` below has no text of its own. Both of its fields borrow pieces from `data`. A struct that holds references like this must be given a lifetime parameter, so the compiler can make sure `p` doesn't outlive `data`.
+`Forecast` below has no text of its own. Both fields borrow a part of `data`. A struct that holds references needs a lifetime parameter. With that, the compiler can make sure that `p` doesn't live longer than `data`.
 
 ```rust
 struct Forecast<'a> {
@@ -133,7 +133,7 @@ Bogor: afternoon rain
 ```
 ## The `'static` lifetime
 
-One lifetime has a special name: `'static`, for a reference that is valid for as long as the program runs. The example you will meet most often is string literals, which all have the type `&'static str` because their text is embedded in the binary. That is why `greeting` may return a reference even though it takes no parameters.
+One lifetime has a special name: `'static`. A reference with it is valid for as long as the program runs. You'll see it most often with string literals. They all have the type `&'static str`, because their text is part of the program file. That's why `greeting` can return a reference, even though it has no parameters.
 
 ```rust
 fn greeting() -> &'static str {
@@ -150,12 +150,11 @@ fn main() {
 Good morning
 ```
 <Aside type="caution">
-Don't follow the compiler's `'static` suggestion right away. The most common cause is a function that returns a reference to its own local variable, and the cure is to return a value that owns its data, for example a `String`.
+If the compiler suggests `'static`, don't just do it. Usually, the reason is that a function returns a reference to its own local variable. The right fix is to return a value that owns its data, for example a `String`.
 </Aside>
 
 ## Summary
 
-- Lifetimes stop a reference from outliving the data it borrows. An annotation like `'a` only describes the relationship between references and doesn't lengthen the life of the data.
-- Thanks to the elision rules, an annotation is only required when the compiler can't guess where the result comes from, for example a function with two reference parameters that returns a reference.
-- A struct that holds references must have a lifetime parameter.
-- `'static` lasts for the whole program, and all string literals have the type `&'static str`.
+Lifetimes make sure that a reference doesn't live longer than the data that it borrows. With `'a`, you only describe how references belong together. You don't make the data live longer. Thanks to the elision rules, you only have to write it when the compiler can't guess where the result comes from, for example in a function that has two reference parameters and returns a reference.
+
+A struct with references needs a lifetime parameter. `'static` means the whole time that the program runs, and all string literals have the type `&'static str`.

@@ -7,23 +7,23 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-In C, memory you ask for has to be given back yourself through `free`. Forget once, and the memory leaks. Call it twice, and the program can crash. Java and Python leave this job to a garbage collector. Rust takes another road through ownership, a set of rules checked at compile time, so bugs like double free or using data that has already been thrown away are caught before the program even gets to run.
+A library book belongs to the library. You can borrow it, but you can't sell it, and at some point, it has to go back. Rust treats data in a similar way. In C, when you ask for memory, you have to give it back yourself with `free`. If you forget it, the memory leaks. If you do it twice, the program can crash. Java and Python leave this job to a garbage collector. Rust has ownership, a set of rules that the compiler checks. So it finds bugs like a double free, or data that's used after it's gone, before the program even runs.
 
 ## The three ownership rules
 
-1. Each value has one **owner**, the variable that holds it.
-2. At any one time, there can be only one owner.
-3. When the owner goes out of scope, the value is dropped and its memory is freed.
+1. Each value has one **owner**: the variable that holds it.
+2. There can only be one owner at a time.
+3. When the owner goes out of scope, the value is dropped, and its memory is freed.
 
 ## Moves
 
-Only the pointer, the length, and the capacity get copied, as in the picture.
+As you see in the picture, only the pointer, the length, and the capacity get copied.
 
 ![Two pointers to the same heap data](../../../assets/diagrams/ownership-move.svg)
 
 Image: [The Rust Project Developers](https://github.com/rust-lang/book), [MIT](https://opensource.org/license/mit).
 
-For types whose data is on the heap, like `String` and `Vec`, `let b = a;` doesn't copy the heap contents. Ownership moves to `b`, and from then on `a` may not be used. This transfer is called a **move**. The example below tries to print `player` after its name was handed to `champion`:
+For types with data on the heap, like `String` and `Vec`, `let b = a;` doesn't copy that data. `b` becomes the new owner, and from then on, you can't use `a` anymore. This is called a **move**. The example below tries to print `player`, but its name now belongs to `champion`:
 
 ```rust title="error"
 fn main() {
@@ -45,7 +45,7 @@ error[E0382]: borrow of moved value: `player`
   |                ^^^^^^ value borrowed here after move
 ```
 
-The error message is quite clear: `player` already moved on line 3, so line 4 may not use it any more. Passing a `String` to a function also moves ownership, this time into the parameter. If you still need the value, that function has to return it, like `give_title` below.
+The error message is quite clear. `player` moved in line 3, so line 4 can't use it anymore. If you pass a `String` to a function, you also move it, this time into the parameter. If you still need the value, the function has to give it back, like `give_title` below.
 
 ```rust
 fn give_title(name: String) -> String {
@@ -64,7 +64,7 @@ Raka the Champion
 ```
 ## Copy and clone
 
-If moves applied to every type, even ordinary numbers would be a chore to use. Luckily, simple types that live entirely on the stack, like `i32`, `f64`, `bool`, `char`, and tuples made of those types, have the `Copy` trait. Their value is copied right away on assignment, so `score` below can still be printed after it was given to `score_backup`. Heap data is never copied automatically, so you have to ask for a copy yourself through `.clone()`.
+If every type moved, even normal numbers would be annoying to use. Luckily, there's the `Copy` trait for simple types that are only on the stack, like `i32`, `f64`, `bool`, `char`, and tuples of them. Rust just copies their value, so you can still print `score` below after you've given it to `score_backup`. Rust never copies data on the heap by itself. If you want a copy, you have to ask for it with `.clone()`.
 
 ```rust
 fn main() {
@@ -86,11 +86,11 @@ original: ["sword", "shield"]
 copy: ["sword", "shield", "potion"]
 ```
 
-The potion added to `copy` doesn't show up in `inventory`, because each of them has its own heap contents.
+The potion is only in `copy` and not in `inventory`, because each of them has its own data on the heap.
 
 ## Drop
 
-When an owner goes out of scope, Rust automatically calls `drop`, and usually this process isn't visible at all. The example below adds its own `Drop` trait to `Ticket`, so every time a ticket is thrown away, a message is printed.
+When an owner goes out of scope, Rust automatically calls `drop`, and usually you don't see that at all. In the example below, `Ticket` has its own `Drop` trait, so you get a message every time a ticket is thrown away.
 
 ```rust
 struct Ticket {
@@ -122,11 +122,11 @@ ticket C3 dropped
 end of main
 ticket A1 dropped
 ```
-Ticket B2 is dropped as soon as the inner block ends, and A1 is only dropped after `main` finishes. C3 goes earlier because it was dropped by hand through the function `drop()`, without waiting for the end of the scope.
+Ticket B2 is dropped as soon as the inner block ends, and A1 only when `main` is done. C3 goes earlier, because we dropped it by hand with the function `drop()` and didn't wait for the end of the scope.
 
 ## Borrowing
 
-The `give_title` pattern from before quickly becomes a nuisance when there are many functions. Usually a function only needs to borrow through a reference, `&T` to read or `&mut T` to change, and ownership stays with the original owner.
+When you have many functions, the way of `give_title` gets annoying quickly. Usually, a function only has to borrow the value with a reference: `&T` to read, or `&mut T` to change it. The owner stays the same.
 
 ```rust
 fn count_letter(name: &String) -> usize {
@@ -151,7 +151,7 @@ Sari *
 ```
 ## The one-`&mut` rule
 
-Imagine two parts of a program both holding a `&mut` to the same list of scores, then taking turns adding to it. Rust closes that door with one rule: at any one time, you may have as many `&T` as you like or exactly one `&mut T`, but not both together. This rule is what makes data races impossible, and stops data from being changed quietly while someone is still reading it.
+Imagine that two parts of a program both have a `&mut` to the same list of scores, and both add to it. Rust has one rule against that. At any time, you can have as many `&T` as you like, or exactly one `&mut T`, but not both together. Because of this rule, data races can't happen, and nobody can change data while someone else is still reading it.
 
 ```rust title="error"
 fn main() {
@@ -175,7 +175,7 @@ error[E0499]: cannot borrow `score` as mutable more than once at a time
   |     - first borrow later used here
 ```
 
-A read reference mixed with a write reference is rejected too. In this example, `first` is still used after `push`:
+You also can't mix a reference for reading with one for writing. In this example, `first` is still used after `push`:
 
 ```rust title="error"
 fn main() {
@@ -198,9 +198,9 @@ error[E0502]: cannot borrow `score` as mutable because it is also borrowed as im
   |                               ------- immutable borrow later used here
 ```
 
-Why is it rejected? When the capacity is full, `push` may move the contents of the `Vec` to a bigger place on the heap, and `first` would point at memory that has already been freed.
+Why not? If the vector is full, `push` may move its data to a bigger place on the heap. Then `first` would point to memory that's already freed.
 
-The fix is just to swap the order. A borrow ends at its last use, not at the end of the scope, so once `first` has been printed, `score` may be borrowed again to be changed:
+You only have to change the order. A borrow ends where you use it for the last time, and not at the end of the scope. So after the program has printed `first`, you can borrow `score` again and change it:
 
 ```rust
 fn main() {
@@ -219,12 +219,15 @@ first value: 70
 all values: [70, 85, 90]
 ```
 <Aside type="caution">
-Patching a borrow checker error with `.clone()` is tempting, but every clone copies all of the heap data. Try changing the order of the code first like in the last example, or borrow with `&`.
+It's tempting to fix every borrow checker error with `.clone()`, but each clone copies all the data on the heap. First try to change the order of your code, as in the last example, or borrow with `&`.
 </Aside>
 
 ## Summary
 
-- Each value has exactly one owner and is dropped as soon as its owner goes out of scope.
-- Assignment or a function call moves a value whose type isn't `Copy`, like `String`. A `Copy` type is simply copied, and `.clone()` is used when you really need a copy.
-- At any one time there may be many `&T` or one `&mut T`, but not both.
-- A borrow ends at its last use, so the order of the code also decides whether it passes or not.
+Each value has exactly one owner, and it's dropped as soon as that owner goes out of scope. When you assign a value or pass it to a function, it moves, if its type isn't `Copy` (like `String`). A `Copy` type is simply copied. Use `.clone()` when you really need a copy.
+
+At any time, there can be many `&T` or one `&mut T`, but not both. A borrow ends where you use it for the last time, so the order of your code also decides whether it compiles.
+
+---
+
+**Reviewer's Note:** In `count_letter`, the parameter is `&String`. A `&str` is a better choice, because then you can also pass in a piece of text that isn't a `String`. And `name.len()` counts bytes, not letters. For "Sari", both are 4, but for a name like "José", you get 5. The chapter about String and &str explains this.

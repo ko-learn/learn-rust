@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A C or C++ programmer may have spent a whole afternoon hunting for why a program crashed because of a bad pointer. Rust was made so that mistakes like that are caught at compile time, while the program stays as fast as C/C++. This chapter gives the background, so the rules of Rust that come later have a clear reason.
+Think of a very strict driving teacher. The lessons are hard, but the teacher stops every mistake before it turns into an accident. Rust is like that. If you write C or C++, you've probably lost a whole afternoon on a program that crashed because of a bad pointer. Rust was made to catch such mistakes at compile time, and the program is still as fast as C/C++. This chapter gives you the background, so you'll understand why Rust has the rules that you'll meet later.
 
 ## A quick look at Rust
 
-The stable Rust 1.0 came out in 2015, after a few years as a research project at Mozilla. Today Rust is developed by an open source community with the support of the Rust Foundation. A new version comes out every 6 weeks without breaking old code. Changes that aren't compatible are collected in **editions** (2015, 2018, 2021, or 2024), and each project picks its own edition.
+The stable Rust 1.0 came out in 2015, after a few years as a research project at Mozilla. Today, an open source community develops Rust, with the support of the Rust Foundation. A new version comes out every 6 weeks, and it doesn't break old code. Changes that don't fit with old code go into **editions** (2015, 2018, 2021, or 2024), and each project chooses its own edition.
 
-Unlike Python or JavaScript, Rust is a *compiled* language: your code is first translated into a native executable file, and that file can run without an interpreter or a virtual machine. The small program below works out the average of four report card scores.
+Python and JavaScript need another program to run your code. Rust is a *compiled* language. It first turns your code into a native executable file, and that file runs without an interpreter or a virtual machine. The small program below works out the average of four grades.
 
 ```rust
 fn main() {
@@ -27,15 +27,15 @@ fn main() {
 ```text
 Average score: 83.75
 ```
-Look at the `as f64` part. Rust won't divide an `i32` by a `usize` just like that, so `total` and `score.len()` are both converted to `f64` first.
+Look at the `as f64` part. Rust doesn't just divide an `i32` by a `usize`. So you first turn both `total` and `score.len()` into `f64`.
 
 ## Main strengths
 
 ### Memory safety without a garbage collector
 
-Java, Go, and Python clean up memory through a *garbage collector* (GC) that runs behind the scenes, while C and C++ leave that job to the programmer. The second way is prone to bugs like *use-after-free* or *double free*. In Rust, the compiler checks the rules of ownership and borrowing, then memory is freed automatically at a point that is already certain, with no GC.
+Java, Go, and Python clean up memory with a *garbage collector* (GC) that runs in the background. In C and C++, the programmer has to do it, and that easily leads to bugs like *use-after-free* or *double free*. Rust does it in another way. The compiler checks the rules of ownership and borrowing. So it knows exactly when the program doesn't need some memory anymore, and it gets freed there automatically, without a GC.
 
-In the example below, the contents of `order` are moved into `shipped`, then `order` is used again in a `println!`. The compiler refuses it:
+In the example below, the content of `order` moves into `shipped`. Then a `println!` uses `order` again, and the compiler says no:
 
 ```rust title="error"
 fn main() {
@@ -57,36 +57,38 @@ error[E0382]: borrow of moved value: `order`
   |                ^^^^^^^ value borrowed here after move
 ```
 
-The error message points to the line where the value moved (`value moved here`) and the line that still uses it. In many other languages, a mistake like this is only found when the program runs, if it is found at all. *Moves* are covered fully in the memory section.
+The error shows you the line where the value moved (`value moved here`) and the line that still uses it. In many other languages, you only find such a mistake when the program runs, if you find it at all. The memory section explains *moves* in detail.
 
 ### Performance
 
-Rust carries no GC or large runtime, so its performance is on par with C/C++. Iterators, generics, and closures are also **zero-cost abstractions**. The `score.iter().sum()` in the average example above, for instance, becomes machine code after optimization that is as efficient as a loop you wrote by hand.
+Rust has no GC and no big runtime, so it's about as fast as C/C++. Iterators, generics, and closures are **zero-cost abstractions**. That means they make your code nicer to read, but not slower. For example, the compiler turns `score.iter().sum()` from the example above into machine code that's as fast as a loop that you write by hand.
 
 ### Safe concurrency
 
-Concurrency bugs are known to be hard to track down because they often only show up now and then. The same ownership rules also prevent *data races*, so code that lets two threads change the same data without synchronization will be rejected by the compiler.
+Concurrency bugs are very hard to find, because they often only show up now and then. The rules of ownership also prevent *data races*. If two threads can change the same data without any synchronization, the compiler refuses the code.
 
 ### Complete tooling
 
-In C or C++, you usually have to pick your own build tool and library manager. Rust comes with **Cargo** right away, and that one tool handles creating projects, dependencies (Rust packages called *crates*, fetched from [crates.io](https://crates.io)), builds, tests, and even documentation. To tidy code there is `rustfmt`, and `clippy` gives suggestions for improvements. Its compiler error messages are well known for being clear, like in the `order` example above.
+In C or C++, you usually have to choose your own build tool and package manager. Rust comes with **Cargo**. This one tool creates projects and handles dependencies (Rust packages are called *crates*, and they come from [crates.io](https://crates.io)). It also does builds, tests, and even documentation. `rustfmt` tidies your code, and `clippy` tells you how to make it better. The compiler is also known for its clear error messages, as you saw in the `order` example.
 
 ## What is it good for?
 
-Rust is widely used for CLI tools. `ripgrep` and `bat` are examples: they run fast, and are easy to share as a single binary file. On the backend side there are web frameworks like Axum and Actix Web. Rust is also used in:
+Many people use Rust for CLI tools. `ripgrep` and `bat` are two examples: they're fast, and it's easy to share them, because each one is a single file. For backends, there are web frameworks like Axum and Actix Web. You'll also find Rust in:
 
 - WebAssembly, to run Rust code in the browser.
-- Parts of operating systems, drivers, and microcontroller firmware. The Linux and Windows kernels already contain Rust code.
-- Infrastructure like databases, proxies, runtimes, and tooling for other languages. Many modern tools for JavaScript and Python are written in Rust.
+- Parts of operating systems, drivers, and the firmware of microcontrollers. There's already Rust code in the Linux and Windows kernels.
+- Infrastructure like databases, proxies, runtimes, and tools for other languages. Many modern tools for JavaScript and Python are written in Rust.
 
 <Aside type="caution">
-At the start, Rust does feel heavy, especially ownership and the borrow checker. If you "fight" with the compiler again and again, that is normal. Read the error messages slowly, because the suggested fix is usually written right there.
+At the start, Rust is hard, above all ownership and the borrow checker. If you "fight" with the compiler again and again, that's normal. Read the error messages slowly. Very often, they already tell you how to fix the problem.
 </Aside>
 
 ## Summary
 
-- Rust is compiled into a native executable, released every 6 weeks, and its newest edition is 2024.
-- The compiler keeps memory safe through ownership and borrowing with no GC, and prevents data races too.
-- Zero-cost abstractions keep performance on par with C/C++.
-- Cargo handles projects, dependencies, builds, tests, and documentation.
-- Rust is used from CLIs and backends to WebAssembly, embedded systems, and operating system kernels.
+Rust is compiled into a native executable. There's a new version every 6 weeks, and the newest edition is 2024. With ownership and borrowing, the compiler keeps your memory safe without a GC, and it also prevents data races. Zero-cost abstractions keep Rust about as fast as C/C++.
+
+Cargo handles projects, dependencies, builds, tests, and documentation. People use Rust for CLIs and backends, for WebAssembly and embedded systems, and in the kernels of operating systems.
+
+---
+
+**Reviewer's Note:** These promises are for normal, "safe" Rust. In a block marked `unsafe`, the programmer has to check some of the rules, and mistakes there can cause the same bugs as in C. Safe Rust also doesn't prevent everything: a program can still have a deadlock, use too much memory, crash with a panic, or simply have wrong logic.

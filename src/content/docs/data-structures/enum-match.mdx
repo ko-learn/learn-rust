@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Tomorrow's weather can be sunny, rainy, or windy, and only one of them happens. A struct doesn't fit data like this, because a struct always carries all of its fields at once. An enum fits, and its contents are then taken apart case by case through pattern matching. If you forget to handle a variant, the compiler will tell you off.
+A traffic light is red, yellow, or green, but never two of them at once. The weather tomorrow is like that too: sunny, rainy, or windy. A struct doesn't fit here, because it always has all of its fields. An enum fits. With pattern matching, you then say what to do in each case. And if you forget one, the compiler tells you.
 
 ## Enums with data and methods
 
-Each variant of `Weather` carries different data. `Sunny` is empty, `Rain` carries one number like a tuple, and `Wind` has named fields like a struct. An enum can have an `impl` block too, so the method `advice` can attach right onto `Weather`.
+Each variant of `Weather` holds something else. `Sunny` is empty, `Rain` has one number like a tuple, and `Wind` has fields with names like a struct. An enum can have an `impl` block too, so `Weather` can have its own method `advice`.
 
 ```rust
 enum Weather {
@@ -50,11 +50,11 @@ Bring a hat.
 Rain 12 mm, bring an umbrella.
 Wind 30 km/h from west, wear a jacket.
 ```
-Inside `advice`, each arm also takes data out of its variant: `mm` holds 12 for the rain, and `speed` and `direction` are taken from the fields of `Wind`.
+In `advice`, each arm also takes the data out of its variant. For the rain, `mm` is 12, and `speed` and `direction` come from the fields of `Wind`.
 
 ## `match`: literals, ranges, `|`, guards, and `@`
 
-Turning an exam score into a grade is typical `match` work. The value is matched against patterns from top to bottom, and the first arm that fits is the one that runs. A pattern can be a literal, a range (`70..=84`), several alternatives (`6 | 7`), or `_` to catch the rest. An extra condition is written as a *match guard* (`if ...` after the pattern), and `name @ pattern` binds the matched value to a variable.
+Turning an exam score into a grade is a typical job for `match`. Rust compares the value with the patterns from top to bottom, and it runs the first arm that fits. A pattern can be a fixed value, a range (`70..=84`), several values (`6 | 7`), or `_` for everything else. You can add another condition with a *match guard* (`if ...` after the pattern). And `name @ pattern` puts the value that fits into a variable.
 
 ```rust
 fn rating(score: u8) -> String {
@@ -96,9 +96,9 @@ weekday
 weekend
 holiday
 ```
-The score 92 matches `n @ 85..=99`, so `n` holds 92 and its distance from 100 can be worked out. In `kind_day`, the guard `_ if holiday_national` is placed at the very top, which is why day 3 is printed as `holiday` when `holiday_national` is `true`.
+The score 92 fits `n @ 85..=99`, so `n` is 92, and you can work out how far it is from 100. In `kind_day`, the guard `_ if holiday_national` is at the very top. That's why day 3 is a `holiday` when `holiday_national` is `true`.
 
-Both functions end with an `_` arm because `match` has to be *exhaustive*. Every possible value must be handled, and a `u8` can go up to 255. The next example forgets to handle the yellow light:
+Both functions end with an `_` arm, because a `match` must be *exhaustive*. That means it has to handle every possible value, and a `u8` goes up to 255. The next example forgets the yellow light:
 
 ```rust title="error"
 enum TrafficLight {
@@ -125,12 +125,12 @@ error[E0004]: non-exhaustive patterns: `TrafficLight::Yellow` not covered
 ```
 
 <Aside type="caution">
-The `_` arm is handy, but for an enum you wrote yourself it is better to write out all the variants. If you add a new variant to `TrafficLight` some day, the compiler immediately shows every `match` that needs updating.
+The `_` arm is handy. But for an enum that you wrote yourself, it's better to write down all the variants. If you add a new one to `TrafficLight` one day, the compiler shows you every `match` that you have to update.
 </Aside>
 
 ## Destructuring
 
-The same patterns can also be used in `let` to take apart tuples, structs, and arrays, while nested enums are taken apart through `match`. Use `..` to ignore the remaining fields or elements, and `field_name: variable` to rename, like `y: height` below.
+You can use the same patterns in `let`, to take apart tuples, structs, and arrays. For nested enums, you use `match`. With `..`, you skip the other fields or elements. With `field_name: variable`, you give a field another name, like `y: height` below.
 
 ```rust
 struct Point {
@@ -182,17 +182,17 @@ shift to x=2
 shout: attack!
 ...
 ```
-The `Move` arm is written twice with different patterns. `Point { x: 0, y }` only matches if `x` is 0, so the first command is printed as `go straight up to y=5`. The second command has an `x` of 2, fails that pattern, then falls through to `Point { x, .. }`.
+The `Move` arm is there twice, with different patterns. `Point { x: 0, y }` only fits if `x` is 0, so for the first command, you see `go straight up to y=5`. The second command has an `x` of 2. It doesn't fit the first pattern, so it goes on to `Point { x, .. }`.
 
 ## `if let`, `while let`, and `let else`
 
-Imagine a stack of dirty plates. You only want to know which one is on top, then wash them one by one until they are gone. A check like this cares about just one pattern, and a full `match` feels long-winded. Rust has three shortcuts:
+Imagine a pile of dirty plates. You only want to know which one is on top, and then you wash them one by one until there are none left. You only care about one pattern here, and a whole `match` is too much. Rust has three short forms:
 
-- `if let` runs a block if the pattern matches, and may take an `else`.
-- With `while let`, the loop keeps going as long as the pattern still matches.
-- `let else` binds a variable if the pattern matches. If not, its `else` block must leave through `return`, `break`, `continue`, or a panic.
+- `if let` runs a block if the pattern fits, and it can have an `else`.
+- `while let` runs the loop as long as the pattern fits.
+- `let else` creates a variable if the pattern fits. If not, the `else` block must leave with `return`, `break`, `continue`, or a panic.
 
-`Some` in this example is one of the variants of `Option`, covered in more depth in the next chapter.
+`Some` in this example is one of the variants of `Option`. The next chapter tells you more about it.
 
 ```rust
 enum Account {
@@ -239,11 +239,10 @@ pile is empty
 Sari exchanged 120 points
 guest has no points
 ```
-`while let` stops as soon as `pop()` gives `None`, so the `if let` after it goes to its `else` and prints `pile empty`. The `let else` in `exchange_points` is nice for the "leave early" pattern: the guest case is handled at the top, then the rest of the function runs with a `name` and `points` that are certain to exist, with no nesting.
+`while let` stops as soon as `pop()` gives `None`. So the `if let` after it goes to its `else` and prints `pile is empty`. The `let else` in `exchange_points` is nice when you want to leave early. You handle the guest at the top, and after that, you know that `name` and `points` are there, without any nesting.
 
 ## Summary
 
-- An enum variant can be empty, carry data like a tuple, or have named fields, and an enum may have its own `impl`.
-- `match` must be exhaustive. A pattern can be a literal, a range, `|`, `_`, an `if` guard, or an `@` binding.
-- Patterns can take apart tuples, structs, and arrays in `let`, and nested enums in `match`, with `..` for the rest.
-- For one pattern only, use `if let` or `while let`. `let else` fits when a failed pattern means leaving early.
+A variant of an enum can be empty, hold data like a tuple, or have fields with names. An enum can also have its own `impl`. A `match` must be exhaustive. A pattern can be a fixed value, a range, `|`, `_`, an `if` guard, or an `@` with a name.
+
+With patterns, you can take apart tuples, structs, and arrays in a `let`, and nested enums in a `match`, with `..` for the rest. If you only care about one pattern, use `if let` or `while let`. And use `let else` when you want to leave early if the pattern doesn't fit.

@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Discount rules in an online shop change easily: 10% today, 25% tomorrow for members only. A small rule like this is nice to write as a **closure**, a function with no name that can be stored in a variable, passed as an argument, and carry the variables around it. Closures also show up a lot with iterators and threads.
+A sticky note with a small instruction like "10% off today" is easy to write and easy to hand to someone. The discount rules in an online shop change all the time: 10% today, 25% tomorrow, and only for members. You can write a small rule like this as a **closure**. That's a function without a name. You can store it in a variable, pass it as an argument, and it can take the variables around it with it. You'll also see closures a lot with iterators and threads.
 
 ## Basic syntax
 
-If you have written an arrow function in JavaScript or a lambda in Python, the shape looks familiar. The parameters sit between `|...|`, and the body follows. Parameter and return types may be written out in full like in `add_tax`, but usually the compiler can guess them from how the closure is used, as in `discount`. A body that is just one expression may also be written without curly braces.
+If you know arrow functions from JavaScript or lambdas from Python, this looks familiar. The parameters are between `|...|`, and the body comes after that. You can write all the types, like in `add_tax`. But usually, the compiler can guess them from how you use the closure, as in `discount`. If the body is just one expression, you don't need curly braces.
 
 ```rust
 fn main() {
@@ -31,12 +31,12 @@ Welcome to the shop!
 45.0
 ```
 <Aside type="caution">
-The compiler's guess locks in at the first use. Once `discount(50.0)` is called, `price` is taken to be `f64`, and `discount(50)` with an integer will be rejected.
+The first time that you use the closure, the types are fixed. After you call `discount(50.0)`, `price` is an `f64`, and the compiler refuses `discount(50)` with an integer.
 </Aside>
 
 ## Capturing variables
 
-`total` below uses `shipping` without taking it as an argument. A closure can capture variables from the scope where it was created, and the compiler picks the lightest way to capture. `total` only reads `shipping`, so a `&` borrow is enough. `add` changes `cart`, so its borrow goes up to `&mut`. A closure that moves its captured value out takes ownership, and the `move` keyword forces the same thing even when the closure only reads.
+`total` below uses `shipping`, but it doesn't get it as an argument. A closure can capture variables from the place where you create it. The compiler always takes the lightest way that works. `total` only reads `shipping`, so it only needs to borrow it with `&`. `add` changes `cart`, so it needs `&mut`. If a closure gives the captured value away, it becomes the owner. With `move`, you can force that, even if the closure only reads.
 
 ```rust
 fn main() {
@@ -61,11 +61,11 @@ Total: 65000
 Cart: ["coffee", "sugar"]
 Order shipped
 ```
-`add` has to be stored with `let mut`, because a closure that changes what it captured can only be called through a `mut` variable. At the end, `message` has become the property of `send`, so `main` can't use it anymore. You usually need `move` when a closure is sent to another thread or returned from a function.
+You have to store `add` with `let mut`, because a closure that changes what it captured can only be called through a `mut` variable. At the end, `message` belongs to `send`, so `main` can't use it anymore. Usually, you need `move` when you send a closure to another thread or return it from a function.
 
 ## Fn, FnMut, FnOnce
 
-How a closure treats what it captured also decides which traits it implements automatically:
+What a closure does with the things that it captured also decides which traits it gets:
 
 | Trait | What the closure does | Can be called |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ How a closure treats what it captured also decides which traits it implements au
 | `FnMut` | changes | many times, but needs `mut` access |
 | `FnOnce` | moves a capture out | only once |
 
-The three are nested: every `Fn` is also `FnMut`, and every `FnMut` is also `FnOnce`. When you write a function that takes a closure, pick the loosest trait that is still enough. `repeat` below only asks for `FnMut`, so `|| stock -= 2` can go in.
+They're nested: every `Fn` is also an `FnMut`, and every `FnMut` is also an `FnOnce`. When you write a function that takes a closure, ask for as little as you need. `repeat` below only asks for `FnMut`, so you can pass in `|| stock -= 2`.
 
 ```rust
 fn announce_two_times<F: Fn()>(f: F) {
@@ -111,7 +111,7 @@ Discount today at Maju Shop!
 Remaining stock: 4
 Printed: Receipt #001
 ```
-The closure `|| receipt` returns `receipt`, so ownership moves out with it. After one call there is nothing left to return, which is why this closure is only `FnOnce`. The same goes for `discard` below, which uses up `receipt` through `drop`. Pass it to a function that asks for `Fn`, and the compiler rejects it:
+The closure `|| receipt` returns `receipt`, so it gives it away. After one call, there's nothing left to return, and that's why this closure is only `FnOnce`. It's the same with `discard` below, which uses up `receipt` with `drop`. If you pass it to a function that asks for `Fn`, the compiler refuses it:
 
 ```rust title="error"
 fn announce_two_times<F: Fn()>(f: F) {
@@ -132,7 +132,7 @@ error[E0525]: expected a closure that implements the `Fn` trait, but this closur
 
 ## Returning a closure
 
-`make_discount` builds a new closure for the percentage asked, then returns it as `impl Fn(u32) -> u32`. This works as long as the function always returns one kind of closure. In `choose_promo`, the closures for members and non-members have different types even though they look alike, so both are wrapped in `Box<dyn Fn(u32) -> u32>`.
+`make_discount` builds a new closure for the percentage that you want, and returns it as `impl Fn(u32) -> u32`. This works as long as the function always returns the same kind of closure. In `choose_promo`, there's one closure for members and one for everyone else. They look alike, but they have different types, so both are in a `Box<dyn Fn(u32) -> u32>`.
 
 ```rust
 fn make_discount(percent: u32) -> impl Fn(u32) -> u32 {
@@ -160,11 +160,11 @@ fn main() {
 After discount: 30000
 Member price: 8000
 ```
-The `move` in `make_discount` is required. Without it, the closure would only borrow `percent`, but `percent` is gone as soon as `make_discount` finishes.
+You need the `move` in `make_discount`. Without it, the closure would only borrow `percent`, but `percent` is gone as soon as `make_discount` ends.
 
 ## Ordinary functions can be passed too
 
-A named function like `add_vat` doesn't need to be wrapped in a closure, because it also implements `Fn`, `FnMut`, and `FnOnce`. There is also the function pointer type `fn(...)` that `apply` uses, and this type accepts an ordinary function or a closure that captures nothing, like `|h| h + 500`.
+You don't have to put a function with a name, like `add_vat`, into a closure. It also has the traits `Fn`, `FnMut`, and `FnOnce`. There's also the type `fn(...)`, a pointer to a function, which `apply` uses. It takes a normal function, or a closure that captures nothing, like `|h| h + 500`.
 
 ```rust
 fn add_vat(price: u32) -> u32 {
@@ -196,8 +196,6 @@ The last line runs `add_vat` twice: 1000 becomes 1110, then 1110 becomes 1232.
 
 ## Summary
 
-- A closure is written `|param| expression`, and its type is usually guessed by the compiler from the first use.
-- Surrounding variables are captured the lightest way (`&`, `&mut`, or ownership), unless `move` forces it.
-- What the body does with its captures decides the trait: `Fn` only reads, `FnMut` changes, and `FnOnce` moves out, so it can only be called once.
-- A closure is accepted through `F: Fn()` or `impl Fn()`, then returned with `impl Fn`, or `Box<dyn Fn>` when the kind can vary.
-- A named function can be passed anywhere a closure is accepted.
+You write a closure as `|param| expression`, and usually, the compiler guesses its type when you use it for the first time. It captures the variables around it in the lightest way (`&`, `&mut`, or as the owner), unless you force it with `move`.
+
+What the body does decides the trait. `Fn` only reads, `FnMut` changes something, and `FnOnce` gives something away, so you can only call it once. A function takes a closure with `F: Fn()` or `impl Fn()`. It returns one with `impl Fn`, or with `Box<dyn Fn>` when there's more than one kind. And you can use a function with a name wherever a closure is allowed.

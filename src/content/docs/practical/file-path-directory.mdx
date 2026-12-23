@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A to-do list saved to a file, a game log that keeps growing, a backup folder of student scores: as soon as a program needs to remember something after it is closed, you deal with the filesystem. The tools are in the modules `std::fs` and `std::path`. File and folder operations in `std::fs` return a `Result`, so the error handling chapter gets used right away.
+If you don't write something down, you'll forget it. For a program, that happens as soon as you close it. A to-do list, the log of a game, a backup of student scores: when a program has to remember something, it needs files. The tools are in the modules `std::fs` and `std::path`. Everything that you do with files and folders in `std::fs` returns a `Result`, so you can use what you learned in the chapter about error handling.
 
-All the examples in this chapter use relative paths, so files are made in the folder where the program is run, and each example deletes the files it made at the end.
+All the examples in this chapter use relative paths. So the files are in the folder where you run the program, and each example deletes its own files at the end.
 
 ## Write and read in one go
 
-The first example saves a to-do list to `todo.txt`, then reads it back. `fs::write` makes a new file, or overwrites its contents if the file already exists, and `fs::read_to_string` reads all of its contents into one `String`. `main` here returns `std::io::Result<()>`, so every step can just get a `?`.
+The first example saves a to-do list to `todo.txt`, then reads it back. `fs::write` makes a new file. If the file is already there, it replaces the content. `fs::read_to_string` reads the whole file into one `String`. `main` returns `std::io::Result<()>` here, so you can just put a `?` after every step.
 
 ```rust
 use std::fs;
@@ -37,11 +37,11 @@ fn main() -> std::io::Result<()> {
 2. Pay electricity
 3. Service motorbike
 ```
-`lines()` splits the file contents by line, and `enumerate` gives the numbers. If the file being read doesn't exist, `read_to_string` returns an `Err` with `ErrorKind::NotFound`, and `?` passes it out of `main`.
+`lines()` splits the text into lines, and `enumerate` gives you the numbers. If the file doesn't exist, `read_to_string` returns an `Err` with `ErrorKind::NotFound`, and `?` gives it to whoever called `main`.
 
 ## Adding to a file with `OpenOptions`
 
-For a log, `fs::write` doesn't fit because it always overwrites, when new lines should go under the old ones. Open the file with `OpenOptions`: `create(true)` makes the file if it doesn't exist yet, and `append(true)` makes new writing go at the end of the file. After that, write with `writeln!`, which needs the `Write` trait.
+For a log, you can't use `fs::write`, because it always replaces everything, and you want new lines below the old ones. Open the file with `OpenOptions`. `create(true)` makes the file if it isn't there yet, and with `append(true)`, everything new goes to the end. Then write with `writeln!`, which needs the `Write` trait.
 
 ```rust
 use std::fs::{self, OpenOptions};
@@ -73,11 +73,11 @@ fn main() -> std::io::Result<()> {
 [LOG] level 2 started
 [LOG] player left
 ```
-`record` opens the file again on every call, but the three lines still come out in order because of append mode.
+`record` opens the file again every time. But because of the append mode, the three lines are still in the right order.
 
 ## `Path` and `PathBuf`
 
-Getting the file name out of `"data/report/sales.csv"` by cutting the string yourself is easy to get wrong. Rust has two types for paths: `Path` is like `&str`, a borrowed path, and `PathBuf` is like `String`, the owned version that can be changed. Both understand folder separators, so the file name, the extension, or the parent folder can be fetched through methods.
+If you cut the string `"data/report/sales.csv"` yourself to get the name of the file, it's easy to make a mistake. Rust has two types for paths. `Path` is like `&str`: it's borrowed. `PathBuf` is like `String`: it owns its path, and you can change it. Both know the separators between folders, and they have methods for the file name, the extension, or the parent folder.
 
 ```rust
 use std::path::Path;
@@ -102,9 +102,9 @@ Parent    : Some("data/report")
 Relative? : true
 Exists?   : false
 ```
-`exists()` gives `false` because the folder `data/report` is never made in this example. The other methods only read the text of the path, without touching the disk.
+`exists()` gives `false`, because this example never creates the folder `data/report`. The other methods only look at the text of the path and never at the disk.
 
-Building paths has its own methods too. `file` below is built with `join`, which gives a new `PathBuf`, while `image` is changed in place with `push`. The extension can be replaced through `set_extension`, and when printing, use `display()`.
+There are also methods to build a path. `file` below comes from `join`, which gives you a new `PathBuf`. `image` is changed directly with `push`. With `set_extension`, you change the extension, and to print a path, you use `display()`.
 
 ```rust title="main.rs"
 use std::path::PathBuf;
@@ -124,16 +124,16 @@ fn main() {
 ```
 
 ```text
-backup/2025/score_student.txt
-backup/2025/score_student.json
-aset/icon.png
+backup/2025/student_scores.txt
+backup/2025/student_scores.json
+assets/icon.png
 ```
 
-The output above is from Linux or macOS. On Windows the separator is `\`, for example `backup\2025\score_student.txt`. If you join strings yourself with `/`, the separator doesn't adjust, so it is safer to build paths with `join`.
+This is the output on Linux or macOS. On Windows, the separator is `\`, for example `backup\2025\student_scores.txt`. If you put strings together with `/` yourself, the separator is always the same, so it's safer to use `join`.
 
 ## Directories: create, fill, read, delete
 
-The last example builds a small shop folder, fills it, reads it, then cleans it up again. `fs::create_dir_all` makes `shop_demo/product` together with any parent that doesn't exist yet, like `mkdir -p`. `fs::read_dir` returns an iterator over the entries in a folder, and because each entry is also a `Result`, each one needs a `?`. To delete, use `fs::remove_file` for a file, `fs::remove_dir` for an empty folder, or `fs::remove_dir_all` for a folder with everything in it.
+The last example makes a small shop folder, puts files into it, reads them, and cleans up. `fs::create_dir_all` makes `shop_demo/products` and all the folders above it that aren't there yet, like `mkdir -p`. `fs::read_dir` gives you an iterator over everything in a folder. Each entry is a `Result` too, so each one needs a `?`. To delete, use `fs::remove_file` for a file, `fs::remove_dir` for an empty folder, or `fs::remove_dir_all` for a folder with everything in it.
 
 ```rust
 use std::fs;
@@ -174,16 +174,18 @@ tea.txt = Rp5000
 bread.txt exists? false
 shop_demo exists? false
 ```
-The list comes out sorted thanks to `list.sort()`, because the order from `read_dir` isn't guaranteed. If you need to tell files from folders, for example when walking through a folder recursively, use `is_file()` and `is_dir()`.
+The list is in the right order because of `list.sort()`. `read_dir` doesn't promise any order. If you need to know what's a file and what's a folder, for example when you go through all the folders inside a folder, use `is_file()` and `is_dir()`.
 
 <Aside type="caution">
-`remove_dir_all` deletes for good without going through the Recycle Bin or Trash, so check the path before running the program. A relative path is also counted from the *current working directory*, the folder where you run `cargo run`, not the folder of the `.rs` file.
+`remove_dir_all` deletes everything for good. Nothing goes to the Recycle Bin or Trash, so check the path before you run the program. A relative path also starts at the *current working directory*. That's the folder where you run `cargo run`, and not the folder of the `.rs` file.
 </Aside>
 
 ## Summary
 
-- `fs::write` makes or overwrites a file, `fs::read_to_string` reads its contents, and both return a `Result`.
-- To add lines at the end of a file, open it with `OpenOptions::new().create(true).append(true)`.
-- `Path` (borrowed) and `PathBuf` (owned) take apart and build paths. Use `join` or `push` rather than joining strings yourself.
-- Folders are managed with `create_dir_all`, `read_dir`, `remove_file`, and `remove_dir_all`, and `exists()` checks whether a path is there.
-- The order of `read_dir` isn't guaranteed, so sort it yourself if the order matters.
+`fs::write` makes a file or replaces its content, and `fs::read_to_string` reads all of it. Both return a `Result`. To add lines at the end of a file, open it with `OpenOptions::new().create(true).append(true)`. With `Path` (borrowed) and `PathBuf` (owned), you take paths apart and build new ones. Use `join` or `push`, and don't put strings together yourself.
+
+For folders, there are `create_dir_all`, `read_dir`, `remove_file`, and `remove_dir_all`, and `exists()` tells you whether a path is there. `read_dir` doesn't promise any order, so sort the list yourself if you need to.
+
+---
+
+**Reviewer's Note:** Be careful when a part of the path comes from a user. `join` doesn't protect you. If the user sends `../../secret.txt`, you leave your folder. If they send an absolute path like `/etc/passwd`, `join` even throws away your folder and uses only theirs. Only accept simple file names, or get the real path with `fs::canonicalize` and check that it's still inside your folder.

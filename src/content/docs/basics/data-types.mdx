@@ -7,10 +7,10 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A game score can be negative, the world's population needs a very large number, and a temperature needs a fraction. Rust has a separate type for each, and the type of every value has to be clear at compile time (*static typing*).
+You wouldn't store soup in a paper bag or a letter in a bottle. Each thing needs a container that fits. A game score can be negative, the number of people in the world is very large, and a temperature has decimals. Rust has a type for each of them, and the compiler must know the type of every value (*static typing*).
 ## Integers
 
-The number in an integer type's name is its size in bits, and the letter says whether it may be negative: signed types (`i8`, `i16`, `i32`, `i64`, `i128`) accept negative values like `score` below, while unsigned types (`u8` up to `u128`) only accept zero and above. Then there are `isize`/`usize`, whose size follows the CPU architecture and which are used for indexes and the length of collections. An integer whose type isn't written and can't be guessed from its use is taken to be `i32`.
+The number in the name of an integer type is its size in bits. The letter tells you whether it can be negative. Signed types (`i8`, `i16`, `i32`, `i64`, `i128`) can be negative, like `score` below. Unsigned types (`u8` up to `u128`) only go from zero up. Then there are `isize`/`usize`. Their size depends on your CPU, and you use them for indexes and for the length of collections. If you don't write a type and the compiler can't guess it from your code, it takes `i32`.
 
 ```rust
 fn main() {
@@ -25,29 +25,29 @@ fn main() {
     let letter = b'A'; // byte (u8)
     println!("{color} {permission} {flag} {letter}");
 
-    println!("i8: {} s/d {}", i8::MIN, i8::MAX);
-    println!("u16: {} s/d {}", u16::MIN, u16::MAX);
+    println!("i8: {} to {}", i8::MIN, i8::MAX);
+    println!("u16: {} to {}", u16::MIN, u16::MAX);
 }
 ```
 
 ```text
 -150 255 8100000000
 16746496 493 10 65
-i8: -128 s/d 127
-u16: 0 s/d 65535
+i8: -128 to 127
+u16: 0 to 65535
 ```
 
-The hexadecimal, octal, and binary literals on the second line are still printed as decimal, and `b'A'` becomes 65, the byte code of the letter A. The underscores in `8_100_000_000` are only separators to make it easier to read. A type can also be attached right to a literal as a suffix, for example `255u8` or `3_i64`.
+The hexadecimal, octal, and binary numbers are printed as normal decimal numbers, and `b'A'` becomes 65, the byte code of the letter A. The `_` in `8_100_000_000` only makes the number easier to read. You can also put the type right after a number, for example `255u8` or `3_i64`.
 
 <Aside type="caution">
-`level` above is already at 255, the upper limit of `u8`. If that value gets 1 added while the program runs (overflow), the program panics in debug mode, while in release mode the value quietly wraps around to 0. Pick a type big enough for your data.
+`level` above is already at 255, the highest value of `u8`. If you add 1 while the program runs, that's an overflow. In debug mode, the program panics. In release mode, the value goes back to 0, and nobody tells you. So choose a type that's big enough for your data.
 </Aside>
 
 ## Floats, bool, and char
 
-For fractional numbers there are `f32` and `f64`. The default is `f64`, because its precision is higher and on modern CPUs the speed is almost the same. `temperature` below automatically becomes `f64`, while `humidity` has to have its type written so it becomes `f32`.
+For numbers with decimals, there are `f32` and `f64`. The default is `f64`, because it's more exact, and on modern CPUs, it's almost as fast. `temperature` below automatically gets `f64`. For `humidity`, you have to write the type if you want `f32`.
 
-`bool` has only two values, `true` and `false`. `char` holds one Unicode character in single quotes, and because it takes 4 bytes, non-Latin letters, symbols like `'☀'`, and most single emoji fit too.
+`bool` only has two values, `true` and `false`. A `char` holds one Unicode character in single quotes. It takes 4 bytes, so there's also room for letters from other alphabets, symbols like `'☀'`, and most single emoji.
 
 ```rust
 fn main() {
@@ -70,11 +70,11 @@ Rain? false
 Icon ☀, wind from direction U
 Average: 28.75
 ```
-`{:.2}` formats a float with two digits after the decimal point. The average in this example happens to be exactly 28.75, but a number like 28.756 would be rounded to 28.76.
+`{:.2}` prints a float with two digits after the decimal point. In this example, the average is exactly 28.75. A number like 28.756 would be rounded to 28.76.
 
 ## String literals (`&str`)
 
-Text in double quotes has the type `&str`. Its contents are stored inside the program file and can't be changed. In `greeting`, `\"` is used to write a quote mark and `\n` to start a new line. Windows paths are more of a hassle, because every backslash has to be written twice. A raw string `r"..."` reads backslashes as they are, and for text that contains quote marks like JSON, use `r#"..."#`.
+Text in double quotes has the type `&str`. It's stored inside the program file, and you can't change it. In `greeting`, `\"` writes a quote mark, and `\n` starts a new line. Windows paths are more work, because you have to write every backslash twice. A raw string `r"..."` takes backslashes as they are. For text with quote marks in it, like JSON, use `r#"..."#`.
 
 ```rust
 fn main() {
@@ -85,7 +85,7 @@ fn main() {
     println!("{path}");
     println!("{json}");
 
-    let word = "kafé";
+    let word = "café";
     println!("Bytes: {}, characters: {}", word.len(), word.chars().count());
 }
 ```
@@ -97,10 +97,10 @@ C:\data\report.txt
 {"city": "Bandung"}
 Bytes: 5, characters: 4
 ```
-The last line may be confusing: "café" is only 4 letters, but `len()` answers 5. Strings in Rust are stored as UTF-8, and `len()` counts bytes, not letters. The letter `é` takes 2 bytes. The number of characters is counted with `chars().count()`.
+The last line may surprise you. "café" only has 4 letters, but `len()` says 5. Rust stores strings as UTF-8, and `len()` counts bytes, not letters. The letter `é` takes 2 bytes. To count the characters, use `chars().count()`.
 ## Type aliases
 
-If a price and a weight are both stored as plain numbers, it is hard to tell which is which. `type` gives another name to an existing type. To the compiler, `Rupiah` below is still a plain `u64`, but a reader of the code sees the meaning right away.
+If you store a price and a weight both as plain numbers, it's hard to tell which is which. With `type`, you give another name to a type that already exists. For the compiler, `Rupiah` below is still a plain `u64`, but people who read the code see right away what it means.
 
 ```rust
 type Rupiah = u64;
@@ -120,7 +120,7 @@ Total: Rp30000
 
 ## Casting with `as`
 
-The type alias example above already used `as` to turn `price_per_kg` into `f64` before multiplying. Rust never converts number types automatically, so you have to write the conversion yourself. Be careful: `as` never fails while the program runs. If the value doesn't fit, the result is cut off or stuck at the limit of the target type, with no error:
+In the example above, you already saw `as`. It turned `price_per_kg` into `f64` before the multiplication. Rust never converts number types by itself, so you have to write it. But be careful: `as` never fails while the program runs. If the value doesn't fit, you get a cut-off value or the limit of the new type, and no error:
 
 ```rust
 fn main() {
@@ -143,11 +143,14 @@ B
 1
 ```
 
-87.9 becomes 87 because a float turned into an integer is always rounded toward zero, and -3.7 becomes 0 because the result "gets stuck" at the limit of the target type, here the lower limit of `u8`. From an integer to a smaller integer, the upper bits are dropped, so 300 turns into 44 (300 - 256).
+87.9 becomes 87, because Rust always cuts off the decimals when it turns a float into an integer. -3.7 becomes 0, because the result stops at the limit of the new type, here the lowest value of `u8`. If you go from an integer to a smaller integer, the upper bits are dropped, so 300 becomes 44 (300 - 256).
 
 ## Summary
 
-- Integers `i8` to `i128` may be negative, `u8` to `u128` may not, and `isize`/`usize` are used for indexes. The default is `i32`.
-- A float defaults to `f64`, `bool` is only `true` or `false`, and `char` holds one Unicode character in 4 bytes.
-- `&str` is stored as UTF-8, so `len()` counts bytes, while `chars().count()` counts characters.
-- `type` only makes another name. Number conversions are written by hand with `as`, which can cut a value without an error.
+The integers `i8` to `i128` can be negative, `u8` to `u128` can't, and `isize`/`usize` are for indexes. The default is `i32`. For floats, the default is `f64`. A `bool` is only `true` or `false`, and a `char` holds one Unicode character in 4 bytes.
+
+Rust stores `&str` as UTF-8, so `len()` counts bytes and `chars().count()` counts characters. `type` only gives a type another name. You convert numbers by hand with `as`, and it can cut off a value without an error.
+
+---
+
+**Reviewer's Note:** Because `as` never complains, don't use it for numbers from outside, like a user's input or a file. `u8::try_from(300)` gives you an error that you can handle, and a wrong value can't get through. For math that may overflow, use `checked_add` and similar methods, because the check in debug mode is usually gone in a release build.

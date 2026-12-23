@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-If you have written code in any language, most of the operators in this chapter will feel familiar. The surprises are in the details: Rust refuses to mix `i32` with `f64`, has no `++`, and the precedence of its bitwise operators differs from C.
+When you drive a rented car, the wheel and the pedals are where you expect them, but the light switch isn't. Operators in Rust are like that. If you know any other language, most of them look familiar. The surprises are in the details: Rust doesn't let you mix `i32` with `f64`, it has no `++`, and its bitwise operators have a different order than in C.
 
 ## Arithmetic and assignment
 
-Say 47 coins are split evenly among 5 players. Division of two integers in Rust always gives an integer, so `/` gives 9 coins per player, and `%` (the remainder) gives what is left over. If you need a fractional result, turn both numbers into `f64` first. The operators `+`, `-`, and `*` work as usual, and to change a `mut` variable there are short forms: `+=`, `-=`, `*=`, `/=`, `%=`.
+Say you share 47 coins between 5 players. When you divide two integers in Rust, you always get an integer. So `/` gives 9 coins for each player, and `%` (the remainder) tells you what's left. If you need decimals, turn both numbers into `f64` first. The operators `+`, `-`, and `*` work as usual. To change a `mut` variable, there are short forms: `+=`, `-=`, `*=`, `/=`, `%=`.
 
 ```rust
 fn main() {
@@ -37,11 +37,11 @@ Exact division: 9.4
 -7 / 2 = -3, -7 % 2 = -1
 HP: 160
 ```
-Look at the line `-7 / 2`. The fraction is dropped toward zero, so the result is -3. If you are used to `//` in Python, which gives -4, this can cause a miscalculation. The remainder takes the sign of the number being divided, which is why it is -1. Rust also has no `++` and `--`, so just use `x += 1` or `x -= 1`.
+Look at the line `-7 / 2`. Rust cuts off the decimals, so the result is -3. If you know `//` from Python, you'd expect -4, so be careful here. The remainder has the same sign as the number that you divide, so it's -1. Rust also has no `++` and `--`. Just use `x += 1` or `x -= 1`.
 
 ### Both sides must be the same type
 
-In many languages, an integer multiplied by a float automatically gives a float. Rust refuses it, even for a calculation as simple as `level` 5 times `multiplier` 1.5:
+In many languages, an integer times a float automatically gives a float. Rust refuses that, even for something as simple as `level` 5 times `multiplier` 1.5:
 
 ```rust title="error"
 fn main() {
@@ -56,11 +56,11 @@ fn main() {
 error[E0277]: cannot multiply `i32` by `f64`
 ```
 
-The types have to be made equal first with `as`. `level as f64 * multiplier` compiles and gives 7.5.
+You first have to give both the same type with `as`. `level as f64 * multiplier` compiles and gives 7.5.
 
 ## Comparison and logic
 
-The entry rule in the next example: a visitor must have a ticket, and must be old enough or come with a parent. Each comparison (`==`, `!=`, `<`, `>`, `<=`, `>=`) produces a `bool`, then those conditions are joined with `&&` (and), `||` (or), and `!` (not).
+The next example has a rule for the entrance: a visitor must have a ticket, and must be old enough or come with a parent. Each comparison (`==`, `!=`, `<`, `>`, `<=`, `>=`) gives a `bool`. Then you put them together with `&&` (and), `||` (or), and `!` (not).
 
 ```rust
 fn main() {
@@ -73,7 +73,7 @@ fn main() {
     println!("May enter: {}", has_ticket && (enough_age || shared_parent));
     println!("Without ticket: {}", !has_ticket);
     println!("'a' < 'b': {}", 'a' < 'b');
-    println!("\"apel\" == \"apel\": {}", "apel" == "apel");
+    println!("\"apple\" == \"apple\": {}", "apple" == "apple");
 }
 ```
 
@@ -82,13 +82,13 @@ Old enough: false
 May enter: false
 Without ticket: false
 'a' < 'b': true
-"apel" == "apel": true
+"apple" == "apple": true
 ```
-With `age` 17, `enough_age` is `false`. `shared_parent` is `false` too, so the contents of the parentheses fail, and the ticket alone isn't enough. `&&` and `||` are short-circuit, which means the right side isn't evaluated if the left side already settles the result. If `has_ticket` were `false`, the contents of the parentheses wouldn't be checked at all. The last two lines show that comparison also works on `char` and strings, as long as both sides have the same type.
+`age` is 17, so `enough_age` is `false`. `shared_parent` is `false` too, so the part in parentheses fails, and the ticket alone isn't enough. `&&` and `||` stop early (that's called short-circuit). If the left side already decides the result, Rust doesn't look at the right side. So if `has_ticket` were `false`, it wouldn't check the part in parentheses at all. The last two lines show that you can also compare `char`s and strings, as long as both sides have the same type.
 
 ## Bitwise
 
-File permissions on Linux are stored as a row of bits: one bit for read, one for write, one for execute. A pattern like this is handled with bitwise operators, which work directly on the bits of an integer: `&` (AND), `|` (OR), `^` (XOR), `!` (NOT), and `<<` and `>>` (shift bits).
+Linux stores file permissions as a row of bits: one bit for read, one for write, one for execute. For patterns like this, there are bitwise operators. They work directly on the bits of an integer: `&` (AND), `|` (OR), `^` (XOR), `!` (NOT), and `<<` and `>>` (shift bits).
 
 ```rust
 fn main() {
@@ -113,19 +113,18 @@ toggle write = 100
 1 << 3 = 8, 32 >> 2 = 8
 ```
 
-`read | write` turns on two bits at once, so `permission` is printed as 110. The format `{:03b}` prints the number in binary with a width of 3 digits. On the toggle line, `^` flips the write bit that was on, so the result is 100.
+`read | write` turns on two bits at once, so `permission` is printed as 110. The format `{:03b}` prints the number in binary with 3 digits. In the toggle line, the write bit was on, and `^` turns it off, so the result is 100.
 
 <Aside>
-C programmers need to be careful here. In C, `permission & write != 0` is read as `permission & (write != 0)`. In Rust, `&`, `^`, and `|` bind tighter than comparison, so the same line is read as `(permission & write) != 0`. If in doubt, just add parentheses.
+If you come from C, be careful here. C reads `permission & write != 0` as `permission & (write != 0)`. In Rust, `&`, `^`, and `|` are stronger than a comparison, so it reads the same line as `(permission & write) != 0`. When you aren't sure, just add parentheses.
 </Aside>
 
 ## Order of precedence
 
-The order of the operators covered in this chapter, from the strongest: unary (`-x`, `!x`), `as`, then `* / %`, `+ -`, `<< >>`, `&`, `^`, `|`, comparison, `&&`, `||`, and last assignment (`=`, `+=`, and so on). Comparisons also can't be chained. `1 < x < 5` is fine in mathematics or Python, but in Rust the compiler rejects it, so write `1 < x && x < 5`.
+Here's the order of the operators in this chapter, from the strongest to the weakest: unary (`-x`, `!x`), `as`, then `* / %`, `+ -`, `<< >>`, `&`, `^`, `|`, comparison, `&&`, `||`, and last assignment (`=`, `+=`, and so on). You also can't put comparisons in a chain. `1 < x < 5` is fine in math or in Python, but the Rust compiler refuses it. Write `1 < x && x < 5`.
 
 ## Summary
 
-- Integer division drops the fraction toward zero, `%` gives the remainder, and there is no `++`/`--`.
-- Both sides of an operator must be the same type, so `i32` and `f64` have to be made equal first with `as`.
-- `&&` and `||` stop evaluating as soon as the result is certain, and `!` flips a `bool`.
-- All the bitwise operators (`& | ^ ! << >>`) have a higher precedence than comparison. For `&`, `^`, and `|`, this order is the reverse of C.
+When you divide integers, Rust cuts off the decimals, and `%` gives you the remainder. There's no `++`/`--`. Both sides of an operator must have the same type, so for `i32` and `f64`, you first need `as`.
+
+`&&` and `||` stop as soon as the result is clear, and `!` turns a `bool` around. All the bitwise operators (`& | ^ ! << >>`) are stronger than a comparison. For `&`, `^`, and `|`, that's the other way round than in C.
