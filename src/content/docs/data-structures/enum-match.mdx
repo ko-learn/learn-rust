@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A traffic light is red, yellow, or green, but never two of them at once. The weather tomorrow is like that too: sunny, rainy, or windy. A struct doesn't fit here, because it always has all of its fields. An enum fits. With pattern matching, you then say what to do in each case. And if you forget one, the compiler tells you.
+The gear stick in a car is in one gear, in reverse, or in neutral, but never in two of them at once. The weather tomorrow can only be one thing too: sunny, rainy, or windy. A struct doesn't fit here, because it always has all of its fields. An enum fits. With pattern matching, you then say what to do in each case. And if you forget one, the compiler tells you.
 
 ## Enums with data and methods
 
@@ -186,7 +186,7 @@ The `Move` arm is there twice, with different patterns. `Point { x: 0, y }` only
 
 ## `if let`, `while let`, and `let else`
 
-Imagine a pile of dirty plates. You only want to know which one is on top, and then you wash them one by one until there are none left. You only care about one pattern here, and a whole `match` is too much. Rust has three short forms:
+With a pile of dirty plates, you only look at the one on top, and you wash them one by one until there are none left. You only care about one pattern here, and a whole `match` is too much. Rust has three short forms:
 
 - `if let` runs a block if the pattern fits, and it can have an `else`.
 - `while let` runs the loop as long as the pattern fits.

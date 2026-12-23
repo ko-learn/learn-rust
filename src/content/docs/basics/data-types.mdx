@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-You wouldn't store soup in a paper bag or a letter in a bottle. Each thing needs a container that fits. A game score can be negative, the number of people in the world is very large, and a temperature has decimals. Rust has a type for each of them, and the compiler must know the type of every value (*static typing*).
+You wouldn't carry water in a paper bag or eggs in a sock. Each thing needs a container that fits. A game score can be negative, the number of people in the world is very large, and a temperature has decimals. Rust has a type for each of them, and the compiler must know the type of every value (*static typing*).
 ## Integers
 
 The number in the name of an integer type is its size in bits. The letter tells you whether it can be negative. Signed types (`i8`, `i16`, `i32`, `i64`, `i128`) can be negative, like `score` below. Unsigned types (`u8` up to `u128`) only go from zero up. Then there are `isize`/`usize`. Their size depends on your CPU, and you use them for indexes and for the length of collections. If you don't write a type and the compiler can't guess it from your code, it takes `i32`.

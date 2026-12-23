@@ -56,7 +56,7 @@ Sometimes you only find out while the program runs, for example when the index c
 
 ## Slices
 
-You have the temperatures of a week, but you only need the five working days. A slice is like a window: it shows you some elements of an array (or vector) that are next to each other, without a copy of the data. Its type is `&[T]`, and you make one with a range: `&data[start..end]`. You can leave out the start or the end, like `[5..]` and `[..3]` in this example.
+You have the temperatures of a week, but you only need the five working days. A slice is a window: it shows you some elements of an array (or vector) that are next to each other, without a copy of the data. Its type is `&[T]`, and you make one with a range: `&data[start..end]`. You can leave out the start or the end, like `[5..]` and `[..3]` in this example.
 
 ```rust
 fn main() {

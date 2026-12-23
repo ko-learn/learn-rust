@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-You stir the soup until it boils, you walk ten rounds in the park, and you wash every plate in the sink. You repeat something in all three cases, but the end is different. Rust has a loop for each one. `while` runs as long as its condition is true, `loop` runs until you stop it, and `for` runs once for each element. With `break` and `continue`, you control all of them.
+You pump up a tire until it's hard, you walk ten rounds in the park, and you check every window before you leave the house. You repeat something in all three cases, but the end is different. Rust has a loop for each one. `while` runs as long as its condition is true, `loop` runs until you stop it, and `for` runs once for each element. With `break` and `continue`, you control all of them.
 
 ## while
 
@@ -119,7 +119,7 @@ Seat 9 gets a prize
 ```
 ## Labels on nested loops
 
-Imagine a warehouse with several shelves, and each shelf has several slots. When you find the item, both loops must stop. But a plain `break` or `continue` only works for the innermost loop. So the outer loop gets a label that starts with a single quote, for example `'search:`. Then `break 'search` leaves both loops at once.
+A warehouse has several shelves, and each shelf has several slots. When you find the item, both loops must stop. But a plain `break` or `continue` only works for the innermost loop. So the outer loop gets a label that starts with a single quote, for example `'search:`. Then `break 'search` leaves both loops at once.
 
 ```rust
 fn main() {
